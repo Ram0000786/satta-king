@@ -1,8 +1,8 @@
 {
     "games":  [
                   {
-                      "key":  "PUNE",
-                      "time":  "05:00 PM",
+                      "key":  "FARIDABAD KING",
+                      "time":  "08:00 PM",
                       "prev":  "--",
                       "today":  "73"
                   },
@@ -13,8 +13,8 @@
                       "today":  "XX"
                   },
                   {
-                      "key":  "SHIMLA KING",
-                      "time":  "08:10 PM",
+                      "key":  "SHALIMAR KING",
+                      "time":  "03:30 PM",
                       "prev":  "--",
                       "today":  "--"
                   },
