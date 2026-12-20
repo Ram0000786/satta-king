@@ -1,8 +1,8 @@
 {
     "games":  [
                   {
-                      "key":  "FARIDABAD KING",
-                      "time":  "08:00 PM",
+                      "key":  "SHALIMAR KING",
+                      "time":  "03:30 PM",
                       "prev":  "--",
                       "today":  "73"
                   },
@@ -13,8 +13,8 @@
                       "today":  "XX"
                   },
                   {
-                      "key":  "SHALIMAR KING",
-                      "time":  "03:30 PM",
+                      "key":  "SUPER GHAZIABAD",
+                      "time":  "08:00 PM",
                       "prev":  "--",
                       "today":  "--"
                   },
