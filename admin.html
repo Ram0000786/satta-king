@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - PUNE SATTA KING</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #fffbeb; margin: 0; padding: 16px; color: #0f172a; }
+    .box { max-width: 520px; margin: auto; background: #fff; border: 3px solid #0f172a; border-radius: 8px; padding: 16px; box-shadow: 4px 4px 0 #eab308; }
+    h2 { margin: 0 0 12px; text-align: center; background: #0f172a; color: #ffcc00; padding: 10px; border-radius: 4px; }
+    label { display: block; font-weight: bold; margin-top: 10px; font-size: 13px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border: 2px solid #0f172a; border-radius: 4px; font-size: 15px; font-weight: bold; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button { width: 100%; margin-top: 16px; padding: 12px; background: #dc2626; color: #fff; border: 2px solid #0f172a; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #b91c1c; }
+    .note { font-size: 12px; color: #475569; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>PUNE SATTA KING — ADMIN</h2>
+    <label>DATE (e.g. 20 or 21)</label>
+    <input id="date" value="20" />
+    <div class="row">
+      <div><label>PUNE</label><input id="pune" value="--" /></div>
+      <div><label>FARIDABAD</label><input id="fb" value="XX" /></div>
+      <div><label>SHIMLA KING</label><input id="sk" value="--" /></div>
+      <div><label>GHAZIABAD</label><input id="gb" value="XX" /></div>
+      <div><label>GALI</label><input id="gali" value="XX" /></div>
+      <div><label>DESAWAR</label><input id="ds" value="93" /></div>
+    </div>
+    <button onclick="saveJson()">DOWNLOAD results.json</button>
+    <p class="note">Download hui <b>results.json</b> file ko <b>C:\sultan-live\</b> folder mein paste (replace) kar do.</p>
+  </div>
+  <script>
+    const BASE = {
+      games: [
+        { key: "PUNE", time: "05:00 PM", prev: "--", today: "--" },
+        { key: "FARIDABAD", time: "06:20 PM", prev: "96", today: "XX" },
+        { key: "SHIMLA KING", time: "08:10 PM", prev: "--", today: "--" },
+        { key: "GHAZIABAD", time: "10:10 PM", prev: "60", today: "XX" },
+        { key: "GALI", time: "12:15 AM", prev: "89", today: "XX" },
+        { key: "DESAWAR", time: "05:30 AM", prev: "41", today: "93" }
+      ],
+      records: [
+        ["01","--","18","--","66","06","XX"],["02","--","59","--","79","98","72"],["03","--","12","--","16","49","33"],
+        ["04","--","46","--","16","93","23"],["05","--","77","--","26","57","52"],["06","--","93","--","22","68","24"],
+        ["07","--","98","--","98","20","20"],["08","--","66","--","44","19","64"],["09","--","48","--","23","98","64"],
+        ["10","--","26","--","18","19","32"],["11","--","15","--","84","32","59"],["12","--","18","--","81","84","83"],
+        ["13","--","16","--","56","29","90"],["14","--","76","--","50","36","18"],["15","--","89","--","74","21","76"],
+        ["16","--","39","--","31","35","99"],["17","--","92","--","61","99","52"],["18","--","29","--","29","33","52"],
+        ["19","--","96","--","60","89","41"],["20","--","XX","--","XX","XX","93"]
+      ]
+    };
+
+    function saveJson() {
+      const d = document.getElementById('date').value.trim().padStart(2, '0');
+      const vals = [
+        document.getElementById('pune').value.trim() || '--',
+        document.getElementById('fb').value.trim() || 'XX',
+        document.getElementById('sk').value.trim() || '--',
+        document.getElementById('gb').value.trim() || 'XX',
+        document.getElementById('gali').value.trim() || 'XX',
+        document.getElementById('ds').value.trim() || 'XX'
+      ];
+      BASE.games.forEach((g, i) => g.today = vals[i]);
+      const idx = BASE.records.findIndex(r => r[0] === d);
+      const row = [d, ...vals];
+      if (idx >= 0) BASE.records[idx] = row; else BASE.records.push(row);
+
+      const blob = new Blob([JSON.stringify(BASE, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'results.json';
+      a.click();
+    }
+  </script>
+</body>
+</html>
