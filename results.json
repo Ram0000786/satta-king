@@ -5,7 +5,7 @@
       "key": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "42",
-      "today": "xx"
+      "today": "XX"
     },
     {
       "key": "FARIDABAD",
@@ -17,7 +17,7 @@
       "key": "SUPER GHAZIABAD",
       "time": "08:10 PM",
       "prev": "68",
-      "today": "xx"
+      "today": "XX"
     },
     {
       "key": "GHAZIABAD",
@@ -239,9 +239,9 @@
     ],
     [
       "23",
-      "xx",
       "XX",
-      "xx",
+      "XX",
+      "XX",
       "XX",
       "XX",
       "XX"
