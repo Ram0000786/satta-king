@@ -10,8 +10,8 @@
     {
       "key": "FARIDABAD",
       "time": "06:00 PM",
-      "prev": "30",
-      "today": "14"
+      "prev": "19",
+      "today": "22"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -22,20 +22,20 @@
     {
       "key": "GHAZIABAD",
       "time": "10:00 PM",
-      "prev": "56",
+      "prev": "96",
       "today": "XX"
     },
     {
       "key": "GALI",
       "time": "11:25 PM",
-      "prev": "07",
+      "prev": "13",
       "today": "XX"
     },
     {
       "key": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "69",
-      "today": "76"
+      "prev": "20",
+      "today": "10"
     }
   ],
   "records": [
@@ -240,11 +240,11 @@
     [
       "23",
       "89",
-      "14",
+      "22",
       "77",
       "XX",
       "XX",
-      "76"
+      "10"
     ]
   ]
 }
