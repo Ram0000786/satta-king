@@ -14,6 +14,10 @@ const RELEASE_MINUTES_IST = {
   DESAWAR: 5 * 60            // 05:00 AM
 };
 
+// Desawar top live-box window: 05:00 AM to 12:00 PM IST, otherwise "XX"
+const DESAWAR_BOX_START = 5 * 60;
+const DESAWAR_BOX_END = 12 * 60;
+
 function getIstParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
@@ -93,7 +97,6 @@ $("tr").each((_, tr) => {
     .replace(/\s+/g, " ")
     .trim();
 
-  // Exact match only (prevents OLD FARIDABAD / DESAWAR SAAM collisions)
   const matchedKey = AUTO_KEYS.find((k) => gameTitle === k);
   if (!matchedKey || fetched.has(matchedKey)) return;
 
@@ -124,6 +127,7 @@ if (!Array.isArray(raw) && raw.date !== istNow.dateStr) {
 }
 
 const finalValues = new Map();
+const prevValues = new Map();
 
 const updateList = (arr) => {
   if (!Array.isArray(arr)) return;
@@ -136,6 +140,23 @@ const updateList = (arr) => {
     if (entry?.prev && item.prev !== entry.prev) {
       item.prev = entry.prev;
       changed = true;
+    }
+    if (entry?.prev && /^\d{2}$/.test(entry.prev)) {
+      prevValues.set(rawKey, entry.prev);
+    }
+
+    if (rawKey === "DESAWAR") {
+      const inBoxWindow =
+        istNow.minutes >= DESAWAR_BOX_START && istNow.minutes < DESAWAR_BOX_END;
+      const liveVal = entry?.latest;
+      const boxVal = inBoxWindow && liveVal && /^\d{2}$/.test(liveVal) ? liveVal : "XX";
+
+      if (item.today !== boxVal) {
+        item.today = boxVal;
+        changed = true;
+      }
+      finalValues.set("DESAWAR", liveVal && /^\d{2}$/.test(liveVal) ? liveVal : "XX");
+      continue;
     }
 
     if (!isReleasedIST(rawKey, istNow.minutes)) {
@@ -175,7 +196,7 @@ else {
   updateList(raw.results);
 }
 
-// Sync records rows:
+// Sync monthly records on their actual dates:
 // [day, SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
 if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games)) {
   const gameMap = new Map(
@@ -196,7 +217,6 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
     return idx;
   };
 
-  // 1) Today's games (except DESAWAR, which shifts to yesterday's row)
   const todayIdx = ensureRow(istNow.dayStr);
   const todayRow = [...raw.records[todayIdx]];
   todayRow[0] = istNow.dayStr;
@@ -205,20 +225,20 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
   todayRow[3] = gameMap.get("SUPER GHAZIABAD") ?? todayRow[3] ?? "XX";
   todayRow[4] = finalValues.get("GHAZIABAD") ?? todayRow[4] ?? "XX";
   todayRow[5] = finalValues.get("GALI") ?? todayRow[5] ?? "XX";
+  todayRow[6] = finalValues.get("DESAWAR") ?? todayRow[6] ?? "XX";
 
   if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
     raw.records[todayIdx] = todayRow;
     changed = true;
   }
 
-  // 2) DESAWAR -> previous calendar day's row (23 Dec morning -> row "22", 24 Dec morning -> row "23")
-  const desawarVal = finalValues.get("DESAWAR") ?? gameMap.get("DESAWAR");
-  if (desawarVal && /^\d{2}$/.test(desawarVal)) {
+  const prevDesawar = prevValues.get("DESAWAR");
+  if (prevDesawar) {
     const prevIdx = ensureRow(prevIst.dayStr);
     const prevRow = [...raw.records[prevIdx]];
     prevRow[0] = prevIst.dayStr;
-    if (prevRow[6] !== desawarVal) {
-      prevRow[6] = desawarVal;
+    if (prevRow[6] !== prevDesawar) {
+      prevRow[6] = prevDesawar;
       raw.records[prevIdx] = prevRow;
       changed = true;
     }
