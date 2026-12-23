@@ -33,8 +33,8 @@
     td { padding:9px 6px; text-align:center; font-size:14px; font-weight:900; border:1px solid #94a3b8; color:#0f172a; }
     td.left { text-align:left; padding-left:12px; }
     tbody tr:nth-child(even) td { background:#fefce8; }
-    tbody tr.today-row td { background:#fde047; color:#dc2626; border-color:#0f172a; }
-    tbody tr.today-row td.date-col { color:#0f172a; }
+    tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
+    td.date-col { color:#dc2626; }
   </style>
 </head>
 <body>
@@ -117,7 +117,6 @@
 
       const today = getISTParts(0);
       const prev = getISTParts(-1);
-      const daysInMonth = new Date(today.year, today.monthIdx + 1, 0).getDate();
 
       document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
       document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
@@ -152,17 +151,12 @@
       ];
 
       const rows = [];
-      for (let d = 1; d <= daysInMonth; d++) {
+      for (let d = 1; d <= today.day; d++) {
         const dd = String(d).padStart(2, '0');
         const isToday = d === today.day;
         const rowClass = isToday ? 'today-row' : '';
-
-        if (d > today.day) {
-          rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
-          continue;
-        }
-
         const rec = isToday ? todayRowVals : (byDay.get(d) || [dd, '--', '--', '--', '--', '--', '--']);
+
         rows.push(
           `<tr class="${rowClass}">` +
           `<td class="date-col">${dd}</td>` +
