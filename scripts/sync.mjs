@@ -6,7 +6,7 @@ const FILE_PATH = "results.json";
 const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
 const BLOCKED_KEYS = new Set(["SUPER GHAZIABAD", "SHALIMAR KING"]);
 
-// Official result times in IST (minutes from 00:00)
+// Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
   FARIDABAD: 18 * 60,        // 06:00 PM
   GHAZIABAD: 22 * 60,        // 10:00 PM
@@ -28,6 +28,7 @@ function getIstParts(date = new Date()) {
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
   return {
     dateStr: `${map.year}-${map.month}-${map.day}`,
+    dayStr: map.day,
     minutes: Number(map.hour) * 60 + Number(map.minute)
   };
 }
@@ -35,12 +36,6 @@ function getIstParts(date = new Date()) {
 function isReleasedIST(key, nowMinutes) {
   const release = RELEASE_MINUTES_IST[key];
   if (release === undefined) return false;
-
-  // Desawar (05:00 AM) stays open all day until next 05:00 AM;
-  // evening games stay locked until their IST release time.
-  if (key === "DESAWAR") {
-    return nowMinutes >= release;
-  }
   return nowMinutes >= release;
 }
 
@@ -79,7 +74,6 @@ $("tr, li, .game, .card, .box, .result-box, .game-box").each((_, el) => {
     if (fetched.has(key)) continue;
     if (!upper.includes(key)) continue;
 
-    // Remove time strings like 06:00 PM and dates
     const clean = upper
       .replace(/\b\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
       .replace(/\b\d{1,2}\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/gi, " ");
@@ -102,6 +96,8 @@ if (!Array.isArray(raw) && raw.date !== istNow.dateStr) {
   changed = true;
 }
 
+const finalValues = new Map();
+
 const updateList = (arr) => {
   if (!Array.isArray(arr)) return;
   for (const item of arr) {
@@ -110,6 +106,7 @@ const updateList = (arr) => {
     if (!AUTO_KEYS.includes(rawKey)) continue;
 
     if (!isReleasedIST(rawKey, istNow.minutes)) {
+      finalValues.set(rawKey, "XX");
       if (item.today !== "XX") {
         item.today = "XX";
         changed = true;
@@ -118,9 +115,16 @@ const updateList = (arr) => {
     }
 
     const val = fetched.get(rawKey);
-    if (val && /^\d{2}$/.test(val) && item.today !== val) {
-      item.today = val;
-      changed = true;
+    if (val && /^\d{2}$/.test(val)) {
+      finalValues.set(rawKey, val);
+      if (item.today !== val) {
+        item.today = val;
+        changed = true;
+      }
+    } else if (item.today && /^\d{2}$/.test(item.today)) {
+      finalValues.set(rawKey, item.today);
+    } else {
+      finalValues.set(rawKey, "XX");
     }
   }
 };
@@ -130,6 +134,35 @@ else {
   updateList(raw.live);
   updateList(raw.games);
   updateList(raw.results);
+}
+
+// Sync today's row in records:
+// [day, SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
+if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games)) {
+  const gameMap = new Map(
+    raw.games.map((g) => [String(g.key || "").trim().toUpperCase(), g.today || "XX"])
+  );
+
+  const todayRow = [
+    istNow.dayStr,
+    gameMap.get("SHALIMAR KING") ?? "XX",
+    finalValues.get("FARIDABAD") ?? gameMap.get("FARIDABAD") ?? "XX",
+    gameMap.get("SUPER GHAZIABAD") ?? "XX",
+    finalValues.get("GHAZIABAD") ?? "XX",
+    finalValues.get("GALI") ?? "XX",
+    finalValues.get("DESAWAR") ?? gameMap.get("DESAWAR") ?? "XX"
+  ];
+
+  const lastRow = raw.records[raw.records.length - 1];
+  if (Array.isArray(lastRow) && lastRow[0] === istNow.dayStr) {
+    if (JSON.stringify(lastRow) !== JSON.stringify(todayRow)) {
+      raw.records[raw.records.length - 1] = todayRow;
+      changed = true;
+    }
+  } else {
+    raw.records.push(todayRow);
+    changed = true;
+  }
 }
 
 if (!changed) {
