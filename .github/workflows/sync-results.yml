@@ -1,28 +1,31 @@
-name: Sync 4 Games Results
+name: Daily Lift Rollover
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # 00:05 IST = 18:35 UTC (IST = UTC + 5:30)
+    - cron: "35 18 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  sync:
+  rollover:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm init -y && npm install cheerio --no-save
-      - run: node scripts/sync.mjs
-      - run: |
-          if [ -n "$(git status --porcelain)" ]; then
+      - run: node scripts/rollover.mjs
+      - name: Commit results.json if changed
+        run: |
+          if ! git diff --quiet -- results.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add results.json
-            git commit -m "Auto-update 4 games from satta-king-fast"
+            git commit -m "Daily lift time rollover"
             git push
+          else
+            echo "No changes"
           fi
