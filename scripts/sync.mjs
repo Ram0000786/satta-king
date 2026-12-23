@@ -71,6 +71,7 @@ if (
 
 const $ = cheerio.load(html);
 const fetched = new Map();
+const debugRows = {};
 
 $("tr").each((_, tr) => {
   const cells = $(tr)
@@ -79,17 +80,21 @@ $("tr").each((_, tr) => {
     .get()
     .filter(Boolean);
 
-  if (cells.length < 2) return;
+  if (cells.length < 3) return;
 
   const firstUpper = cells[0].toUpperCase();
-  // Strip time & "Record Chart" so only game title remains
+  if (!firstUpper.includes("RECORD CHART") && !/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)\b/i.test(firstUpper)) {
+    return;
+  }
+
   const gameTitle = firstUpper
     .replace(/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
     .replace(/\bRECORD\s+CHART\b/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
 
-  const matchedKey = AUTO_KEYS.find((k) => gameTitle === k || gameTitle.startsWith(k + " "));
+  // Exact match only (prevents OLD FARIDABAD / DESAWAR SAAM collisions)
+  const matchedKey = AUTO_KEYS.find((k) => gameTitle === k);
   if (!matchedKey || fetched.has(matchedKey)) return;
 
   const tokens = cells
@@ -97,18 +102,20 @@ $("tr").each((_, tr) => {
     .map(normalizeToken)
     .filter((v) => v !== null);
 
-  if (tokens.length === 0) return;
+  if (tokens.length < 2) return;
 
-  const prev = tokens.length >= 2 ? tokens[0] : null;
+  const prev = tokens[tokens.length - 2];
   const latest = tokens[tokens.length - 1];
 
   fetched.set(matchedKey, {
-    prev: prev && /^\d{2}$/.test(prev) ? prev : null,
+    prev: /^\d{2}$/.test(prev) ? prev : null,
     latest
   });
+  debugRows[matchedKey] = cells;
 });
 
 console.log("Parsed:", Object.fromEntries(fetched), "IST:", istNow);
+console.log("DebugRows:", debugRows);
 
 const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
 let changed = false;
