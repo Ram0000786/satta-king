@@ -29,6 +29,14 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install dependencies
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            npm install --no-save cheerio
+          fi
+
       - name: Run sync script
         run: node scripts/sync.mjs
 
