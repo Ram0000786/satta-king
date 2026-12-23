@@ -52,11 +52,11 @@
     <div class="ribbon"><span class="live"></span> LIVE RESULT</div>
     <div class="tbox">
       <table>
-        <thead><tr><th style="text-align:left;padding-left:12px;">GAME (TIME)</th><th>19TH DEC</th><th>20TH DEC</th></tr></thead>
+        <thead><tr><th style="text-align:left;padding-left:12px;">GAME (TIME)</th><th id="prevDateHead">PREV</th><th id="todayDateHead">TODAY</th></tr></thead>
         <tbody id="cmp"></tbody>
       </table>
     </div>
-    <div class="ribbon">★ MONTHLY CHART (01 TO 20 DEC 2026) ★</div>
+    <div class="ribbon" id="monthlyRibbon">MONTHLY SHALIMAR KING RESULT CHART OF DECEMBER 2026 FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
     <div class="tbox">
       <table>
         <thead><tr><th>DATE</th><th>SHALIMAR KING</th><th>FARIDABAD</th><th>SUPER GHAZIABAD</th><th>GHAZIABAD</th><th>GALI</th><th>DESAWAR</th></tr></thead>
@@ -76,30 +76,79 @@
       ],
       records: [
         ['01','--','18','--','66','06','XX'],['02','--','59','--','79','98','72'],['03','--','12','--','16','49','33'],
-        ['04','--','46','--','16','93','23'],['05','--','77","--","26","57","52'],['06','--','93','--','22','68','24'],
+        ['04','--','46','--','16','93','23'],['05','--','77','--','26','57','52'],['06','--','93','--','22','68','24'],
         ['07','--','98','--','98','20','20'],['08','--','66','--','44','19','64'],['09','--','48','--','23','98','64'],
-        ['10','--','26','--','18','19','32'],['11','--','15','--','84","32","59'],['12','--','18','--','81','84','83'],
+        ['10','--','26','--','18','19','32'],['11','--','15','--','84','32','59'],['12','--','18','--','81','84','83'],
         ['13','--','16','--','56','29','90'],['14','--','76','--','50','36','18'],['15','--','89','--','74','21','76'],
         ['16','--','39','--','31','35','99'],['17','--','92','--','61','99','52'],['18','--','29','--','29','33','52'],
         ['19','--','96','--','60','89','41'],['20','--','XX','--','XX','XX','93']
       ]
     };
+
+    function getISTParts(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const iso = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(d);
+      const [y, m, day] = iso.split('-').map(Number);
+      const monthLong = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        month: 'long'
+      }).format(d).toUpperCase();
+      const monthShort = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        month: 'short'
+      }).format(d).toUpperCase();
+      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, monthShort };
+    }
+
     function renderBoard(data) {
       const GAMES = data.games || FALLBACK.games;
-      const RECORDS = data.records || FALLBACK.records;
+      const RECORDS = Array.isArray(data.records) ? data.records : FALLBACK.records;
+
+      const today = getISTParts(0);
+      const prev = getISTParts(-1);
+      const daysInMonth = new Date(today.year, today.monthIdx + 1, 0).getDate();
+
+      document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
+      document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
+      document.getElementById('monthlyRibbon').textContent =
+        `MONTHLY SHALIMAR KING RESULT CHART OF ${today.monthLong} ${today.year} FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+
       document.getElementById('cards').innerHTML = GAMES.map(g => `
         <div class="card"><div class="cname">★ ${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.today}</div></div>
       `).join('');
+
       document.getElementById('tickerInner').textContent =
-        '★ SHALIMAR KING★  ' + GAMES.map(g => `${g.key} (${g.time}): [ ${g.today} ]`).join('   ★   ') + '  ★';
+        '★ SHALIMAR KING ★  ' + GAMES.map(g => `${g.key} (${g.time}): [ ${g.today} ]`).join('   ★   ') + '  ★';
+
       document.getElementById('cmp').innerHTML = GAMES.map(g => `
         <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.today}</td></tr>
       `).join('');
-      document.getElementById('chart').innerHTML = RECORDS.map(r => {
-        const hi = (r[0] === '19' || r[0] === '20') ? 'hi' : '';
-        return `<tr class="${hi}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`;
-      }).join('');
+
+      const byDay = new Map();
+      for (const r of RECORDS) {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        if (dNum) byDay.set(dNum, r);
+      }
+
+      const rows = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dd = String(d).padStart(2, '0');
+        const hi = (d === prev.day || d === today.day) ? 'hi' : '';
+        if (d > today.day) {
+          rows.push(`<tr class="${hi}"><td>${dd}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
+          continue;
+        }
+        const rec = byDay.get(d) || [dd, '--', '--', '--', '--', '--', '--'];
+        rows.push(`<tr class="${hi}"><td>${dd}</td><td>${rec[1] ?? '--'}</td><td>${rec[2] ?? '--'}</td><td>${rec[3] ?? '--'}</td><td>${rec[4] ?? '--'}</td><td>${rec[5] ?? '--'}</td><td>${rec[6] ?? '--'}</td></tr>`);
+      }
+      document.getElementById('chart').innerHTML = rows.join('');
     }
+
     fetch('results.json?t=' + Date.now())
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(renderBoard)
