@@ -47,6 +47,7 @@ function normalizeToken(val) {
 }
 
 const istNow = getIstParts();
+const prevIst = getIstParts(new Date(Date.now() - 24 * 60 * 60 * 1000));
 
 const res = await fetch(URL, {
   headers: {
@@ -71,7 +72,6 @@ if (
 
 const $ = cheerio.load(html);
 const fetched = new Map();
-const debugRows = {};
 
 $("tr").each((_, tr) => {
   const cells = $(tr)
@@ -111,11 +111,9 @@ $("tr").each((_, tr) => {
     prev: /^\d{2}$/.test(prev) ? prev : null,
     latest
   });
-  debugRows[matchedKey] = cells;
 });
 
 console.log("Parsed:", Object.fromEntries(fetched), "IST:", istNow);
-console.log("DebugRows:", debugRows);
 
 const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
 let changed = false;
@@ -177,32 +175,53 @@ else {
   updateList(raw.results);
 }
 
-// Sync today's row in records:
+// Sync records rows:
 // [day, SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
 if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games)) {
   const gameMap = new Map(
     raw.games.map((g) => [String(g.key || "").trim().toUpperCase(), g.today || "XX"])
   );
 
-  const todayRow = [
-    istNow.dayStr,
-    gameMap.get("SHALIMAR KING") ?? "XX",
-    finalValues.get("FARIDABAD") ?? gameMap.get("FARIDABAD") ?? "XX",
-    gameMap.get("SUPER GHAZIABAD") ?? "XX",
-    finalValues.get("GHAZIABAD") ?? "XX",
-    finalValues.get("GALI") ?? "XX",
-    finalValues.get("DESAWAR") ?? gameMap.get("DESAWAR") ?? "XX"
-  ];
-
-  const lastRow = raw.records[raw.records.length - 1];
-  if (Array.isArray(lastRow) && lastRow[0] === istNow.dayStr) {
-    if (JSON.stringify(lastRow) !== JSON.stringify(todayRow)) {
-      raw.records[raw.records.length - 1] = todayRow;
+  const ensureRow = (dayStr) => {
+    let idx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === dayStr);
+    if (idx === -1) {
+      raw.records.push([dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
+      idx = raw.records.length - 1;
       changed = true;
     }
-  } else {
-    raw.records.push(todayRow);
+    if (!Array.isArray(raw.records[idx]) || raw.records[idx].length < 7) {
+      raw.records[idx] = [dayStr, "XX", "XX", "XX", "XX", "XX", "XX"];
+      changed = true;
+    }
+    return idx;
+  };
+
+  // 1) Today's games (except DESAWAR, which shifts to yesterday's row)
+  const todayIdx = ensureRow(istNow.dayStr);
+  const todayRow = [...raw.records[todayIdx]];
+  todayRow[0] = istNow.dayStr;
+  todayRow[1] = gameMap.get("SHALIMAR KING") ?? todayRow[1] ?? "XX";
+  todayRow[2] = finalValues.get("FARIDABAD") ?? gameMap.get("FARIDABAD") ?? todayRow[2] ?? "XX";
+  todayRow[3] = gameMap.get("SUPER GHAZIABAD") ?? todayRow[3] ?? "XX";
+  todayRow[4] = finalValues.get("GHAZIABAD") ?? todayRow[4] ?? "XX";
+  todayRow[5] = finalValues.get("GALI") ?? todayRow[5] ?? "XX";
+
+  if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
+    raw.records[todayIdx] = todayRow;
     changed = true;
+  }
+
+  // 2) DESAWAR -> previous calendar day's row (23 Dec morning -> row "22", 24 Dec morning -> row "23")
+  const desawarVal = finalValues.get("DESAWAR") ?? gameMap.get("DESAWAR");
+  if (desawarVal && /^\d{2}$/.test(desawarVal)) {
+    const prevIdx = ensureRow(prevIst.dayStr);
+    const prevRow = [...raw.records[prevIdx]];
+    prevRow[0] = prevIst.dayStr;
+    if (prevRow[6] !== desawarVal) {
+      prevRow[6] = desawarVal;
+      raw.records[prevIdx] = prevRow;
+      changed = true;
+    }
   }
 }
 
