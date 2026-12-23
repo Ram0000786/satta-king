@@ -39,6 +39,13 @@ function isReleasedIST(key, nowMinutes) {
   return nowMinutes >= release;
 }
 
+function normalizeToken(val) {
+  const t = String(val || "").trim().toUpperCase();
+  if (/^\d{2}$/.test(t)) return t;
+  if (t === "XX" || t === "--" || t === "-") return "XX";
+  return null;
+}
+
 const istNow = getIstParts();
 
 const res = await fetch(URL, {
@@ -65,36 +72,40 @@ if (
 const $ = cheerio.load(html);
 const fetched = new Map();
 
-$("tr, li, .game, .card, .box, .result-box, .game-box, div").each((_, el) => {
-  const $el = $(el);
-  if ($el.find("tr, .game, .card, .box, .result-box, .game-box").length > 0) return;
+$("tr").each((_, tr) => {
+  const cells = $(tr)
+    .find("th, td")
+    .map((__, c) => $(c).text().replace(/\s+/g, " ").trim())
+    .get()
+    .filter(Boolean);
 
-  const text = $el.text().replace(/\s+/g, " ").trim();
-  if (!text || text.length > 180) return;
+  if (cells.length < 2) return;
 
-  const upper = text.toUpperCase();
-  for (const key of AUTO_KEYS) {
-    if (!upper.includes(key)) continue;
+  const firstUpper = cells[0].toUpperCase();
+  // Strip time & "Record Chart" so only game title remains
+  const gameTitle = firstUpper
+    .replace(/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
+    .replace(/\bRECORD\s+CHART\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
-    const clean = upper
-      .replace(/\b\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
-      .replace(/\b\d{1,2}\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/gi, " ")
-      .replace(/\bRECORD\s+CHART\b/gi, " ");
+  const matchedKey = AUTO_KEYS.find((k) => gameTitle === k || gameTitle.startsWith(k + " "));
+  if (!matchedKey || fetched.has(matchedKey)) return;
 
-    const afterKey = clean.slice(clean.indexOf(key) + key.length);
-    const tokens = [...afterKey.matchAll(/\b(\d{2}|XX)\b/g)].map((m) => m[1]);
-    if (tokens.length === 0) continue;
+  const tokens = cells
+    .slice(1)
+    .map(normalizeToken)
+    .filter((v) => v !== null);
 
-    const latest = tokens[tokens.length - 1];
-    const prev = tokens.length >= 2 ? tokens[tokens.length - 2] : null;
+  if (tokens.length === 0) return;
 
-    if (/^\d{2}$/.test(latest)) {
-      fetched.set(key, {
-        latest,
-        prev: prev && /^\d{2}$/.test(prev) ? prev : null
-      });
-    }
-  }
+  const prev = tokens.length >= 2 ? tokens[0] : null;
+  const latest = tokens[tokens.length - 1];
+
+  fetched.set(matchedKey, {
+    prev: prev && /^\d{2}$/.test(prev) ? prev : null,
+    latest
+  });
 });
 
 console.log("Parsed:", Object.fromEntries(fetched), "IST:", istNow);
@@ -136,6 +147,12 @@ const updateList = (arr) => {
       finalValues.set(rawKey, val);
       if (item.today !== val) {
         item.today = val;
+        changed = true;
+      }
+    } else if (val === "XX") {
+      finalValues.set(rawKey, "XX");
+      if (item.today !== "XX") {
+        item.today = "XX";
         changed = true;
       }
     } else if (item.today && /^\d{2}$/.test(item.today)) {
