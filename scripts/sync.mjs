@@ -6,6 +6,46 @@ const FILE_PATH = "results.json";
 const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
 const BLOCKED_KEYS = new Set(["SUPER GHAZIABAD", "SHALIMAR KING"]);
 
+// Official result times in IST (minutes from 00:00)
+const RELEASE_MINUTES_IST = {
+  FARIDABAD: 18 * 60,        // 06:00 PM
+  GHAZIABAD: 22 * 60,        // 10:00 PM
+  GALI: 23 * 60 + 25,        // 11:25 PM
+  DESAWAR: 5 * 60            // 05:00 AM
+};
+
+function getIstParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).formatToParts(date);
+
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return {
+    dateStr: `${map.year}-${map.month}-${map.day}`,
+    minutes: Number(map.hour) * 60 + Number(map.minute)
+  };
+}
+
+function isReleasedIST(key, nowMinutes) {
+  const release = RELEASE_MINUTES_IST[key];
+  if (release === undefined) return false;
+
+  // Desawar (05:00 AM) stays open all day until next 05:00 AM;
+  // evening games stay locked until their IST release time.
+  if (key === "DESAWAR") {
+    return nowMinutes >= release;
+  }
+  return nowMinutes >= release;
+}
+
+const istNow = getIstParts();
+
 const res = await fetch(URL, {
   headers: {
     "User-Agent":
@@ -30,7 +70,7 @@ if (
 const $ = cheerio.load(html);
 const fetched = new Map();
 
-$("tr, td, li, .game, .card, .box, .result-box, .game-box").each((_, el) => {
+$("tr, li, .game, .card, .box, .result-box, .game-box").each((_, el) => {
   const text = $(el).text().replace(/\s+/g, " ").trim();
   if (!text || text.length > 140) return;
 
@@ -39,40 +79,48 @@ $("tr, td, li, .game, .card, .box, .result-box, .game-box").each((_, el) => {
     if (fetched.has(key)) continue;
     if (!upper.includes(key)) continue;
 
-    const idx = upper.indexOf(key);
-    const slice = text.slice(idx, idx + 70);
-    const clean = slice.replace(/\b\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ");
-    const nums = clean.match(/\b\d{2}\b/g);
-    if (nums && nums.length > 0) {
-      fetched.set(key, nums[0]);
+    // Remove time strings like 06:00 PM and dates
+    const clean = upper
+      .replace(/\b\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
+      .replace(/\b\d{1,2}\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/gi, " ");
+
+    const afterKey = clean.slice(clean.indexOf(key) + key.length);
+    const match = afterKey.match(/\b(\d{2}|XX)\b/);
+    if (match && /^\d{2}$/.test(match[1])) {
+      fetched.set(key, match[1]);
     }
   }
 });
 
-console.log("Parsed:", Object.fromEntries(fetched));
-if (fetched.size === 0) process.exit(0);
-
-const uniqueVals = new Set([...fetched.values()]);
-if (fetched.size >= 3 && uniqueVals.size === 1) {
-  console.log("Duplicate/same number across all auto games; skipping overwrite.");
-  process.exit(0);
-}
+console.log("Parsed:", Object.fromEntries(fetched), "IST:", istNow);
 
 const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
 let changed = false;
+
+if (!Array.isArray(raw) && raw.date !== istNow.dateStr) {
+  raw.date = istNow.dateStr;
+  changed = true;
+}
 
 const updateList = (arr) => {
   if (!Array.isArray(arr)) return;
   for (const item of arr) {
     const rawKey = String(item.key || item.name || "").trim().toUpperCase();
     if (BLOCKED_KEYS.has(rawKey)) continue;
+    if (!AUTO_KEYS.includes(rawKey)) continue;
 
-    if (AUTO_KEYS.includes(rawKey) && fetched.has(rawKey)) {
-      const val = fetched.get(rawKey);
-      if (item.today !== val) {
-        item.today = val;
+    if (!isReleasedIST(rawKey, istNow.minutes)) {
+      if (item.today !== "XX") {
+        item.today = "XX";
         changed = true;
       }
+      continue;
+    }
+
+    const val = fetched.get(rawKey);
+    if (val && /^\d{2}$/.test(val) && item.today !== val) {
+      item.today = val;
+      changed = true;
     }
   }
 };
