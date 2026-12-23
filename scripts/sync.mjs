@@ -65,23 +65,34 @@ if (
 const $ = cheerio.load(html);
 const fetched = new Map();
 
-$("tr, li, .game, .card, .box, .result-box, .game-box").each((_, el) => {
-  const text = $(el).text().replace(/\s+/g, " ").trim();
-  if (!text || text.length > 140) return;
+$("tr, li, .game, .card, .box, .result-box, .game-box, div").each((_, el) => {
+  const $el = $(el);
+  if ($el.find("tr, .game, .card, .box, .result-box, .game-box").length > 0) return;
+
+  const text = $el.text().replace(/\s+/g, " ").trim();
+  if (!text || text.length > 180) return;
 
   const upper = text.toUpperCase();
   for (const key of AUTO_KEYS) {
-    if (fetched.has(key)) continue;
     if (!upper.includes(key)) continue;
 
     const clean = upper
       .replace(/\b\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
-      .replace(/\b\d{1,2}\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/gi, " ");
+      .replace(/\b\d{1,2}\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/gi, " ")
+      .replace(/\bRECORD\s+CHART\b/gi, " ");
 
     const afterKey = clean.slice(clean.indexOf(key) + key.length);
-    const match = afterKey.match(/\b(\d{2}|XX)\b/);
-    if (match && /^\d{2}$/.test(match[1])) {
-      fetched.set(key, match[1]);
+    const tokens = [...afterKey.matchAll(/\b(\d{2}|XX)\b/g)].map((m) => m[1]);
+    if (tokens.length === 0) continue;
+
+    const latest = tokens[tokens.length - 1];
+    const prev = tokens.length >= 2 ? tokens[tokens.length - 2] : null;
+
+    if (/^\d{2}$/.test(latest)) {
+      fetched.set(key, {
+        latest,
+        prev: prev && /^\d{2}$/.test(prev) ? prev : null
+      });
     }
   }
 });
@@ -105,6 +116,12 @@ const updateList = (arr) => {
     if (BLOCKED_KEYS.has(rawKey)) continue;
     if (!AUTO_KEYS.includes(rawKey)) continue;
 
+    const entry = fetched.get(rawKey);
+    if (entry?.prev && item.prev !== entry.prev) {
+      item.prev = entry.prev;
+      changed = true;
+    }
+
     if (!isReleasedIST(rawKey, istNow.minutes)) {
       finalValues.set(rawKey, "XX");
       if (item.today !== "XX") {
@@ -114,7 +131,7 @@ const updateList = (arr) => {
       continue;
     }
 
-    const val = fetched.get(rawKey);
+    const val = entry?.latest;
     if (val && /^\d{2}$/.test(val)) {
       finalValues.set(rawKey, val);
       if (item.today !== val) {
