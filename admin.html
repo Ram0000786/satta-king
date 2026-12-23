@@ -1,78 +1,125 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin - PUNE SATTA KING</title>
+  <title>Admin Panel - Update Protected Games</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #fffbeb; margin: 0; padding: 16px; color: #0f172a; }
-    .box { max-width: 520px; margin: auto; background: #fff; border: 3px solid #0f172a; border-radius: 8px; padding: 16px; box-shadow: 4px 4px 0 #eab308; }
-    h2 { margin: 0 0 12px; text-align: center; background: #0f172a; color: #ffcc00; padding: 10px; border-radius: 4px; }
-    label { display: block; font-weight: bold; margin-top: 10px; font-size: 13px; }
-    input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border: 2px solid #0f172a; border-radius: 4px; font-size: 15px; font-weight: bold; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    button { width: 100%; margin-top: 16px; padding: 12px; background: #dc2626; color: #fff; border: 2px solid #0f172a; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #b91c1c; }
-    .note { font-size: 12px; color: #475569; margin-top: 10px; }
+    body { font-family: Arial, sans-serif; background: #111; color: #fff; padding: 20px; }
+    .box { max-width: 420px; margin: 30px auto; background: #1e1e1e; padding: 20px; border-radius: 10px; border: 1px solid #333; }
+    h2 { margin-top: 0; color: #ffc107; text-align: center; }
+    label { display: block; margin-top: 12px; font-size: 14px; color: #ccc; }
+    input { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #444; background: #2a2a2a; color: #fff; box-sizing: border-box; font-size: 15px; }
+    button { width: 100%; padding: 12px; margin-top: 18px; background: #28a745; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #218838; }
+    #status { margin-top: 15px; font-size: 14px; text-align: center; word-break: break-word; }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2>PUNE SATTA KING — ADMIN</h2>
-    <label>DATE (e.g. 20 or 21)</label>
-    <input id="date" value="20" />
-    <div class="row">
-      <div><label>PUNE</label><input id="pune" value="--" /></div>
-      <div><label>FARIDABAD</label><input id="fb" value="XX" /></div>
-      <div><label>SHIMLA KING</label><input id="sk" value="--" /></div>
-      <div><label>GHAZIABAD</label><input id="gb" value="XX" /></div>
-      <div><label>GALI</label><input id="gali" value="XX" /></div>
-      <div><label>DESAWAR</label><input id="ds" value="93" /></div>
-    </div>
-    <button onclick="saveJson()">DOWNLOAD results.json</button>
-    <p class="note">Download hui <b>results.json</b> file ko <b>C:\sultan-live\</b> folder mein paste (replace) kar do.</p>
+    <h2>1-Click Update</h2>
+
+    <label>GitHub Token (1 baar daalna hai, save ho jayega)</label>
+    <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxx" />
+
+    <label>Date (Day of Month, jaise 23)</label>
+    <input type="number" id="day" min="1" max="31" />
+
+    <label>SHALIMAR KING</label>
+    <input type="text" id="shalimar" placeholder="e.g. 45 (khali chhodoge to change nahi hoga)" />
+
+    <label>SUPER GHAZIABAD</label>
+    <input type="text" id="superGzb" placeholder="e.g. 72 (khali chhodoge to change nahi hoga)" />
+
+    <button onclick="saveResults()">Save & Update Live Site</button>
+    <div id="status"></div>
   </div>
+
   <script>
-    const BASE = {
-      games: [
-        { key: "PUNE", time: "05:00 PM", prev: "--", today: "--" },
-        { key: "FARIDABAD", time: "06:20 PM", prev: "96", today: "XX" },
-        { key: "SHIMLA KING", time: "08:10 PM", prev: "--", today: "--" },
-        { key: "GHAZIABAD", time: "10:10 PM", prev: "60", today: "XX" },
-        { key: "GALI", time: "12:15 AM", prev: "89", today: "XX" },
-        { key: "DESAWAR", time: "05:30 AM", prev: "41", today: "93" }
-      ],
-      records: [
-        ["01","--","18","--","66","06","XX"],["02","--","59","--","79","98","72"],["03","--","12","--","16","49","33"],
-        ["04","--","46","--","16","93","23"],["05","--","77","--","26","57","52"],["06","--","93","--","22","68","24"],
-        ["07","--","98","--","98","20","20"],["08","--","66","--","44","19","64"],["09","--","48","--","23","98","64"],
-        ["10","--","26","--","18","19","32"],["11","--","15","--","84","32","59"],["12","--","18","--","81","84","83"],
-        ["13","--","16","--","56","29","90"],["14","--","76","--","50","36","18"],["15","--","89","--","74","21","76"],
-        ["16","--","39","--","31","35","99"],["17","--","92","--","61","99","52"],["18","--","29","--","29","33","52"],
-        ["19","--","96","--","60","89","41"],["20","--","XX","--","XX","XX","93"]
-      ]
-    };
+    const OWNER = "Ram0000786";
+    const REPO = "satta-king";
+    const FILE_PATH = "results.json";
 
-    function saveJson() {
-      const d = document.getElementById('date').value.trim().padStart(2, '0');
-      const vals = [
-        document.getElementById('pune').value.trim() || '--',
-        document.getElementById('fb').value.trim() || 'XX',
-        document.getElementById('sk').value.trim() || '--',
-        document.getElementById('gb').value.trim() || 'XX',
-        document.getElementById('gali').value.trim() || 'XX',
-        document.getElementById('ds').value.trim() || 'XX'
-      ];
-      BASE.games.forEach((g, i) => g.today = vals[i]);
-      const idx = BASE.records.findIndex(r => r[0] === d);
-      const row = [d, ...vals];
-      if (idx >= 0) BASE.records[idx] = row; else BASE.records.push(row);
+    const istNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+    document.getElementById("day").value = istNow.getDate();
+    const savedToken = localStorage.getItem("gh_satta_token");
+    if (savedToken) document.getElementById("token").value = savedToken;
 
-      const blob = new Blob([JSON.stringify(BASE, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'results.json';
-      a.click();
+    async function saveResults() {
+      const statusEl = document.getElementById("status");
+      const token = document.getElementById("token").value.trim();
+      const dayNum = document.getElementById("day").value.trim();
+      const shalimar = document.getElementById("shalimar").value.trim();
+      const superGzb = document.getElementById("superGzb").value.trim();
+
+      if (!token) {
+        statusEl.style.color = "#ff6b6b";
+        statusEl.innerText = "Pehle GitHub Token daalo.";
+        return;
+      }
+      if (!shalimar && !superGzb) {
+        statusEl.style.color = "#ff6b6b";
+        statusEl.innerText = "Kam se kam ek game ka number daalo.";
+        return;
+      }
+
+      localStorage.setItem("gh_satta_token", token);
+      statusEl.style.color = "#ffc107";
+      statusEl.innerText = "Updating results.json...";
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`;
+        const getRes = await fetch(apiUrl, {
+          headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json" }
+        });
+
+        if (!getRes.ok) throw new Error("Token galat hai ya repo access nahi mila (" + getRes.status + ")");
+        const fileData = await getRes.json();
+        const sha = fileData.sha;
+        const json = JSON.parse(atob(fileData.content.replace(/\n/g, "")));
+
+        if (Array.isArray(json.games)) {
+          json.games.forEach(g => {
+            const key = String(g.key || "").trim().toUpperCase();
+            if (key === "SHALIMAR KING" && shalimar) g.today = shalimar;
+            if (key === "SUPER GHAZIABAD" && superGzb) g.today = superGzb;
+          });
+        }
+
+        const dd = String(dayNum).padStart(2, "0");
+        if (!Array.isArray(json.records)) json.records = [];
+        let row = json.records.find(r => String(r[0]).padStart(2, "0") === dd);
+        if (!row) {
+          row = [dd, "--", "XX", "--", "XX", "XX", "XX"];
+          json.records.push(row);
+          json.records.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+        }
+        if (shalimar) row[1] = shalimar;
+        if (superGzb) row[3] = superGzb;
+
+        const updatedContent = btoa(unescape(encodeURIComponent(JSON.stringify(json, null, 2) + "\n")));
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `token ${token}`,
+            Accept: "application/vnd.github.v3+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: `Admin update for day ${dd}`,
+            content: updatedContent,
+            sha: sha
+          })
+        });
+
+        if (!putRes.ok) throw new Error("Save failed (" + putRes.status + ")");
+        statusEl.style.color = "#4ade80";
+        statusEl.innerText = "Done! Dono jagah update ho gaya. 30-60 sec baad live site refresh karo.";
+      } catch (err) {
+        statusEl.style.color = "#ff6b6b";
+        statusEl.innerText = "Error: " + err.message;
+      }
     }
   </script>
 </body>
