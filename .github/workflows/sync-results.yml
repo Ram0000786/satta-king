@@ -3,16 +3,14 @@ name: Auto Sync Results by Time
 on:
   workflow_dispatch:
   schedule:
-    # Desawar (05:30 AM IST -> 05:40 & 05:55 AM IST)
-    - cron: '10,25 0 * * *'
-    # Faridabad (06:20 PM IST -> 06:30 & 06:45 PM IST)
-    - cron: '0,15 13 * * *'
-    # Ghaziabad (10:10 PM IST -> 10:20 & 10:35 PM IST)
-    - cron: '50 16 * * *'
-    - cron: '5 17 * * *'
-    # Gali (12:15 AM IST -> 12:25 & 12:40 AM IST)
-    - cron: '55 18 * * *'
-    - cron: '10 19 * * *'
+    # Desawar (05:00 AM IST -> 05:05 & 05:20 AM IST)
+    - cron: '35,50 23 * * *'
+    # Faridabad (06:00 PM IST -> 06:05 & 06:20 PM IST)
+    - cron: '35,50 12 * * *'
+    # Ghaziabad (10:00 PM IST -> 10:05 & 10:20 PM IST)
+    - cron: '35,50 16 * * *'
+    # Gali (11:25 PM IST -> 11:30 & 11:45 PM IST)
+    - cron: '0,15 18 * * *'
 
 permissions:
   contents: write
