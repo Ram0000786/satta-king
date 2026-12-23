@@ -2,11 +2,11 @@
   "date": "2026-12-23",
   "games": [
     { "key": "SHALIMAR KING", "time": "05:00 PM", "prev": "42", "today": "--" },
-    { "key": "FARIDABAD", "time": "06:20 PM", "prev": "19", "today": "XX" },
+    { "key": "FARIDABAD", "time": "06:00 PM", "prev": "19", "today": "XX" },
     { "key": "SUPER GHAZIABAD", "time": "08:10 PM", "prev": "68", "today": "--" },
-    { "key": "GHAZIABAD", "time": "10:10 PM", "prev": "96", "today": "XX" },
-    { "key": "GALI", "time": "12:15 AM", "prev": "13", "today": "XX" },
-    { "key": "DESAWAR", "time": "05:30 AM", "prev": "10", "today": "XX" }
+    { "key": "GHAZIABAD", "time": "10:00 PM", "prev": "96", "today": "XX" },
+    { "key": "GALI", "time": "11:25 PM", "prev": "13", "today": "XX" },
+    { "key": "DESAWAR", "time": "05:00 AM", "prev": "10", "today": "XX" }
   ],
   "records": [
     ["01", "24", "18", "53", "66", "06", "XX"],
