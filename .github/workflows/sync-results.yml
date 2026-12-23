@@ -1,31 +1,45 @@
-name: Daily Lift Rollover
+name: Auto Sync Results by Time
 
 on:
-  schedule:
-    # 00:05 IST = 18:35 UTC (IST = UTC + 5:30)
-    - cron: "35 18 * * *"
   workflow_dispatch:
+  schedule:
+    # Desawar (05:30 AM IST -> 05:40 & 05:55 AM IST)
+    - cron: '10,25 0 * * *'
+    # Faridabad (06:20 PM IST -> 06:30 & 06:45 PM IST)
+    - cron: '0,15 13 * * *'
+    # Ghaziabad (10:10 PM IST -> 10:20 & 10:35 PM IST)
+    - cron: '50 16 * * *'
+    - cron: '5 17 * * *'
+    # Gali (12:15 AM IST -> 12:25 & 12:40 AM IST)
+    - cron: '55 18 * * *'
+    - cron: '10 19 * * *'
 
 permissions:
   contents: write
 
 jobs:
-  rollover:
+  sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: node scripts/rollover.mjs
-      - name: Commit results.json if changed
+          node-version: '20'
+
+      - name: Run sync script
+        run: node scripts/sync.mjs
+
+      - name: Commit and push if changed
         run: |
-          if ! git diff --quiet -- results.json; then
+          if [ -n "$(git status --porcelain results.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add results.json
-            git commit -m "Daily lift time rollover"
+            git commit -m "Auto sync results"
             git push
           else
-            echo "No changes"
+            echo "No changes to commit."
           fi
