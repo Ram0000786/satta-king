@@ -126,10 +126,10 @@ if (!Array.isArray(raw) && raw.date !== istNow.dateStr) {
   changed = true;
 }
 
-const finalValues = new Map();
+const recordValues = new Map();
 const prevValues = new Map();
 
-const updateList = (arr) => {
+const updateList = (arr, isTopBox = false) => {
   if (!Array.isArray(arr)) return;
   for (const item of arr) {
     const rawKey = String(item.key || item.name || "").trim().toUpperCase();
@@ -145,58 +145,68 @@ const updateList = (arr) => {
       prevValues.set(rawKey, entry.prev);
     }
 
-    if (rawKey === "DESAWAR") {
-      const inBoxWindow =
-        istNow.minutes >= DESAWAR_BOX_START && istNow.minutes < DESAWAR_BOX_END;
-      const liveVal = entry?.latest;
-      const boxVal = inBoxWindow && liveVal && /^\d{2}$/.test(liveVal) ? liveVal : "XX";
+    const liveVal = entry?.latest;
+    const validLive = liveVal && /^\d{2}$/.test(liveVal) ? liveVal : null;
 
-      if (item.today !== boxVal) {
-        item.today = boxVal;
+    if (rawKey === "DESAWAR") {
+      // Keep record value intact; only apply 05:00 AM - 12:00 PM window to top live box
+      const keepRec = validLive || (item.today && /^\d{2}$/.test(item.today) ? item.today : null);
+      if (keepRec) recordValues.set("DESAWAR", keepRec);
+
+      if (isTopBox) {
+        const inBoxWindow =
+          istNow.minutes >= DESAWAR_BOX_START && istNow.minutes < DESAWAR_BOX_END;
+        const boxVal = inBoxWindow && validLive ? validLive : "XX";
+        if (item.today !== boxVal) {
+          item.today = boxVal;
+          changed = true;
+        }
+      } else if (validLive && item.today !== validLive) {
+        item.today = validLive;
         changed = true;
       }
-      finalValues.set("DESAWAR", liveVal && /^\d{2}$/.test(liveVal) ? liveVal : "XX");
       continue;
     }
 
     if (!isReleasedIST(rawKey, istNow.minutes)) {
-      finalValues.set(rawKey, "XX");
       if (item.today !== "XX") {
         item.today = "XX";
         changed = true;
       }
+      if (!recordValues.has(rawKey)) {
+        recordValues.set(rawKey, item.today && /^\d{2}$/.test(item.today) ? item.today : "XX");
+      }
       continue;
     }
 
-    const val = entry?.latest;
-    if (val && /^\d{2}$/.test(val)) {
-      finalValues.set(rawKey, val);
-      if (item.today !== val) {
-        item.today = val;
+    if (validLive) {
+      recordValues.set(rawKey, validLive);
+      if (item.today !== validLive) {
+        item.today = validLive;
         changed = true;
       }
-    } else if (val === "XX") {
-      finalValues.set(rawKey, "XX");
+    } else if (liveVal === "XX") {
+      recordValues.set(rawKey, "XX");
       if (item.today !== "XX") {
         item.today = "XX";
         changed = true;
       }
     } else if (item.today && /^\d{2}$/.test(item.today)) {
-      finalValues.set(rawKey, item.today);
+      recordValues.set(rawKey, item.today);
     } else {
-      finalValues.set(rawKey, "XX");
+      recordValues.set(rawKey, "XX");
     }
   }
 };
 
-if (Array.isArray(raw)) updateList(raw);
+if (Array.isArray(raw)) updateList(raw, false);
 else {
-  updateList(raw.live);
-  updateList(raw.games);
-  updateList(raw.results);
+  updateList(raw.live, true);
+  updateList(raw.games, true);
+  updateList(raw.results, false);
 }
 
-// Sync monthly records on their actual dates:
+// Sync monthly records on their actual dates without wiping DESAWAR:
 // [day, SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
 if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games)) {
   const gameMap = new Map(
@@ -221,11 +231,15 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
   const todayRow = [...raw.records[todayIdx]];
   todayRow[0] = istNow.dayStr;
   todayRow[1] = gameMap.get("SHALIMAR KING") ?? todayRow[1] ?? "XX";
-  todayRow[2] = finalValues.get("FARIDABAD") ?? gameMap.get("FARIDABAD") ?? todayRow[2] ?? "XX";
+  todayRow[2] = recordValues.get("FARIDABAD") ?? gameMap.get("FARIDABAD") ?? todayRow[2] ?? "XX";
   todayRow[3] = gameMap.get("SUPER GHAZIABAD") ?? todayRow[3] ?? "XX";
-  todayRow[4] = finalValues.get("GHAZIABAD") ?? todayRow[4] ?? "XX";
-  todayRow[5] = finalValues.get("GALI") ?? todayRow[5] ?? "XX";
-  todayRow[6] = finalValues.get("DESAWAR") ?? todayRow[6] ?? "XX";
+  todayRow[4] = recordValues.get("GHAZIABAD") ?? gameMap.get("GHAZIABAD") ?? todayRow[4] ?? "XX";
+  todayRow[5] = recordValues.get("GALI") ?? gameMap.get("GALI") ?? todayRow[5] ?? "XX";
+
+  const desawarRec = recordValues.get("DESAWAR");
+  if (desawarRec && /^\d{2}$/.test(desawarRec)) {
+    todayRow[6] = desawarRec;
+  }
 
   if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
     raw.records[todayIdx] = todayRow;
