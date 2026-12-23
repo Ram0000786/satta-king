@@ -150,8 +150,9 @@ const updateList = (arr, isTopBox = false) => {
 
     if (rawKey === "DESAWAR") {
       // Keep record value intact; only apply 05:00 AM - 12:00 PM window to top live box
-      const keepRec = validLive || (item.today && /^\d{2}$/.test(item.today) ? item.today : null);
-      if (keepRec) recordValues.set("DESAWAR", keepRec);
+      if (validLive) {
+        recordValues.set("DESAWAR", validLive);
+      }
 
       if (isTopBox) {
         const inBoxWindow =
@@ -239,6 +240,12 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
   const desawarRec = recordValues.get("DESAWAR");
   if (desawarRec && /^\d{2}$/.test(desawarRec)) {
     todayRow[6] = desawarRec;
+  } else if (
+    todayRow[6] === "XX" &&
+    fetched.get("DESAWAR")?.latest &&
+    /^\d{2}$/.test(fetched.get("DESAWAR").latest)
+  ) {
+    todayRow[6] = fetched.get("DESAWAR").latest;
   }
 
   if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
