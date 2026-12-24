@@ -10,11 +10,8 @@ const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
 // 2 manual games: NEVER overwritten; only time-based XX reset applies
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-// Keep known historical rows safe
-const LOCKED_RECORDS = {
-  "22": ["XX", "19", "XX", "96", "13", "10"],
-  "23": ["42", "22", "68", "57", "56", "53"]
-};
+// Unlocked: historical rows are not hardcoded/locked in code
+const LOCKED_RECORDS = {};
 
 // Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
@@ -54,6 +51,16 @@ function getIstParts(date = new Date()) {
   };
 }
 
+function getPrevIstDayStr(dateStr) {
+  const istDateObj = new Date(`${dateStr}T00:00:00+05:30`);
+  const prevDateObj = new Date(istDateObj.getTime() - 24 * 60 * 60 * 1000);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit"
+  }).formatToParts(prevDateObj);
+  return Object.fromEntries(parts.map((p) => [p.type, p.value])).day;
+}
+
 function isReleasedIST(slotKey, nowMinutes) {
   const release = RELEASE_MINUTES_IST[slotKey];
   return release !== undefined && nowMinutes >= release;
@@ -67,6 +74,7 @@ function normalizeToken(val) {
 }
 
 const istNow = getIstParts();
+const prevDayStr = getPrevIstDayStr(istNow.dateStr);
 
 const res = await fetch(URL, {
   headers: {
@@ -140,13 +148,11 @@ const latestByGame = new Map();
 const manualTodayByGame = new Map();
 
 function syncSection(arr, sectionType) {
-  // sectionType: "live" (board), "games" (live result cards), "results" (result list)
   if (!Array.isArray(arr)) return;
 
   for (const item of arr) {
     const key = String(item.key || item.name || "").trim().toUpperCase();
 
-    // Manual games: only time-based XX reset
     if (MANUAL_KEYS.has(key)) {
       const slotKey = key === "SHALIMAR KING" ? "SHALIMAR_KING" : "SUPER_GHAZIABAD";
       const shouldResetToXX =
@@ -166,13 +172,12 @@ function syncSection(arr, sectionType) {
     const entry = fetched.get(key);
     if (!entry) continue;
 
-    // Update previous column if source has a 2-digit number
     if (entry.prev && item.prev !== entry.prev) {
       item.prev = entry.prev;
       changed = true;
     }
 
-    const sourceLatest = entry.latest; // "XX" or 2-digit string
+    const sourceLatest = entry.latest;
 
     if (key === "DESAWAR") {
       if (isTwoDigit(sourceLatest)) latestByGame.set("DESAWAR", sourceLatest);
@@ -194,7 +199,6 @@ function syncSection(arr, sectionType) {
       continue;
     }
 
-    // Time-gated auto games (FARIDABAD, GHAZIABAD, GALI)
     if (!isReleasedIST(key, istNow.minutes)) {
       if (item.today !== "XX") {
         item.today = "XX";
@@ -224,7 +228,6 @@ if (Array.isArray(raw)) {
 // Sync Monthly Chart:
 // [day, SHALIMAR KING(1), FARIDABAD(2), SUPER GHAZIABAD(3), GHAZIABAD(4), GALI(5), DESAWAR(6)]
 if (!Array.isArray(raw) && Array.isArray(raw.records)) {
-  // Enforce LOCKED_RECORDS first
   for (const [dayStr, lockedVals] of Object.entries(LOCKED_RECORDS)) {
     const idx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === dayStr);
     const desired = [dayStr, ...lockedVals];
@@ -237,51 +240,76 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
     }
   }
 
-  // Today's row: sync 4 auto columns + keep manual columns in sync if set in live/games
-  if (!LOCKED_RECORDS[istNow.dayStr]) {
-    let todayIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === istNow.dayStr);
-    if (todayIdx === -1) {
-      raw.records.push([istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
-      todayIdx = raw.records.length - 1;
+  let todayIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === istNow.dayStr);
+  if (todayIdx === -1) {
+    raw.records.push([istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
+    todayIdx = raw.records.length - 1;
+    changed = true;
+  }
+
+  const todayRow = isNewDayAfterReset
+    ? [istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]
+    : [...raw.records[todayIdx]];
+  todayRow[0] = istNow.dayStr;
+
+  const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
+  if (manualShalimar && todayRow[1] !== manualShalimar) {
+    todayRow[1] = manualShalimar;
+    changed = true;
+  }
+
+  const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
+  if (manualSuperGhaziabad && todayRow[3] !== manualSuperGhaziabad) {
+    todayRow[3] = manualSuperGhaziabad;
+    changed = true;
+  }
+
+  for (const [key, colIdx] of [
+    ["FARIDABAD", 2],
+    ["GHAZIABAD", 4],
+    ["GALI", 5]
+  ]) {
+    const val = latestByGame.get(key) ?? fetched.get(key)?.latest ?? "XX";
+    if (todayRow[colIdx] !== val) {
+      todayRow[colIdx] = val;
       changed = true;
     }
+  }
 
-    const row = isNewDayAfterReset
-      ? [istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]
-      : [...raw.records[todayIdx]];
-    row[0] = istNow.dayStr;
+  // Keep today's Desawar column (6) clean as XX because Desawar shifts to previous day's row
+  if (todayRow[6] !== "XX") {
+    todayRow[6] = "XX";
+    changed = true;
+  }
 
-    const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
-    if (manualShalimar && row[1] !== manualShalimar) {
-      row[1] = manualShalimar;
-      changed = true;
-    }
+  if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
+    raw.records[todayIdx] = todayRow;
+    changed = true;
+  }
 
-    const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
-    if (manualSuperGhaziabad && row[3] !== manualSuperGhaziabad) {
-      row[3] = manualSuperGhaziabad;
-      changed = true;
-    }
+  // Shift DESAWAR result into previous day's row (col 6)
+  const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest ?? "XX";
+  let prevIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === prevDayStr);
+  if (prevIdx === -1) {
+    raw.records.push([prevDayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
+    prevIdx = raw.records.length - 1;
+    changed = true;
+  }
+  const prevRow = [...raw.records[prevIdx]];
+  prevRow[0] = prevDayStr;
+  if (prevRow[6] !== desawarVal) {
+    prevRow[6] = desawarVal;
+    changed = true;
+  }
+  if (JSON.stringify(raw.records[prevIdx]) !== JSON.stringify(prevRow)) {
+    raw.records[prevIdx] = prevRow;
+    changed = true;
+  }
 
-    const autoCols = [
-      ["FARIDABAD", 2],
-      ["GHAZIABAD", 4],
-      ["GALI", 5],
-      ["DESAWAR", 6]
-    ];
-
-    for (const [key, colIdx] of autoCols) {
-      const val = latestByGame.get(key) ?? fetched.get(key)?.latest ?? "XX";
-      if (row[colIdx] !== val) {
-        row[colIdx] = val;
-        changed = true;
-      }
-    }
-
-    if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(row)) {
-      raw.records[todayIdx] = row;
-      changed = true;
-    }
+  const sorted = [...raw.records].sort((a, b) => Number(a[0]) - Number(b[0]));
+  if (JSON.stringify(raw.records) !== JSON.stringify(sorted)) {
+    raw.records = sorted;
+    changed = true;
   }
 }
 
