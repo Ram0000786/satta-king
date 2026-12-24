@@ -6,6 +6,11 @@ const FILE_PATH = "results.json";
 const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
 const BLOCKED_KEYS = new Set(["SUPER GHAZIABAD", "SHALIMAR KING"]);
 
+// Permanently locked historical rows: [SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
+const LOCKED_RECORDS = {
+  "23": ["89", "22", "77", "57", "56", "53"]
+};
+
 // Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
   SHALIMAR_KING: 17 * 60,        // 05:00 PM (manual)
@@ -22,6 +27,17 @@ const DAILY_RESET_MINUTES = 1 * 60; // 01:00 AM
 // Desawar top live-box window: 05:00 AM to 12:00 PM IST, otherwise "XX"
 const DESAWAR_BOX_START = 5 * 60;
 const DESAWAR_BOX_END = 12 * 60;
+
+function isLockedNumber(val) {
+  return /^\d{2}$/.test(String(val || "").trim());
+}
+
+function setIfUnlocked(row, colIndex, newVal) {
+  if (isLockedNumber(row[colIndex])) return;
+  if (newVal && isLockedNumber(newVal)) {
+    row[colIndex] = newVal;
+  }
+}
 
 function getIstParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -115,7 +131,7 @@ $("tr").each((_, tr) => {
   const latest = tokens[tokens.length - 1];
 
   fetched.set(matchedKey, {
-    prev: /^\d{2}$/.test(prev) ? prev : null,
+    prev: isLockedNumber(prev) ? prev : null,
     latest
   });
 });
@@ -161,12 +177,10 @@ const updateList = (arr, isTopBox = false) => {
     }
 
     const liveVal = entry?.latest ?? null;
-    const validLive = liveVal && /^\d{2}$/.test(liveVal) ? liveVal : null;
+    const validLive = liveVal && isLockedNumber(liveVal) ? liveVal : null;
 
     if (rawKey === "DESAWAR") {
-      if (validLive) {
-        recordValues.set("DESAWAR", validLive);
-      }
+      if (validLive) recordValues.set("DESAWAR", validLive);
 
       if (isTopBox) {
         const inBoxWindow =
@@ -188,9 +202,7 @@ const updateList = (arr, isTopBox = false) => {
         item.today = "XX";
         changed = true;
       }
-      if (!recordValues.has(rawKey)) {
-        recordValues.set(rawKey, "XX");
-      }
+      if (!recordValues.has(rawKey)) recordValues.set(rawKey, "XX");
       continue;
     }
 
@@ -206,7 +218,7 @@ const updateList = (arr, isTopBox = false) => {
         item.today = "XX";
         changed = true;
       }
-    } else if (item.today && /^\d{2}$/.test(item.today)) {
+    } else if (item.today && isLockedNumber(item.today)) {
       recordValues.set(rawKey, item.today);
     } else {
       recordValues.set(rawKey, "XX");
@@ -221,57 +233,84 @@ else {
   updateList(raw.results, false);
 }
 
-// Sync ONLY today's monthly record row; never overwrite past dates (01..23):
+// Sync monthly records with permanent LOCKED_RECORDS + auto-lock on 2-digit numbers:
 // [day, SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
 if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games)) {
   const gameMap = new Map(
     raw.games.map((g) => [String(g.key || "").trim().toUpperCase(), g.today || "XX"])
   );
 
-  let todayIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === istNow.dayStr);
-  if (todayIdx === -1) {
-    raw.records.push([istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
-    todayIdx = raw.records.length - 1;
-    changed = true;
+  // 1) Enforce locked historical rows first
+  for (const [dayStr, lockedVals] of Object.entries(LOCKED_RECORDS)) {
+    const idx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === dayStr);
+    const desired = [dayStr, ...lockedVals];
+    if (idx === -1) {
+      raw.records.push(desired);
+      changed = true;
+    } else if (JSON.stringify(raw.records[idx]) !== JSON.stringify(desired)) {
+      raw.records[idx] = desired;
+      changed = true;
+    }
   }
 
-  const todayRow = isNewDayAfterReset
-    ? [istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]
-    : [...raw.records[todayIdx]];
-  todayRow[0] = istNow.dayStr;
+  // 2) Update today's row without overwriting already-locked 2-digit cells
+  if (!LOCKED_RECORDS[istNow.dayStr]) {
+    let todayIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === istNow.dayStr);
+    if (todayIdx === -1) {
+      raw.records.push([istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
+      todayIdx = raw.records.length - 1;
+      changed = true;
+    }
 
-  const skToday = gameMap.get("SHALIMAR KING");
-  todayRow[1] = isReleasedIST("SHALIMAR_KING", istNow.minutes) && skToday && /^\d{2}$/.test(skToday)
-    ? skToday
-    : (isNewDayAfterReset ? "XX" : (todayRow[1] ?? "XX"));
+    const baseRow = isNewDayAfterReset
+      ? [istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]
+      : [...raw.records[todayIdx]];
+    const todayRow = [...baseRow];
+    todayRow[0] = istNow.dayStr;
 
-  todayRow[2] = isReleasedIST("FARIDABAD", istNow.minutes)
-    ? (recordValues.get("FARIDABAD") ?? todayRow[2] ?? "XX")
-    : "XX";
+    const skToday = gameMap.get("SHALIMAR KING");
+    if (isReleasedIST("SHALIMAR_KING", istNow.minutes)) {
+      setIfUnlocked(todayRow, 1, skToday);
+    } else if (isNewDayAfterReset && !isLockedNumber(todayRow[1])) {
+      todayRow[1] = "XX";
+    }
 
-  const sgToday = gameMap.get("SUPER GHAZIABAD");
-  todayRow[3] = isReleasedIST("SUPER_GHAZIABAD", istNow.minutes) && sgToday && /^\d{2}$/.test(sgToday)
-    ? sgToday
-    : (isNewDayAfterReset ? "XX" : (todayRow[3] ?? "XX"));
+    if (isReleasedIST("FARIDABAD", istNow.minutes)) {
+      setIfUnlocked(todayRow, 2, recordValues.get("FARIDABAD"));
+    } else if (!isLockedNumber(todayRow[2])) {
+      todayRow[2] = "XX";
+    }
 
-  todayRow[4] = isReleasedIST("GHAZIABAD", istNow.minutes)
-    ? (recordValues.get("GHAZIABAD") ?? todayRow[4] ?? "XX")
-    : "XX";
+    const sgToday = gameMap.get("SUPER GHAZIABAD");
+    if (isReleasedIST("SUPER_GHAZIABAD", istNow.minutes)) {
+      setIfUnlocked(todayRow, 3, sgToday);
+    } else if (isNewDayAfterReset && !isLockedNumber(todayRow[3])) {
+      todayRow[3] = "XX";
+    }
 
-  todayRow[5] = isReleasedIST("GALI", istNow.minutes)
-    ? (recordValues.get("GALI") ?? todayRow[5] ?? "XX")
-    : "XX";
+    if (isReleasedIST("GHAZIABAD", istNow.minutes)) {
+      setIfUnlocked(todayRow, 4, recordValues.get("GHAZIABAD"));
+    } else if (!isLockedNumber(todayRow[4])) {
+      todayRow[4] = "XX";
+    }
 
-  const desawarLatest = fetched.get("DESAWAR")?.latest;
-  if (desawarLatest && /^\d{2}$/.test(desawarLatest)) {
-    todayRow[6] = desawarLatest;
-  } else if (isNewDayAfterReset) {
-    todayRow[6] = "XX";
-  }
+    if (isReleasedIST("GALI", istNow.minutes)) {
+      setIfUnlocked(todayRow, 5, recordValues.get("GALI"));
+    } else if (!isLockedNumber(todayRow[5])) {
+      todayRow[5] = "XX";
+    }
 
-  if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
-    raw.records[todayIdx] = todayRow;
-    changed = true;
+    const desawarLatest = fetched.get("DESAWAR")?.latest;
+    if (isLockedNumber(desawarLatest)) {
+      setIfUnlocked(todayRow, 6, desawarLatest);
+    } else if (isNewDayAfterReset && !isLockedNumber(todayRow[6])) {
+      todayRow[6] = "XX";
+    }
+
+    if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
+      raw.records[todayIdx] = todayRow;
+      changed = true;
+    }
   }
 }
 
