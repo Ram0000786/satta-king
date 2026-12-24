@@ -163,18 +163,6 @@ function syncSection(arr, sectionType) {
     const entry = fetched.get(key);
     if (!entry) continue;
 
-    if (key === "DESAWAR") {
-      if (item.prev !== "53") {
-        item.prev = "53";
-        changed = true;
-      }
-      if (item.today !== "XX") {
-        item.today = "XX";
-        changed = true;
-      }
-      continue;
-    }
-
     // Update previous column if source has a 2-digit number
     if (entry.prev && item.prev !== entry.prev) {
       item.prev = entry.prev;
@@ -182,6 +170,26 @@ function syncSection(arr, sectionType) {
     }
 
     const sourceLatest = entry.latest; // "XX" or 2-digit string
+
+    if (key === "DESAWAR") {
+      if (isTwoDigit(sourceLatest)) latestByGame.set("DESAWAR", sourceLatest);
+
+      if (sectionType === "live") {
+        const inWindow = istNow.minutes >= DESAWAR_BOX_START && istNow.minutes < DESAWAR_BOX_END;
+        const nextToday = inWindow && isTwoDigit(sourceLatest) ? sourceLatest : "XX";
+        if (item.today !== nextToday) {
+          item.today = nextToday;
+          changed = true;
+        }
+      } else {
+        const nextToday = sourceLatest || "XX";
+        if (item.today !== nextToday) {
+          item.today = nextToday;
+          changed = true;
+        }
+      }
+      continue;
+    }
 
     // Time-gated auto games (FARIDABAD, GHAZIABAD, GALI)
     if (!isReleasedIST(key, istNow.minutes)) {
