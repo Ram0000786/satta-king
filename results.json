@@ -40,7 +40,7 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "10",
+      "prev": "53",
       "today": "XX"
     }
   ],
@@ -84,8 +84,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "10",
-      "today": "53"
+      "prev": "53",
+      "today": "XX"
     }
   ],
   "results": [
@@ -128,8 +128,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "10",
-      "today": "53"
+      "prev": "53",
+      "today": "XX"
     }
   ],
   "records": [
@@ -347,7 +347,7 @@
       "XX",
       "XX",
       "XX",
-      "53"
+      "XX"
     ]
   ]
 }
