@@ -51,7 +51,6 @@ function normalizeToken(val) {
 }
 
 const istNow = getIstParts();
-const prevIst = getIstParts(new Date(Date.now() - 24 * 60 * 60 * 1000));
 
 const res = await fetch(URL, {
   headers: {
@@ -76,6 +75,15 @@ if (
 
 const $ = cheerio.load(html);
 const fetched = new Map();
+// Map<dayStr, { FARIDABAD, GHAZIABAD, GALI, DESAWAR }>
+const sourceRowsByDay = new Map();
+
+const ensureSourceDay = (dayStr) => {
+  if (!sourceRowsByDay.has(dayStr)) {
+    sourceRowsByDay.set(dayStr, {});
+  }
+  return sourceRowsByDay.get(dayStr);
+};
 
 $("tr").each((_, tr) => {
   const cells = $(tr)
@@ -86,6 +94,20 @@ $("tr").each((_, tr) => {
 
   if (cells.length < 3) return;
 
+  // 1) Combined monthly chart row: [day, FARIDABAD, GHAZIABAD, GALI, DESAWAR]
+  if (/^\d{2}$/.test(cells[0]) && cells.length >= 5) {
+    const dayStr = cells[0];
+    const tokens = cells.slice(1, 5).map(normalizeToken);
+    if (tokens.every((v) => v !== null)) {
+      const row = ensureSourceDay(dayStr);
+      row.FARIDABAD = tokens[0];
+      row.GHAZIABAD = tokens[1];
+      row.GALI = tokens[2];
+      row.DESAWAR = tokens[3];
+    }
+  }
+
+  // 2) Per-game record chart row for latest/prev fallback
   const firstUpper = cells[0].toUpperCase();
   if (!firstUpper.includes("RECORD CHART") && !/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)\b/i.test(firstUpper)) {
     return;
@@ -126,8 +148,8 @@ if (!Array.isArray(raw) && raw.date !== istNow.dateStr) {
   changed = true;
 }
 
+const todaySource = sourceRowsByDay.get(istNow.dayStr) || {};
 const recordValues = new Map();
-const prevValues = new Map();
 
 const updateList = (arr, isTopBox = false) => {
   if (!Array.isArray(arr)) return;
@@ -141,15 +163,12 @@ const updateList = (arr, isTopBox = false) => {
       item.prev = entry.prev;
       changed = true;
     }
-    if (entry?.prev && /^\d{2}$/.test(entry.prev)) {
-      prevValues.set(rawKey, entry.prev);
-    }
 
-    const liveVal = entry?.latest;
+    const srcTodayVal = normalizeToken(todaySource[rawKey]);
+    const liveVal = srcTodayVal ?? entry?.latest ?? null;
     const validLive = liveVal && /^\d{2}$/.test(liveVal) ? liveVal : null;
 
     if (rawKey === "DESAWAR") {
-      // Keep record value intact; only apply 05:00 AM - 12:00 PM window to top live box
       if (validLive) {
         recordValues.set("DESAWAR", validLive);
       }
@@ -207,7 +226,7 @@ else {
   updateList(raw.results, false);
 }
 
-// Sync monthly records on their actual dates without wiping DESAWAR:
+// Sync monthly records row-by-row for auto games without wiping static games:
 // [day, SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
 if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games)) {
   const gameMap = new Map(
@@ -228,41 +247,49 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
     return idx;
   };
 
+  // Backfill/sync all dates present in sourceRowsByDay (e.g. 23 -> DESAWAR 53)
+  for (const [dayStr, src] of sourceRowsByDay.entries()) {
+    const idx = ensureRow(dayStr);
+    const row = [...raw.records[idx]];
+    row[0] = dayStr;
+
+    if (src.FARIDABAD && /^\d{2}$/.test(src.FARIDABAD)) row[2] = src.FARIDABAD;
+    if (src.GHAZIABAD && /^\d{2}$/.test(src.GHAZIABAD)) row[4] = src.GHAZIABAD;
+    if (src.GALI && /^\d{2}$/.test(src.GALI)) row[5] = src.GALI;
+    if (src.DESAWAR && /^\d{2}$/.test(src.DESAWAR)) row[6] = src.DESAWAR;
+
+    if (JSON.stringify(raw.records[idx]) !== JSON.stringify(row)) {
+      raw.records[idx] = row;
+      changed = true;
+    }
+  }
+
+  // Ensure today's row exists and respects IST release rules
   const todayIdx = ensureRow(istNow.dayStr);
   const todayRow = [...raw.records[todayIdx]];
   todayRow[0] = istNow.dayStr;
   todayRow[1] = gameMap.get("SHALIMAR KING") ?? todayRow[1] ?? "XX";
-  todayRow[2] = recordValues.get("FARIDABAD") ?? gameMap.get("FARIDABAD") ?? todayRow[2] ?? "XX";
+  todayRow[2] = isReleasedIST("FARIDABAD", istNow.minutes)
+    ? (recordValues.get("FARIDABAD") ?? todayRow[2] ?? "XX")
+    : "XX";
   todayRow[3] = gameMap.get("SUPER GHAZIABAD") ?? todayRow[3] ?? "XX";
-  todayRow[4] = recordValues.get("GHAZIABAD") ?? gameMap.get("GHAZIABAD") ?? todayRow[4] ?? "XX";
-  todayRow[5] = recordValues.get("GALI") ?? gameMap.get("GALI") ?? todayRow[5] ?? "XX";
+  todayRow[4] = isReleasedIST("GHAZIABAD", istNow.minutes)
+    ? (recordValues.get("GHAZIABAD") ?? todayRow[4] ?? "XX")
+    : "XX";
+  todayRow[5] = isReleasedIST("GALI", istNow.minutes)
+    ? (recordValues.get("GALI") ?? todayRow[5] ?? "XX")
+    : "XX";
 
-  const desawarRec = recordValues.get("DESAWAR");
-  if (desawarRec && /^\d{2}$/.test(desawarRec)) {
-    todayRow[6] = desawarRec;
-  } else if (
-    todayRow[6] === "XX" &&
-    fetched.get("DESAWAR")?.latest &&
-    /^\d{2}$/.test(fetched.get("DESAWAR").latest)
-  ) {
-    todayRow[6] = fetched.get("DESAWAR").latest;
+  const desawarToday = normalizeToken(todaySource.DESAWAR);
+  if (desawarToday && /^\d{2}$/.test(desawarToday)) {
+    todayRow[6] = desawarToday;
+  } else if (desawarToday === "XX") {
+    todayRow[6] = "XX";
   }
 
   if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
     raw.records[todayIdx] = todayRow;
     changed = true;
-  }
-
-  const prevDesawar = prevValues.get("DESAWAR");
-  if (prevDesawar) {
-    const prevIdx = ensureRow(prevIst.dayStr);
-    const prevRow = [...raw.records[prevIdx]];
-    prevRow[0] = prevIst.dayStr;
-    if (prevRow[6] !== prevDesawar) {
-      prevRow[6] = prevDesawar;
-      raw.records[prevIdx] = prevRow;
-      changed = true;
-    }
   }
 }
 
