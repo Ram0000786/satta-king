@@ -13,8 +13,7 @@ const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 // Keep known historical rows safe
 const LOCKED_RECORDS = {
   "22": ["XX", "19", "XX", "96", "13", "10"],
-  "23": ["42", "22", "68", "57", "56", "53"],
-  "24": ["XX", "XX", "XX", "XX", "XX", "XX"]
+  "23": ["42", "22", "68", "57", "56", "53"]
 };
 
 // Official IST release times (minutes from 00:00)
@@ -30,9 +29,9 @@ const RELEASE_MINUTES_IST = {
 // Daily reset after 01:00 AM IST
 const DAILY_RESET_MINUTES = 1 * 60;
 
-// Desawar top live-box window: 05:00 AM to 12:00 PM IST
+// Desawar top live-box window: 05:00 AM to 02:00 PM IST
 const DESAWAR_BOX_START = 5 * 60;
-const DESAWAR_BOX_END = 12 * 60;
+const DESAWAR_BOX_END = 14 * 60;
 
 const isTwoDigit = (val) => /^\d{2}$/.test(String(val || "").trim());
 
@@ -138,6 +137,7 @@ const isNewDayAfterReset =
   Boolean(prevDate && prevDate !== istNow.dateStr && istNow.minutes >= DAILY_RESET_MINUTES);
 
 const latestByGame = new Map();
+const manualTodayByGame = new Map();
 
 function syncSection(arr, sectionType) {
   // sectionType: "live" (board), "games" (live result cards), "results" (result list)
@@ -154,6 +154,9 @@ function syncSection(arr, sectionType) {
       if (shouldResetToXX && item.today !== "XX") {
         item.today = "XX";
         changed = true;
+      }
+      if (isTwoDigit(item.today)) {
+        manualTodayByGame.set(key, item.today);
       }
       continue;
     }
@@ -218,7 +221,7 @@ if (Array.isArray(raw)) {
   syncSection(raw.results, "results");
 }
 
-// Sync 4 auto columns in Monthly Chart:
+// Sync Monthly Chart:
 // [day, SHALIMAR KING(1), FARIDABAD(2), SUPER GHAZIABAD(3), GHAZIABAD(4), GALI(5), DESAWAR(6)]
 if (!Array.isArray(raw) && Array.isArray(raw.records)) {
   // Enforce LOCKED_RECORDS first
@@ -234,7 +237,7 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
     }
   }
 
-  // Today's row: update ONLY the 4 auto columns (2, 4, 5, 6); leave 1 & 3 manual
+  // Today's row: sync 4 auto columns + keep manual columns in sync if set in live/games
   if (!LOCKED_RECORDS[istNow.dayStr]) {
     let todayIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === istNow.dayStr);
     if (todayIdx === -1) {
@@ -247,6 +250,18 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
       ? [istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]
       : [...raw.records[todayIdx]];
     row[0] = istNow.dayStr;
+
+    const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
+    if (manualShalimar && row[1] !== manualShalimar) {
+      row[1] = manualShalimar;
+      changed = true;
+    }
+
+    const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
+    if (manualSuperGhaziabad && row[3] !== manualSuperGhaziabad) {
+      row[3] = manualSuperGhaziabad;
+      changed = true;
+    }
 
     const autoCols = [
       ["FARIDABAD", 2],
