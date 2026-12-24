@@ -22,14 +22,14 @@
     <label>GitHub Token (1 baar daalna hai, save ho jayega)</label>
     <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxx" />
 
-    <label>Date (Day of Month, jaise 23)</label>
+    <label>Date (Day of Month, jaise 24)</label>
     <input type="number" id="day" min="1" max="31" />
 
     <label>SHALIMAR KING</label>
-    <input type="text" id="shalimar" placeholder="e.g. 45 (khali chhodoge to change nahi hoga)" />
+    <input type="text" id="shalimar" placeholder="e.g. 67 (khali chhodoge to change nahi hoga)" />
 
     <label>SUPER GHAZIABAD</label>
-    <input type="text" id="superGzb" placeholder="e.g. 72 (khali chhodoge to change nahi hoga)" />
+    <input type="text" id="superGzb" placeholder="e.g. 24 (khali chhodoge to change nahi hoga)" />
 
     <button onclick="saveResults()">Save & Update Live Site</button>
     <div id="status"></div>
@@ -78,19 +78,24 @@
         const sha = fileData.sha;
         const json = JSON.parse(atob(fileData.content.replace(/\n/g, "")));
 
-        if (Array.isArray(json.games)) {
-          json.games.forEach(g => {
-            const key = String(g.key || "").trim().toUpperCase();
+        const updateSection = (arr) => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach(g => {
+            const key = String(g.key || g.name || "").trim().toUpperCase();
             if (key === "SHALIMAR KING" && shalimar) g.today = shalimar;
             if (key === "SUPER GHAZIABAD" && superGzb) g.today = superGzb;
           });
-        }
+        };
+
+        updateSection(json.live);
+        updateSection(json.games);
+        updateSection(json.results);
 
         const dd = String(dayNum).padStart(2, "0");
         if (!Array.isArray(json.records)) json.records = [];
         let row = json.records.find(r => String(r[0]).padStart(2, "0") === dd);
         if (!row) {
-          row = [dd, "--", "XX", "--", "XX", "XX", "XX"];
+          row = [dd, "XX", "XX", "XX", "XX", "XX", "XX"];
           json.records.push(row);
           json.records.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
         }
@@ -115,7 +120,7 @@
 
         if (!putRes.ok) throw new Error("Save failed (" + putRes.status + ")");
         statusEl.style.color = "#4ade80";
-        statusEl.innerText = "Done! Dono jagah update ho gaya. 30-60 sec baad live site refresh karo.";
+        statusEl.innerText = "Done! Teeno jagah update ho gaya. 30-60 sec baad site refresh karo.";
       } catch (err) {
         statusEl.style.color = "#ff6b6b";
         statusEl.innerText = "Error: " + err.message;
