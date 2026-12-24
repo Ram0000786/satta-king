@@ -8,11 +8,16 @@ const BLOCKED_KEYS = new Set(["SUPER GHAZIABAD", "SHALIMAR KING"]);
 
 // Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
-  FARIDABAD: 18 * 60,        // 06:00 PM
-  GHAZIABAD: 22 * 60,        // 10:00 PM
-  GALI: 23 * 60 + 25,        // 11:25 PM
-  DESAWAR: 5 * 60            // 05:00 AM
+  SHALIMAR_KING: 17 * 60,        // 05:00 PM (manual)
+  FARIDABAD: 18 * 60,            // 06:00 PM (auto)
+  SUPER_GHAZIABAD: 20 * 60 + 10, // 08:10 PM (manual)
+  GHAZIABAD: 22 * 60,            // 10:00 PM (auto)
+  GALI: 23 * 60 + 25,            // 11:25 PM (auto)
+  DESAWAR: 5 * 60                // 05:00 AM (auto)
 };
+
+// Daily reset after 01:00 AM IST (top boxes + today's chart row start fresh as "XX")
+const DAILY_RESET_MINUTES = 1 * 60; // 01:00 AM
 
 // Desawar top live-box window: 05:00 AM to 12:00 PM IST, otherwise "XX"
 const DESAWAR_BOX_START = 5 * 60;
@@ -143,10 +148,14 @@ console.log("Parsed:", Object.fromEntries(fetched), "IST:", istNow);
 const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
 let changed = false;
 
+const prevDate = !Array.isArray(raw) ? raw.date : null;
 if (!Array.isArray(raw) && raw.date !== istNow.dateStr) {
   raw.date = istNow.dateStr;
   changed = true;
 }
+
+const isNewDayAfterReset =
+  Boolean(prevDate && prevDate !== istNow.dateStr && istNow.minutes >= DAILY_RESET_MINUTES);
 
 const todaySource = sourceRowsByDay.get(istNow.dayStr) || {};
 const recordValues = new Map();
@@ -155,7 +164,18 @@ const updateList = (arr, isTopBox = false) => {
   if (!Array.isArray(arr)) return;
   for (const item of arr) {
     const rawKey = String(item.key || item.name || "").trim().toUpperCase();
-    if (BLOCKED_KEYS.has(rawKey)) continue;
+
+    if (BLOCKED_KEYS.has(rawKey)) {
+      const slotKey = rawKey === "SHALIMAR KING" ? "SHALIMAR_KING" : "SUPER_GHAZIABAD";
+      if (isNewDayAfterReset || (isTopBox && !isReleasedIST(slotKey, istNow.minutes))) {
+        if (item.today !== "XX") {
+          item.today = "XX";
+          changed = true;
+        }
+      }
+      continue;
+    }
+
     if (!AUTO_KEYS.includes(rawKey)) continue;
 
     const entry = fetched.get(rawKey);
@@ -194,7 +214,7 @@ const updateList = (arr, isTopBox = false) => {
         changed = true;
       }
       if (!recordValues.has(rawKey)) {
-        recordValues.set(rawKey, item.today && /^\d{2}$/.test(item.today) ? item.today : "XX");
+        recordValues.set(rawKey, "XX");
       }
       continue;
     }
@@ -226,7 +246,7 @@ else {
   updateList(raw.results, false);
 }
 
-// Sync monthly records row-by-row for auto games without wiping static games:
+// Sync monthly records row-by-row:
 // [day, SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR]
 if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games)) {
   const gameMap = new Map(
@@ -247,8 +267,9 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
     return idx;
   };
 
-  // Backfill/sync all dates present in sourceRowsByDay (e.g. 23 -> DESAWAR 53)
+  // Backfill/sync past dates from sourceRowsByDay (never wipe past dates)
   for (const [dayStr, src] of sourceRowsByDay.entries()) {
+    if (dayStr === istNow.dayStr) continue;
     const idx = ensureRow(dayStr);
     const row = [...raw.records[idx]];
     row[0] = dayStr;
@@ -264,18 +285,31 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
     }
   }
 
-  // Ensure today's row exists and respects IST release rules
+  // Today's row: reset to "XX" after 01:00 AM on a new day, then populate slots as their IST time passes
   const todayIdx = ensureRow(istNow.dayStr);
-  const todayRow = [...raw.records[todayIdx]];
+  const todayRow = isNewDayAfterReset
+    ? [istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]
+    : [...raw.records[todayIdx]];
   todayRow[0] = istNow.dayStr;
-  todayRow[1] = gameMap.get("SHALIMAR KING") ?? todayRow[1] ?? "XX";
+
+  const skToday = gameMap.get("SHALIMAR KING");
+  todayRow[1] = isReleasedIST("SHALIMAR_KING", istNow.minutes) && skToday && /^\d{2}$/.test(skToday)
+    ? skToday
+    : (isNewDayAfterReset ? "XX" : (todayRow[1] ?? "XX"));
+
   todayRow[2] = isReleasedIST("FARIDABAD", istNow.minutes)
     ? (recordValues.get("FARIDABAD") ?? todayRow[2] ?? "XX")
     : "XX";
-  todayRow[3] = gameMap.get("SUPER GHAZIABAD") ?? todayRow[3] ?? "XX";
+
+  const sgToday = gameMap.get("SUPER GHAZIABAD");
+  todayRow[3] = isReleasedIST("SUPER_GHAZIABAD", istNow.minutes) && sgToday && /^\d{2}$/.test(sgToday)
+    ? sgToday
+    : (isNewDayAfterReset ? "XX" : (todayRow[3] ?? "XX"));
+
   todayRow[4] = isReleasedIST("GHAZIABAD", istNow.minutes)
     ? (recordValues.get("GHAZIABAD") ?? todayRow[4] ?? "XX")
     : "XX";
+
   todayRow[5] = isReleasedIST("GALI", istNow.minutes)
     ? (recordValues.get("GALI") ?? todayRow[5] ?? "XX")
     : "XX";
@@ -283,7 +317,7 @@ if (!Array.isArray(raw) && Array.isArray(raw.records) && Array.isArray(raw.games
   const desawarToday = normalizeToken(todaySource.DESAWAR);
   if (desawarToday && /^\d{2}$/.test(desawarToday)) {
     todayRow[6] = desawarToday;
-  } else if (desawarToday === "XX") {
+  } else if (isNewDayAfterReset || desawarToday === "XX") {
     todayRow[6] = "XX";
   }
 
