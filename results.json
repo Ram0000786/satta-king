@@ -13,7 +13,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "42"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -27,14 +27,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "XX"
+      "today": "53"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "57",
-      "today": "XX"
+      "today": "57"
     },
     {
       "key": "DESAWAR",
@@ -57,7 +57,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "42"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -71,14 +71,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "XX"
+      "today": "53"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "57",
-      "today": "XX"
+      "today": "57"
     },
     {
       "key": "DESAWAR",
@@ -101,7 +101,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "42"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -115,14 +115,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "XX"
+      "today": "53"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "57",
-      "today": "XX"
+      "today": "57"
     },
     {
       "key": "DESAWAR",
@@ -352,10 +352,10 @@
     [
       "25",
       "XX",
+      "42",
       "XX",
-      "XX",
-      "XX",
-      "XX",
+      "53",
+      "57",
       "XX"
     ]
   ]
