@@ -319,10 +319,16 @@
       return GAME_ORDER.map((name, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         const recVal = normalizeCell(todayRec[idx + 1]);
-        const hasActual = isTwoDigit(g.today) && g.today !== g.prev;
-        if (isXXWindowNow(name) && !hasActual) return 'XX';
-        if (isTwoDigit(g.today)) return g.today;
-        return recVal;
+        if (isManualGame(g)) {
+          return isTwoDigit(g.today) ? g.today : 'XX';
+        }
+        if (recVal === 'XX') {
+          return 'XX';
+        }
+        if (isTwoDigit(g.today) && g.today !== g.prev) {
+          return g.today;
+        }
+        return 'XX';
       });
     }
 
