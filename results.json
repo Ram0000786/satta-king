@@ -6,7 +6,7 @@
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "42"
     },
     {
       "key": "FARIDABAD",
@@ -20,7 +20,7 @@
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
       "prev": "68",
-      "today": "XX"
+      "today": "68"
     },
     {
       "key": "GHAZIABAD",
@@ -50,7 +50,7 @@
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "42"
     },
     {
       "key": "FARIDABAD",
@@ -64,7 +64,7 @@
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
       "prev": "68",
-      "today": "XX"
+      "today": "68"
     },
     {
       "key": "GHAZIABAD",
@@ -94,7 +94,7 @@
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "42"
     },
     {
       "key": "FARIDABAD",
@@ -108,7 +108,7 @@
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
       "prev": "68",
-      "today": "XX"
+      "today": "68"
     },
     {
       "key": "GHAZIABAD",
@@ -351,9 +351,9 @@
     ],
     [
       "25",
-      "XX",
       "42",
-      "XX",
+      "42",
+      "68",
       "53",
       "57",
       "XX"
