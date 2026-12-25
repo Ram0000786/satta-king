@@ -10,8 +10,10 @@ const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
 // 2 manual games: NEVER auto-fetched; preserved during hold window, auto-reset to XX after hold ends
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-// Unlocked: historical rows are not hardcoded/locked in code
-const LOCKED_RECORDS = {};
+// 1-time backfill for 24 Dec (Gali = 57); remove after sync if you don't want it locked
+const LOCKED_RECORDS = {
+  "24": ["42", "42", "68", "53", "57", "81"]
+};
 
 // Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
