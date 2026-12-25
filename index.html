@@ -233,7 +233,7 @@
         timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
       }).format(new Date()).split(':').map(Number);
       const cur = now[0] * 60 + now[1];
-      if (k === 'DESAWAR') return cur < 5 * 60; // 12:00 AM - 05:00 AM
+      if (k === 'DESAWAR') return cur < 5 * 60;
       const rel = RELEASE_MINUTES_IST[k];
       if (rel === undefined) return false;
       const start = (rel - 60 + 1440) % 1440;
@@ -315,6 +315,11 @@
       if (today.day === totalDays) {
         return GAME_ORDER.map(() => 'XX');
       }
+      const now = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(new Date()).split(':').map(Number);
+      const curMin = now[0] * 60 + now[1];
+
       const todayRec = (records || []).find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
       return GAME_ORDER.map((name, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === name) || { key: name };
@@ -322,12 +327,11 @@
         if (isManualGame(g)) {
           return isTwoDigit(g.today) ? g.today : 'XX';
         }
-        if (recVal === 'XX') {
+        if (name === 'DESAWAR' && curMin >= 5 * 60) {
           return 'XX';
         }
-        // पुराना carry-over नंबर (जो prev के बराबर है और records में अभी अपडेट नहीं हुआ) चार्ट में XX रहे;
-        // नया नंबर आते ही (भले ही prev जैसा क्यों न हो) दिखाए।
-        if (isTwoDigit(g.prev) && recVal === g.prev && !isTwoDigit(g.today)) {
+        const rel = RELEASE_MINUTES_IST[name];
+        if (rel !== undefined && curMin < rel) {
           return 'XX';
         }
         return recVal;
