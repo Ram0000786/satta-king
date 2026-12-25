@@ -316,18 +316,18 @@
         return GAME_ORDER.map(() => 'XX');
       }
       const todayRec = (records || []).find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
-      const prevRec = (records || []).find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day - 1) || [];
       return GAME_ORDER.map((name, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         const recVal = normalizeCell(todayRec[idx + 1]);
-        const prevRecVal = normalizeCell(prevRec[idx + 1]);
         if (isManualGame(g)) {
           return isTwoDigit(g.today) ? g.today : 'XX';
         }
         if (recVal === 'XX') {
           return 'XX';
         }
-        if (isTwoDigit(prevRecVal) && recVal === prevRecVal) {
+        // पुराना carry-over नंबर (जो prev के बराबर है और records में अभी अपडेट नहीं हुआ) चार्ट में XX रहे;
+        // नया नंबर आते ही (भले ही prev जैसा क्यों न हो) दिखाए।
+        if (isTwoDigit(g.prev) && recVal === g.prev && !isTwoDigit(g.today)) {
           return 'XX';
         }
         return recVal;
