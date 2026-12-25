@@ -57,7 +57,11 @@
     .help-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; }
     .help-btn { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#0f172a; color:var(--gold); font-weight:900; font-size:13px; text-decoration:none; cursor:pointer; }
     .help-btn.alt { background:#2563eb; color:#ffffff; }
-    .tos-box { background:var(--white); border:3px solid #0f172a; box-shadow:4px 4px 0 #0f172a; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; }
+    .tos-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 14px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:15px; letter-spacing:1.2px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
+    .tos-toggle::after { content:"+"; font-size:20px; line-height:1; color:var(--gold); }
+    .tos-toggle.open::after { content:"−"; }
+    .tos-box { display:none; background:var(--white); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #0f172a; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; }
+    .tos-box.open { display:block; }
     .tos-box h3 { margin:10px 0 4px; font-size:14px; color:#0f172a; }
     .tos-box p { margin:0 0 8px; }
   </style>
@@ -145,8 +149,8 @@
       </div>
     </div>
 
-    <div class="ribbon" style="margin-top:16px;">★ TERMS OF SERVICE ★</div>
-    <div class="tos-box">
+    <button class="tos-toggle" id="tosToggle" type="button" aria-expanded="false" aria-controls="tosBox">★ TERMS OF SERVICE ★</button>
+    <div class="tos-box" id="tosBox">
       <p><strong>Effective Date:</strong> December 25, 2026</p>
       <h3>1. Agreement to Terms</h3>
       <p>By accessing <strong>shalimarkingsatta.com</strong>, you agree to be bound by these Terms of Service. If you do not agree, please discontinue use immediately.</p>
@@ -217,135 +221,4 @@
       }).format(d).toUpperCase();
       const monthShort = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Kolkata',
-        month: 'short'
-      }).format(d).toUpperCase();
-      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, monthShort };
-    }
-
-    function daysInMonth(year, monthNum) {
-      return new Date(Number(year), Number(monthNum), 0).getDate();
-    }
-
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, fillMissingAll = false) {
-      const ym = `${year}-${String(monthNum).padStart(2, '0')}`;
-      const totalDays = daysInMonth(year, monthNum);
-      const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
-      const byDay = new Map();
-      for (const r of (records || [])) {
-        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
-        if (dNum) byDay.set(dNum, r);
-      }
-
-      const rows = [];
-      for (let d = 1; d <= limitDay; d++) {
-        const dd = String(d).padStart(2, '0');
-        const rowClass = highlightDay === d ? 'today-row' : '';
-        const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-        const c1 = isTwoDigit(rec[1]) ? rec[1] : seededTwoDigit(`${ym}-${dd}-SK`);
-        const c2 = isTwoDigit(rec[2]) ? rec[2] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-FB`) : 'XX');
-        const c3 = isTwoDigit(rec[3]) ? rec[3] : seededTwoDigit(`${ym}-${dd}-SG`);
-        const c4 = isTwoDigit(rec[4]) ? rec[4] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-GB`) : 'XX');
-        const c5 = isTwoDigit(rec[5]) ? rec[5] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-GL`) : 'XX');
-        const c6 = isTwoDigit(rec[6]) ? rec[6] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-DS`) : 'XX');
-        rows.push(
-          `<tr class="${rowClass}">` +
-          `<td class="date-col">${dd}</td>` +
-          `<td>${c1}</td><td>${c2}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>` +
-          `</tr>`
-        );
-      }
-      document.getElementById('chart').innerHTML = rows.join('');
-    }
-
-    function renderBoard(data) {
-      LIVE_DATA = data;
-      const GAMES = data.games || FALLBACK.games;
-      const RECORDS = Array.isArray(data.records) ? data.records : FALLBACK.records;
-
-      const today = getISTParts(0);
-      const prev = getISTParts(-1);
-
-      document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
-      document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
-      document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF ${today.monthLong} ${today.year} FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
-
-      document.getElementById('cards').innerHTML = GAMES.map(g => `
-        <div class="card"><div class="cname">★ ${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.today}</div></div>
-      `).join('');
-
-      document.getElementById('tickerInner').textContent =
-        '★ SHALIMAR KING ★  ' + GAMES.map(g => `${g.key} (${g.time}): [ ${g.today} ]`).join('   ★   ') + '  ★';
-
-      document.getElementById('cmp').innerHTML = GAMES.map(g => `
-        <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.today}</td></tr>
-      `).join('');
-
-      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, false);
-      document.getElementById('rk-archive-status').textContent =
-        `Showing live ${today.monthLong} ${today.year} chart (results.json)`;
-    }
-
-    const monthSel = document.getElementById('rk-month');
-    const yearSel = document.getElementById('rk-year');
-    const goBtn = document.getElementById('rk-go');
-    const refreshBtn = document.getElementById('rk-refresh');
-    const statusEl = document.getElementById('rk-archive-status');
-
-    const istNow = getISTParts(0);
-    for (let y = Math.max(2026, istNow.year); y >= 2015; y--) {
-      const opt = document.createElement('option');
-      opt.value = String(y);
-      opt.textContent = String(y);
-      yearSel.appendChild(opt);
-    }
-    yearSel.value = String(istNow.year);
-    monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
-
-    async function loadArchive(year, month) {
-      const ym = `${year}-${month}`;
-      const mName = MONTHS[Number(month) - 1] || month;
-      document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF ${mName} ${year} FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
-      statusEl.textContent = `Loading ${ym}...`;
-
-      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
-      if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
-        renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day, istNow.day, false);
-        statusEl.textContent = `Showing live ${mName} ${year} chart (results.json)`;
-        return;
-      }
-
-      try {
-        const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Missing');
-        const data = await res.json();
-        renderChartRows(year, Number(month), data.records || [], null, null, true);
-        statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
-      } catch {
-        renderChartRows(year, Number(month), [], null, null, true);
-        statusEl.textContent = `Showing ${mName} ${year} chart`;
-      }
-    }
-
-    goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
-    refreshBtn.addEventListener('click', () => {
-      fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : Promise.reject())
-        .then(renderBoard)
-        .catch(() => loadArchive(yearSel.value, monthSel.value));
-    });
-
-    document.getElementById('faqList').addEventListener('click', (e) => {
-      const btn = e.target.closest('.faq-q');
-      if (!btn) return;
-      btn.parentElement.classList.toggle('open');
-    });
-
-    fetch('results.json?t=' + Date.now())
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(renderBoard)
-      .catch(() => renderBoard(FALLBACK));
-  </script>
-</body>
-</html>
+        month: 'short
