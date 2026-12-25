@@ -75,7 +75,7 @@ function getPrevIstDayStr(dateStr) {
   return Object.fromEntries(parts.map((p) => [p.type, p.value])).day;
 }
 
-// Rule 1 (temp hold): DESAWAR XX 00:00-05:00; others [release - 60m, release)
+// Rule 1: DESAWAR XX 00:00-05:00; others [release - 60m, release)
 function isInXXWindowIST(slotKey, nowMinutes) {
   if (slotKey === "DESAWAR") {
     return nowMinutes >= 0 && nowMinutes < 5 * 60;
@@ -158,7 +158,7 @@ if ($) {
 const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
 let changed = false;
 
-// Auto-archive previous month when YYYY-MM changes (no fake/seeded historical data)
+// Auto-archive previous month when YYYY-MM changes
 if (!Array.isArray(raw)) {
   const prevMonthKey = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)
     ? raw.date.slice(0, 7)
@@ -181,6 +181,7 @@ if (!Array.isArray(raw)) {
 
 const latestByGame = new Map();
 const manualTodayByGame = new Map();
+const liveXXByGame = new Set();
 
 function syncSection(arr) {
   if (!Array.isArray(arr)) return;
@@ -190,7 +191,7 @@ function syncSection(arr) {
     const slotKey = toSlotKey(key);
     const inXXWindow = isInXXWindowIST(slotKey, istNow.minutes);
 
-    // Manual games: keep admin value; temp XX only in XX window until new number arrives
+    // Manual games: keep admin value; temp XX in XX window until a new number arrives
     if (MANUAL_KEYS.has(key)) {
       const currentToday = isTwoDigit(item.today) ? item.today : null;
 
@@ -200,6 +201,7 @@ function syncSection(arr) {
             item.today = "XX";
             changed = true;
           }
+          liveXXByGame.add(key);
         } else {
           manualTodayByGame.set(key, currentToday);
         }
@@ -208,6 +210,7 @@ function syncSection(arr) {
       } else if (item.today !== "XX") {
         item.today = "XX";
         changed = true;
+        liveXXByGame.add(key);
       }
       continue;
     }
@@ -230,9 +233,12 @@ function syncSection(arr) {
           changed = true;
         }
         latestByGame.set(key, sourceLatest);
-      } else if (item.today !== "XX") {
-        item.today = "XX";
-        changed = true;
+      } else {
+        if (item.today !== "XX") {
+          item.today = "XX";
+          changed = true;
+        }
+        liveXXByGame.add(key);
       }
     } else {
       const nextToday =
@@ -247,6 +253,8 @@ function syncSection(arr) {
       }
       if (isTwoDigit(nextToday)) {
         latestByGame.set(key, nextToday);
+      } else {
+        liveXXByGame.add(key);
       }
     }
   }
@@ -287,7 +295,7 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
     changed = true;
   }
 
-  // Rule 2 (month-end): xxxx in chart row on last day of month, no new number overwrite
+  // Rule 2 (month-end): xxxx in chart row on last day of month
   if (istNow.isMonthEnd) {
     const monthEndRow = [istNow.dayStr, "xxxx", "xxxx", "xxxx", "xxxx", "xxxx", "xxxx"];
     if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(monthEndRow)) {
@@ -298,36 +306,56 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
     const todayRow = [...raw.records[todayIdx]];
     todayRow[0] = istNow.dayStr;
 
-    const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
-    if (manualShalimar && todayRow[1] !== manualShalimar) {
-      todayRow[1] = manualShalimar;
-      changed = true;
-    }
-
-    const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
-    if (manualSuperGhaziabad && todayRow[3] !== manualSuperGhaziabad) {
-      todayRow[3] = manualSuperGhaziabad;
-      changed = true;
-    }
-
-    for (const [key, colIdx] of [
-      ["FARIDABAD", 2],
-      ["GHAZIABAD", 4],
-      ["GALI", 5]
-    ]) {
-      const val = latestByGame.get(key) ?? fetched.get(key)?.latest;
-      if (isTwoDigit(val) && todayRow[colIdx] !== val) {
-        todayRow[colIdx] = val;
+    // Manual games in today's chart row
+    const manualCols = [
+      { key: "SHALIMAR KING", col: 1 },
+      { key: "SUPER GHAZIABAD", col: 3 }
+    ];
+    for (const { key, col } of manualCols) {
+      const val = manualTodayByGame.get(key);
+      if (liveXXByGame.has(key)) {
+        if (todayRow[col] !== "XX") {
+          todayRow[col] = "XX";
+          changed = true;
+        }
+      } else if (isTwoDigit(val) && todayRow[col] !== val) {
+        todayRow[col] = val;
         changed = true;
       }
     }
 
+    // Auto games in today's chart row: XX during XX window until new number arrives
+    const autoCols = [
+      { key: "FARIDABAD", col: 2 },
+      { key: "GHAZIABAD", col: 4 },
+      { key: "GALI", col: 5 },
+      { key: "DESAWAR", col: 6 }
+    ];
+    for (const { key, col } of autoCols) {
+      const entry = fetched.get(key);
+      const sourceLatest = entry && isTwoDigit(entry.latest) ? entry.latest : null;
+      const inXX = isInXXWindowIST(key, istNow.minutes);
+
+      if (inXX) {
+        if (sourceLatest && sourceLatest !== todayRow[col] && !liveXXByGame.has(key)) {
+          todayRow[col] = sourceLatest;
+          changed = true;
+        } else if (todayRow[col] !== "XX") {
+          todayRow[col] = "XX";
+          changed = true;
+        }
+      } else {
+        const val = latestByGame.get(key) ?? sourceLatest;
+        if (isTwoDigit(val) && todayRow[col] !== val) {
+          todayRow[col] = val;
+          changed = true;
+        }
+      }
+    }
+
+    // Keep previous day DESAWAR synced when a valid DESAWAR number arrives outside XX window
     const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest;
-    if (isTwoDigit(desawarVal)) {
-      if (todayRow[6] !== desawarVal) {
-        todayRow[6] = desawarVal;
-        changed = true;
-      }
+    if (!isInXXWindowIST("DESAWAR", istNow.minutes) && isTwoDigit(desawarVal)) {
       let prevIdx = raw.records.findIndex((r) => Array.isArray(r) && String(r[0]).padStart(2, "0") === prevDayStr);
       if (prevIdx === -1) {
         raw.records.push([prevDayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
