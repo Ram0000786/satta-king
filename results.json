@@ -27,7 +27,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "53"
+      "today": "XX"
     },
     {
       "key": "GALI",
@@ -71,7 +71,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "53"
+      "today": "XX"
     },
     {
       "key": "GALI",
@@ -115,7 +115,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "53"
+      "today": "XX"
     },
     {
       "key": "GALI",
@@ -354,7 +354,7 @@
       "42",
       "71",
       "85",
-      "53",
+      "XX",
       "57",
       "81"
     ]
