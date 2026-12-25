@@ -27,14 +27,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "XX"
+      "today": "16"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "57",
-      "today": "57"
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -71,14 +71,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "XX"
+      "today": "16"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "57",
-      "today": "57"
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -115,14 +115,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "53",
-      "today": "XX"
+      "today": "16"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "57",
-      "today": "57"
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -354,8 +354,8 @@
       "42",
       "71",
       "85",
+      "16",
       "XX",
-      "57",
       "81"
     ]
   ],
