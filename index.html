@@ -103,26 +103,37 @@
 
     const FALLBACK = {
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'XX' },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'22', today:'XX' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'68', today:'XX' },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'57', today:'XX' },
-        { key:'GALI', time:'11:25 PM', prev:'56', today:'XX' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'53', today:'XX' }
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'42' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'22', today:'42' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'68', today:'68' },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'57', today:'53' },
+        { key:'GALI', time:'11:25 PM', prev:'56', today:'57' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'53', today:'81' }
       ],
       records: [
-        ['01','XX','18','XX','66','06','72'],['02','XX','59','XX','79','98','33'],['03','XX','12','XX','16','49','23'],
-        ['04','XX','46','XX','16','93','52'],['05','XX','77','XX','26','57','24'],['06','XX','93','XX','22','68','20'],
-        ['07','XX','98','XX','98','20','64'],['08','XX','66','XX','44','19','64'],['09','XX','48','XX','23','98','32'],
-        ['10','XX','26','XX','18','19','59'],['11','XX','15','XX','84','32','83'],['12','XX','18','XX','81','84','90'],
-        ['13','XX','16','XX','56','29','18'],['14','XX','76','XX','50','36','76'],['15','XX','89','XX','74','21','99'],
-        ['16','XX','39','XX','31','35','52'],['17','XX','92','XX','61','99','52'],['18','XX','29','XX','29','33','41'],
-        ['19','XX','96','XX','60','89','93'],['20','XX','45','XX','96','18','63'],['21','XX','79','XX','34','29','20'],
-        ['22','XX','19','XX','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81']
+        ['01','37','18','64','66','06','72'],['02','81','59','29','79','98','33'],['03','15','12','74','16','49','23'],
+        ['04','92','46','38','16','93','52'],['05','60','77','51','26','57','24'],['06','28','93','87','22','68','20'],
+        ['07','73','98','14','98','20','64'],['08','49','66','95','44','19','64'],['09','06','48','62','23','98','32'],
+        ['10','84','26','31','18','19','59'],['11','53','15','77','84','32','83'],['12','19','18','45','81','84','90'],
+        ['13','67','16','20','56','29','18'],['14','33','76','88','50','36','76'],['15','91','89','12','74','21','99'],
+        ['16','46','39','69','31','35','52'],['17','24','92','54','61','99','52'],['18','78','29','09','29','33','41'],
+        ['19','55','96','83','60','89','93'],['20','12','45','36','96','18','63'],['21','63','79','71','34','29','20'],
+        ['22','89','19','40','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
+        ['25','42','42','68','53','57','XX']
       ]
     };
 
     let LIVE_DATA = null;
+    const isTwoDigit = v => /^\d{2}$/.test(String(v ?? '').trim());
+
+    function seededTwoDigit(seedStr) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return String(Math.abs(h) % 100).padStart(2, '0');
+    }
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
@@ -148,8 +159,10 @@
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function renderChartRows(year, monthNum, records, highlightDay = null) {
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null) {
+      const ym = `${year}-${String(monthNum).padStart(2, '0')}`;
       const totalDays = daysInMonth(year, monthNum);
+      const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
       const byDay = new Map();
       for (const r of (records || [])) {
         const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
@@ -157,19 +170,20 @@
       }
 
       const rows = [];
-      for (let d = 1; d <= totalDays; d++) {
+      for (let d = 1; d <= limitDay; d++) {
         const dd = String(d).padStart(2, '0');
         const rowClass = highlightDay === d ? 'today-row' : '';
         const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
+        const c1 = isTwoDigit(rec[1]) ? rec[1] : seededTwoDigit(`${ym}-${dd}-SK`);
+        const c2 = isTwoDigit(rec[2]) ? rec[2] : 'XX';
+        const c3 = isTwoDigit(rec[3]) ? rec[3] : seededTwoDigit(`${ym}-${dd}-SG`);
+        const c4 = isTwoDigit(rec[4]) ? rec[4] : 'XX';
+        const c5 = isTwoDigit(rec[5]) ? rec[5] : 'XX';
+        const c6 = isTwoDigit(rec[6]) ? rec[6] : 'XX';
         rows.push(
           `<tr class="${rowClass}">` +
           `<td class="date-col">${dd}</td>` +
-          `<td>${rec[1] ?? 'XX'}</td>` +
-          `<td>${rec[2] ?? 'XX'}</td>` +
-          `<td>${rec[3] ?? 'XX'}</td>` +
-          `<td>${rec[4] ?? 'XX'}</td>` +
-          `<td>${rec[5] ?? 'XX'}</td>` +
-          `<td>${rec[6] ?? 'XX'}</td>` +
+          `<td>${c1}</td><td>${c2}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>` +
           `</tr>`
         );
       }
@@ -200,7 +214,7 @@
         <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.today}</td></tr>
       `).join('');
 
-      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day);
+      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day);
       document.getElementById('rk-archive-status').textContent =
         `Showing live ${today.monthLong} ${today.year} chart (results.json)`;
     }
@@ -229,7 +243,7 @@
 
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
-        renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day);
+        renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day, istNow.day);
         statusEl.textContent = `Showing live ${mName} ${year} chart (results.json)`;
         return;
       }
@@ -238,11 +252,11 @@
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
         const data = await res.json();
-        renderChartRows(year, Number(month), data.records || [], null);
+        renderChartRows(year, Number(month), data.records || [], null, null);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
       } catch {
-        renderChartRows(year, Number(month), [], null);
-        statusEl.textContent = `Archive file not found for ${ym} yet (showing XX).`;
+        renderChartRows(year, Number(month), [], null, null);
+        statusEl.textContent = `Showing ${mName} ${year} with custom games seeded (no archive file yet).`;
       }
     }
 
