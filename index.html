@@ -104,7 +104,7 @@
       </table>
     </div>
 
-    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SK, FRBD, SGZB, GZBD, GALI, DSWR</div>
+    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
     <div class="tbox">
       <table class="chart-table">
         <colgroup>
@@ -130,6 +130,7 @@
         <tbody id="chart"></tbody>
       </table>
     </div>
+    <div class="archive-status" id="monthlyShortBar" style="margin:-8px 0 16px;">SK, FRBD, SGZB, GZBD, GALI, DSWR</div>
 
     <div class="ribbon" style="margin-top:16px;">★ FREQUENTLY ASKED QUESTIONS (FAQ) ★</div>
     <div class="faq-box" id="faqList">
@@ -364,7 +365,7 @@
       document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
       document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
       document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY CHART (${today.monthLong} ${today.year}) — SK, FRBD, SGZB, GZBD, GALI, DSWR`;
+        `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
 
       document.getElementById('cards').innerHTML = GAMES.map(g => `
         <div class="card"><div class="cname">★ ${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>
@@ -402,7 +403,7 @@
       const ym = `${year}-${month}`;
       const mName = MONTHS[Number(month) - 1] || month;
       document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY CHART (${mName} ${year}) — SK, FRBD, SGZB, GZBD, GALI, DSWR`;
+        `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
       statusEl.textContent = `Loading ${ym}...`;
 
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
