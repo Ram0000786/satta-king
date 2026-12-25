@@ -41,7 +41,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "81",
-      "today": "81"
+      "today": "XX"
     }
   ],
   "games": [
@@ -85,7 +85,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "81",
-      "today": "81"
+      "today": "XX"
     }
   ],
   "results": [
@@ -129,7 +129,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "81",
-      "today": "81"
+      "today": "XX"
     }
   ],
   "records": [
@@ -365,7 +365,7 @@
       "85",
       "16",
       "70",
-      "81"
+      "XX"
     ]
   ],
   "_meta": {
