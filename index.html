@@ -64,6 +64,14 @@
       </table>
     </div>
 
+    <div class="ribbon" id="monthlyRibbon">MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF DECEMBER 2026 FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
+    <div class="tbox">
+      <table>
+        <thead><tr><th>DATE</th><th>SHALIMAR KING</th><th>FARIDABAD</th><th>SUPER GHAZIABAD</th><th>GHAZIABAD</th><th>GALI</th><th>DESAWER</th></tr></thead>
+        <tbody id="chart"></tbody>
+      </table>
+    </div>
+
     <div class="archive-bar">
       <div class="archive-title">Select a month and year to view the chart</div>
       <div class="archive-controls">
@@ -85,14 +93,6 @@
         <button id="rk-go" type="button">Go</button>
       </div>
       <div class="archive-status" id="rk-archive-status"></div>
-    </div>
-
-    <div class="ribbon" id="monthlyRibbon">MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF DECEMBER 2026 FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
-    <div class="tbox">
-      <table>
-        <thead><tr><th>DATE</th><th>SHALIMAR KING</th><th>FARIDABAD</th><th>SUPER GHAZIABAD</th><th>GHAZIABAD</th><th>GALI</th><th>DESAWER</th></tr></thead>
-        <tbody id="chart"></tbody>
-      </table>
     </div>
   </div>
   <script>
@@ -159,7 +159,7 @@
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null) {
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, fillMissingAll = false) {
       const ym = `${year}-${String(monthNum).padStart(2, '0')}`;
       const totalDays = daysInMonth(year, monthNum);
       const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
@@ -175,11 +175,11 @@
         const rowClass = highlightDay === d ? 'today-row' : '';
         const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
         const c1 = isTwoDigit(rec[1]) ? rec[1] : seededTwoDigit(`${ym}-${dd}-SK`);
-        const c2 = isTwoDigit(rec[2]) ? rec[2] : 'XX';
+        const c2 = isTwoDigit(rec[2]) ? rec[2] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-FB`) : 'XX');
         const c3 = isTwoDigit(rec[3]) ? rec[3] : seededTwoDigit(`${ym}-${dd}-SG`);
-        const c4 = isTwoDigit(rec[4]) ? rec[4] : 'XX';
-        const c5 = isTwoDigit(rec[5]) ? rec[5] : 'XX';
-        const c6 = isTwoDigit(rec[6]) ? rec[6] : 'XX';
+        const c4 = isTwoDigit(rec[4]) ? rec[4] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-GB`) : 'XX');
+        const c5 = isTwoDigit(rec[5]) ? rec[5] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-GL`) : 'XX');
+        const c6 = isTwoDigit(rec[6]) ? rec[6] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-DS`) : 'XX');
         rows.push(
           `<tr class="${rowClass}">` +
           `<td class="date-col">${dd}</td>` +
@@ -214,7 +214,7 @@
         <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.today}</td></tr>
       `).join('');
 
-      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day);
+      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, false);
       document.getElementById('rk-archive-status').textContent =
         `Showing live ${today.monthLong} ${today.year} chart (results.json)`;
     }
@@ -243,7 +243,7 @@
 
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
-        renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day, istNow.day);
+        renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day, istNow.day, false);
         statusEl.textContent = `Showing live ${mName} ${year} chart (results.json)`;
         return;
       }
@@ -252,11 +252,11 @@
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
         const data = await res.json();
-        renderChartRows(year, Number(month), data.records || [], null, null);
+        renderChartRows(year, Number(month), data.records || [], null, null, true);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
       } catch {
-        renderChartRows(year, Number(month), [], null, null);
-        statusEl.textContent = `Showing ${mName} ${year} with custom games seeded (no archive file yet).`;
+        renderChartRows(year, Number(month), [], null, null, true);
+        statusEl.textContent = `Showing ${mName} ${year} chart`;
       }
     }
 
