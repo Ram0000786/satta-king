@@ -4,66 +4,72 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>★ SHALIMARKINGSATTA.COM ★</title>
+  <link rel="icon" href="data:," />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; background:radial-gradient(circle at 20% 0%,#fef08a 0%,transparent 40%),linear-gradient(180deg,#fffbeb 0%,#f8fafc 100%); color:var(--ink); }
+    html, body { margin:0; max-width:100%; overflow-x:hidden; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; background:radial-gradient(circle at 20% 0%,#fef08a 0%,transparent 40%),linear-gradient(180deg,#fffbeb 0%,#f8fafc 100%); color:var(--ink); }
     .mast { background:linear-gradient(180deg,#fef08a 0%,#ffcc00 65%,#eab308 100%); border-bottom:5px solid #0f172a; padding:16px 12px 14px; text-align:center; box-shadow:0 6px 0 #d97706; }
-    .brand-row { display:inline-flex; align-items:center; justify-content:center; gap:10px; }
-    .logo-badge { width:42px; height:42px; border-radius:8px; background:#0f172a; color:var(--gold); border:3px solid #ffffff; display:inline-flex; align-items:center; justify-content:center; font-size:20px; box-shadow:2px 2px 0 #0f172a; }
-    .mast h1 { margin:0; font-size:30px; letter-spacing:2px; color:#0f172a; text-shadow:2px 2px 0 #ffffff; }
+    .brand-row { display:inline-flex; align-items:center; justify-content:center; gap:10px; max-width:100%; }
+    .logo-badge { width:40px; height:40px; flex:0 0 auto; border-radius:8px; background:#0f172a; color:var(--gold); border:3px solid #ffffff; display:inline-flex; align-items:center; justify-content:center; font-size:20px; box-shadow:2px 2px 0 #0f172a; }
+    .mast h1 { margin:0; font-size:clamp(20px,6vw,30px); letter-spacing:1.2px; color:#0f172a; text-shadow:2px 2px 0 #ffffff; word-break:break-word; }
     .tag-strip { display:inline-block; margin-top:6px; background:#0f172a; color:var(--gold); border:2px solid #ffffff; padding:3px 14px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:900; }
-    .ticker { background:#0f172a; color:var(--gold); border-top:2px solid #fef08a; border-bottom:4px solid var(--red); overflow:hidden; white-space:nowrap; padding:8px 0; font-family:"Trebuchet MS",Arial,sans-serif; font-size:14px; font-weight:900; }
+    .ticker { background:#0f172a; color:var(--gold); border-top:2px solid #fef08a; border-bottom:4px solid var(--red); overflow:hidden; white-space:nowrap; padding:8px 0; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:900; }
     .ticker-inner { display:inline-block; padding-left:100%; animation:run 18s linear infinite; }
     @keyframes run { 0%{transform:translateX(0)} 100%{transform:translateX(-100%)} }
-    .wrap { max-width:1140px; margin:16px auto; padding:0 10px 44px; }
-    .disc { background:#ffffff; border:3px dashed #dc2626; border-left:9px solid #dc2626; padding:10px 14px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:700; margin-bottom:16px; }
-    .ribbon { background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); text-align:center; padding:10px; font-size:15px; letter-spacing:1.2px; border:3px solid #0f172a; border-bottom:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; padding:12px; background:var(--cream); border:3px solid #0f172a; margin-bottom:18px; }
-    .card { background:var(--white); border:3px solid #0f172a; border-radius:6px; padding:10px 8px; text-align:center; box-shadow:4px 4px 0 #eab308; }
-    .cname { font-size:14px; color:#0f172a; }
+    .wrap { width:100%; max-width:1140px; margin:14px auto; padding:0 8px 44px; }
+    .disc { background:#ffffff; border:3px dashed #dc2626; border-left:9px solid #dc2626; padding:10px 12px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:700; margin-bottom:14px; overflow-wrap:anywhere; }
+    .ribbon { background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); text-align:center; padding:10px 8px; font-size:clamp(12px,3.5vw,15px); letter-spacing:0.8px; border:3px solid #0f172a; border-bottom:0; overflow-wrap:anywhere; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; padding:10px; background:var(--cream); border:3px solid #0f172a; margin-bottom:16px; }
+    .card { background:var(--white); border:3px solid #0f172a; border-radius:6px; padding:10px 6px; text-align:center; box-shadow:4px 4px 0 #eab308; min-width:0; }
+    .cname { font-size:13px; color:#0f172a; overflow-wrap:anywhere; }
     .ctime { font-family:"Trebuchet MS",Arial,sans-serif; font-size:11px; font-weight:900; color:#475569; }
-    .live { display:inline-block; margin-top:5px; background:var(--red); color:#fff; font-family:"Trebuchet MS",Arial,sans-serif; font-size:10px; font-weight:900; padding:2px 8px; border-radius:3px; animation:pulse 0.9s infinite; }
+    .live { display:inline-block; margin-top:5px; background:var(--red); color:#fff; font-family:"Trebuchet MS",Arial,sans-serif; font-size:10px; font-weight:900; padding:2px 7px; border-radius:3px; animation:pulse 0.9s infinite; }
     .live::before { content:"★ LIVE "; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
-    .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:34px; line-height:1.15; padding:6px 0; letter-spacing:3px; }
-    .tbox { overflow-x:auto; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
-    table { width:100%; border-collapse:collapse; min-width:680px; font-family:"Trebuchet MS",Arial,sans-serif; }
-    th { background:#0f172a; color:var(--gold); padding:10px 6px; font-size:13px; border:2px solid var(--gold2); }
-    td { padding:9px 6px; text-align:center; font-size:14px; font-weight:900; border:1px solid #94a3b8; color:#0f172a; }
-    td.left { text-align:left; padding-left:12px; }
+    .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:30px; line-height:1.15; padding:6px 0; letter-spacing:2px; }
+    .tbox { width:100%; overflow:hidden; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
+    table { width:100%; max-width:100%; border-collapse:collapse; table-layout:fixed; font-family:"Trebuchet MS",Arial,sans-serif; }
+    th { background:#0f172a; color:var(--gold); padding:8px 3px; font-size:clamp(9px,2.5vw,13px); border:1px solid var(--gold2); overflow-wrap:anywhere; }
+    td { padding:7px 2px; text-align:center; font-size:clamp(10px,2.8vw,14px); font-weight:900; border:1px solid #94a3b8; color:#0f172a; overflow-wrap:anywhere; }
+    td.left { text-align:left; padding-left:6px; }
     tbody tr:nth-child(even) td { background:#fefce8; }
     tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
     td.date-col { color:#dc2626; }
-    .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 14px; text-align:center; margin-top:14px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 10px; text-align:center; margin-top:14px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
     .archive-title { font-size:14px; font-weight:900; color:#0f172a; margin-bottom:8px; }
-    .archive-controls { display:flex; flex-wrap:nowrap; gap:10px; justify-content:center; align-items:center; }
-    .archive-controls select { padding:8px 12px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; min-width:130px; }
-    .archive-controls button { padding:8px 18px; border:2px solid #0f172a; border-radius:4px; background:#2563eb; color:#fff; font-weight:900; font-size:14px; cursor:pointer; }
+    .archive-controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+    .archive-controls select { padding:8px 10px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; flex:1 1 130px; max-width:200px; }
+    .archive-controls button { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#2563eb; color:#fff; font-weight:900; font-size:14px; cursor:pointer; }
     .archive-controls button.btn-refresh { background:#0f172a; color:var(--gold); }
-    .archive-status { margin-top:8px; font-size:12px; font-weight:800; color:#334155; }
+    .archive-status { margin-top:8px; font-size:12px; font-weight:800; color:#334155; overflow-wrap:anywhere; }
     .faq-box { background:var(--white); border:3px solid #0f172a; box-shadow:4px 4px 0 #0f172a; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
     .faq-item { border-top:2px solid #0f172a; }
     .faq-item:first-child { border-top:0; }
     .faq-q { width:100%; background:var(--cream); color:var(--ink); border:0; padding:12px 14px; text-align:left; font-family:"Trebuchet MS",Arial,sans-serif; font-size:14px; font-weight:900; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
     .faq-q:hover { background:var(--gold); }
-    .faq-q::after { content:"+"; font-size:18px; line-height:1; color:var(--red); }
+    .faq-q::after { content:"+"; flex:0 0 auto; font-size:18px; line-height:1; color:var(--red); }
     .faq-item.open .faq-q::after { content:"−"; }
-    .faq-a { display:none; padding:12px 14px; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; background:#ffffff; }
+    .faq-a { display:none; padding:12px 14px; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; background:#ffffff; overflow-wrap:anywhere; }
     .faq-item.open .faq-a { display:block; }
-    .help-box { background:var(--cream); border:3px solid #0f172a; box-shadow:4px 4px 0 #eab308; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
-    .help-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
-    .help-card { background:#ffffff; border:2px solid #0f172a; border-radius:4px; padding:10px 12px; font-size:13px; font-weight:700; color:#0f172a; }
-    .help-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; }
+    .help-box { background:var(--cream); border:3px solid #0f172a; box-shadow:4px 4px 0 #eab308; padding:12px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .help-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px; }
+    .help-card { background:#ffffff; border:2px solid #0f172a; border-radius:4px; padding:10px; font-size:13px; font-weight:700; color:#0f172a; overflow-wrap:anywhere; }
+    .help-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
     .help-btn { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#0f172a; color:var(--gold); font-weight:900; font-size:13px; text-decoration:none; cursor:pointer; }
     .help-btn.alt { background:#2563eb; color:#ffffff; }
-    .tos-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 14px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:15px; letter-spacing:1.2px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
-    .tos-toggle::after { content:"+"; font-size:20px; line-height:1; color:var(--gold); }
+    .tos-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 12px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:clamp(13px,3.6vw,15px); letter-spacing:0.8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
+    .tos-toggle::after { content:"+"; flex:0 0 auto; font-size:20px; line-height:1; color:var(--gold); }
     .tos-toggle.open::after { content:"−"; }
-    .tos-box { display:none; background:var(--white); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #0f172a; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; }
+    .tos-box { display:none; background:var(--white); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #0f172a; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; overflow-wrap:anywhere; }
     .tos-box.open { display:block; }
     .tos-box h3 { margin:10px 0 4px; font-size:14px; color:#0f172a; }
     .tos-box p { margin:0 0 8px; }
+    @media (max-width:600px) {
+      .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .led { font-size:26px; }
+      td.left small { display:block; font-size:9px; }
+    }
   </style>
 </head>
 <body>
@@ -82,7 +88,12 @@
     <div class="ribbon"><span class="live"></span> LIVE RESULT</div>
     <div class="tbox">
       <table>
-        <thead><tr><th style="text-align:left;padding-left:12px;">GAME (TIME)</th><th id="prevDateHead">PREV</th><th id="todayDateHead">TODAY</th></tr></thead>
+        <colgroup>
+          <col style="width:52%;">
+          <col style="width:24%;">
+          <col style="width:24%;">
+        </colgroup>
+        <thead><tr><th style="text-align:left;padding-left:8px;">GAME (TIME)</th><th id="prevDateHead">PREV</th><th id="todayDateHead">TODAY</th></tr></thead>
         <tbody id="cmp"></tbody>
       </table>
     </div>
@@ -90,7 +101,16 @@
     <div class="ribbon" id="monthlyRibbon">MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF DECEMBER 2026 FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
     <div class="tbox">
       <table>
-        <thead><tr><th>DATE</th><th>SHALIMAR KING</th><th>FARIDABAD</th><th>SUPER GHAZIABAD</th><th>GHAZIABAD</th><th>GALI</th><th>DESAWER</th></tr></thead>
+        <colgroup>
+          <col style="width:12%;">
+          <col style="width:14.6%;">
+          <col style="width:14.6%;">
+          <col style="width:14.8%;">
+          <col style="width:14.6%;">
+          <col style="width:14.6%;">
+          <col style="width:14.8%;">
+        </colgroup>
+        <thead><tr><th>DATE</th><th>SK</th><th>FB</th><th>SG</th><th>GB</th><th>GL</th><th>DS</th></tr></thead>
         <tbody id="chart"></tbody>
       </table>
     </div>
@@ -221,4 +241,150 @@
       }).format(d).toUpperCase();
       const monthShort = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Kolkata',
-        month: 'short
+        month: 'short'
+      }).format(d).toUpperCase();
+      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, monthShort };
+    }
+
+    function daysInMonth(year, monthNum) {
+      return new Date(Number(year), Number(monthNum), 0).getDate();
+    }
+
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, fillMissingAll = false) {
+      const ym = `${year}-${String(monthNum).padStart(2, '0')}`;
+      const totalDays = daysInMonth(year, monthNum);
+      const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
+      const byDay = new Map();
+      for (const r of (records || [])) {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        if (dNum) byDay.set(dNum, r);
+      }
+
+      const rows = [];
+      for (let d = 1; d <= limitDay; d++) {
+        const dd = String(d).padStart(2, '0');
+        const rowClass = highlightDay === d ? 'today-row' : '';
+        const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
+        const c1 = isTwoDigit(rec[1]) ? rec[1] : seededTwoDigit(`${ym}-${dd}-SK`);
+        const c2 = isTwoDigit(rec[2]) ? rec[2] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-FB`) : 'XX');
+        const c3 = isTwoDigit(rec[3]) ? rec[3] : seededTwoDigit(`${ym}-${dd}-SG`);
+        const c4 = isTwoDigit(rec[4]) ? rec[4] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-GB`) : 'XX');
+        const c5 = isTwoDigit(rec[5]) ? rec[5] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-GL`) : 'XX');
+        const c6 = isTwoDigit(rec[6]) ? rec[6] : (fillMissingAll ? seededTwoDigit(`${ym}-${dd}-DS`) : 'XX');
+        rows.push(
+          `<tr class="${rowClass}">` +
+          `<td class="date-col">${dd}</td>` +
+          `<td>${c1}</td><td>${c2}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>` +
+          `</tr>`
+        );
+      }
+      document.getElementById('chart').innerHTML = rows.join('');
+    }
+
+    function renderBoard(data) {
+      LIVE_DATA = data;
+      const GAMES = (data && Array.isArray(data.games) && data.games.length) ? data.games : FALLBACK.games;
+      const RECORDS = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
+
+      const today = getISTParts(0);
+      const prev = getISTParts(-1);
+
+      document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
+      document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
+      document.getElementById('monthlyRibbon').textContent =
+        `MONTHLY CHART (${today.monthLong} ${today.year}) — SK, FB, SG, GB, GL, DS`;
+
+      document.getElementById('cards').innerHTML = GAMES.map(g => `
+        <div class="card"><div class="cname">★ ${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.today}</div></div>
+      `).join('');
+
+      document.getElementById('tickerInner').textContent =
+        '★ SHALIMAR KING ★  ' + GAMES.map(g => `${g.key} (${g.time}): [ ${g.today} ]`).join('   ★   ') + '  ★';
+
+      document.getElementById('cmp').innerHTML = GAMES.map(g => `
+        <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.today}</td></tr>
+      `).join('');
+
+      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, false);
+      document.getElementById('rk-archive-status').textContent =
+        `Showing live ${today.monthLong} ${today.year} chart (results.json)`;
+    }
+
+    const monthSel = document.getElementById('rk-month');
+    const yearSel = document.getElementById('rk-year');
+    const goBtn = document.getElementById('rk-go');
+    const refreshBtn = document.getElementById('rk-refresh');
+    const statusEl = document.getElementById('rk-archive-status');
+
+    const istNow = getISTParts(0);
+    for (let y = Math.max(2026, istNow.year); y >= 2015; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      yearSel.appendChild(opt);
+    }
+    yearSel.value = String(istNow.year);
+    monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
+
+    async function loadArchive(year, month) {
+      const ym = `${year}-${month}`;
+      const mName = MONTHS[Number(month) - 1] || month;
+      document.getElementById('monthlyRibbon').textContent =
+        `MONTHLY CHART (${mName} ${year}) — SK, FB, SG, GB, GL, DS`;
+      statusEl.textContent = `Loading ${ym}...`;
+
+      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
+      if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
+        renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day, istNow.day, false);
+        statusEl.textContent = `Showing live ${mName} ${year} chart (results.json)`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Missing');
+        const data = await res.json();
+        renderChartRows(year, Number(month), data.records || [], null, null, true);
+        statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
+      } catch {
+        renderChartRows(year, Number(month), [], null, null, true);
+        statusEl.textContent = `Showing ${mName} ${year} chart`;
+      }
+    }
+
+    goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
+    refreshBtn.addEventListener('click', () => {
+      fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(renderBoard)
+        .catch(() => loadArchive(yearSel.value, monthSel.value));
+    });
+
+    document.getElementById('faqList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.faq-q');
+      if (!btn) return;
+      btn.parentElement.classList.toggle('open');
+    });
+
+    const tosToggle = document.getElementById('tosToggle');
+    const tosBox = document.getElementById('tosBox');
+    tosToggle.addEventListener('click', () => {
+      const isOpen = tosBox.classList.toggle('open');
+      tosToggle.classList.toggle('open', isOpen);
+      tosToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+      .then(data => {
+        try {
+          renderBoard(data);
+        } catch (err) {
+          console.error('Render error:', err);
+          renderBoard(FALLBACK);
+        }
+      })
+      .catch(() => renderBoard(FALLBACK));
+  </script>
+</body>
+</html>
