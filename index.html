@@ -322,13 +322,7 @@
         if (isManualGame(g)) {
           return isTwoDigit(g.today) ? g.today : 'XX';
         }
-        if (recVal === 'XX') {
-          return 'XX';
-        }
-        if (isTwoDigit(g.today) && g.today !== g.prev) {
-          return g.today;
-        }
-        return 'XX';
+        return recVal;
       });
     }
 
