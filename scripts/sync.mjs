@@ -1,34 +1,36 @@
 import fs from "node:fs";
 import * as cheerio from "cheerio";
 
-const URL = "https://satta-king-fast.com/";
+const SOURCE_URL = "https://satta-king-fast.com/";
 const FILE_PATH = "results.json";
 
-// 4 games permanently linked to satta-king-fast.com across LIVE, GAMES/RESULTS, and CHART
+// 4 auto-sync games from satta-king-fast.com; 2 manual games kept safe
 const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
-
-// 2 manual games: NEVER auto-fetched; preserved during hold window, auto-reset to XX after hold ends
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-// 1-time backfill for 24 Dec (Gali = 57); remove after sync if you don't want it locked
+// 1-time backfill for 24 Dec (Gali = 57); remove after sync if no longer needed
 const LOCKED_RECORDS = {
   "24": ["42", "42", "68", "53", "57", "81"]
 };
 
 // Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
-  SHALIMAR_KING: 17 * 60,        // 05:00 PM (manual) -> hold till 04:00 PM next day
-  FARIDABAD: 18 * 60,            // 06:00 PM (auto)   -> hold till 05:00 PM next day
-  SUPER_GHAZIABAD: 20 * 60 + 10, // 08:10 PM (manual) -> hold till 07:10 PM next day
-  GHAZIABAD: 22 * 60,            // 10:00 PM (auto)   -> hold till 09:00 PM next day
-  GALI: 23 * 60 + 25,            // 11:25 PM (auto)   -> hold till 10:25 PM next day
-  DESAWAR: 5 * 60                // 05:00 AM (auto)   -> hold till 04:00 AM next day
+  SHALIMAR_KING: 17 * 60,        // 05:00 PM -> XX from 04:00 PM
+  FARIDABAD: 18 * 60,            // 06:00 PM -> XX from 05:00 PM
+  SUPER_GHAZIABAD: 20 * 60 + 10, // 08:10 PM -> XX from 07:10 PM
+  GHAZIABAD: 22 * 60,            // 10:00 PM -> XX from 09:00 PM
+  GALI: 23 * 60 + 25,            // 11:25 PM -> XX from 10:25 PM
+  DESAWAR: 5 * 60                // 05:00 AM -> XX from 04:00 AM
 };
 
 const MINUTES_PER_DAY = 24 * 60;
-const HOLD_BEFORE_RELEASE_MIN = 60; // Keep previous number until 1 hour before next release
+const XX_WINDOW_MIN = 60; // 1 hour before release until new number arrives
 
 const isTwoDigit = (val) => /^\d{2}$/.test(String(val || "").trim());
+
+function toSlotKey(gameKey) {
+  return String(gameKey || "").trim().toUpperCase().replace(/\s+/g, "_");
+}
 
 function getIstParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -59,16 +61,16 @@ function getPrevIstDayStr(dateStr) {
   return Object.fromEntries(parts.map((p) => [p.type, p.value])).day;
 }
 
-// True when current IST time is inside [releaseTime, nextDay(releaseTime - 60m))
-function isInHoldWindowIST(slotKey, nowMinutes) {
+// True during [release - 60m, release) in IST
+function isInXXWindowIST(slotKey, nowMinutes) {
   const release = RELEASE_MINUTES_IST[slotKey];
   if (release === undefined) return false;
 
-  const holdEnd = (release - HOLD_BEFORE_RELEASE_MIN + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-  if (release < holdEnd) {
-    return nowMinutes >= release && nowMinutes < holdEnd;
+  const xxStart = (release - XX_WINDOW_MIN + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  if (xxStart < release) {
+    return nowMinutes >= xxStart && nowMinutes < release;
   }
-  return nowMinutes >= release || nowMinutes < holdEnd;
+  return nowMinutes >= xxStart || nowMinutes < release;
 }
 
 function normalizeToken(val) {
@@ -81,7 +83,7 @@ function normalizeToken(val) {
 const istNow = getIstParts();
 const prevDayStr = getPrevIstDayStr(istNow.dateStr);
 
-const res = await fetch(URL, {
+const res = await fetch(SOURCE_URL, {
   headers: {
     "User-Agent":
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -92,50 +94,48 @@ const res = await fetch(URL, {
 });
 
 const html = await res.text();
-if (
+const blocked =
   !res.ok ||
   html.includes("__cf_chl") ||
   html.includes("challenge-platform") ||
-  html.includes("searchParams")
-) {
-  console.log("Blocked or JS challenge received; skipping sync.");
-  process.exit(0);
-}
+  html.includes("searchParams");
 
-const $ = cheerio.load(html);
+const $ = blocked ? null : cheerio.load(html);
 const fetched = new Map();
 
-$("tr").each((_, tr) => {
-  const cells = $(tr)
-    .find("th, td")
-    .map((__, c) => $(c).text().replace(/\s+/g, " ").trim())
-    .get()
-    .filter(Boolean);
+if ($) {
+  $("tr").each((_, tr) => {
+    const cells = $(tr)
+      .find("th, td")
+      .map((__, c) => $(c).text().replace(/\s+/g, " ").trim())
+      .get()
+      .filter(Boolean);
 
-  if (cells.length < 3) return;
+    if (cells.length < 3) return;
 
-  const firstUpper = cells[0].toUpperCase();
-  if (!firstUpper.includes("RECORD CHART") && !/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)\b/i.test(firstUpper)) {
-    return;
-  }
+    const firstUpper = cells[0].toUpperCase();
+    if (!firstUpper.includes("RECORD CHART") && !/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)\b/i.test(firstUpper)) {
+      return;
+    }
 
-  const gameTitle = firstUpper
-    .replace(/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
-    .replace(/\bRECORD\s+CHART\b/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    const gameTitle = firstUpper
+      .replace(/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
+      .replace(/\bRECORD\s+CHART\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
 
-  const matchedKey = AUTO_KEYS.find((k) => gameTitle === k);
-  if (!matchedKey || fetched.has(matchedKey)) return;
+    const matchedKey = AUTO_KEYS.find((k) => gameTitle === k);
+    if (!matchedKey || fetched.has(matchedKey)) return;
 
-  const tokens = cells.slice(1).map(normalizeToken).filter((v) => v !== null);
-  if (tokens.length < 2) return;
+    const tokens = cells.slice(1).map(normalizeToken).filter((v) => v !== null);
+    if (tokens.length < 2) return;
 
-  fetched.set(matchedKey, {
-    prev: isTwoDigit(tokens[tokens.length - 2]) ? tokens[tokens.length - 2] : null,
-    latest: tokens[tokens.length - 1]
+    fetched.set(matchedKey, {
+      prev: isTwoDigit(tokens[tokens.length - 2]) ? tokens[tokens.length - 2] : null,
+      latest: tokens[tokens.length - 1]
+    });
   });
-});
+}
 
 const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
 let changed = false;
@@ -153,28 +153,27 @@ function syncSection(arr) {
 
   for (const item of arr) {
     const key = String(item.key || item.name || "").trim().toUpperCase();
+    const slotKey = toSlotKey(key);
+    const inXXWindow = isInXXWindowIST(slotKey, istNow.minutes);
 
+    // MANUAL GAMES: keep admin-entered 2-digit result; show XX during 1-hr pre-release window until new result arrives
     if (MANUAL_KEYS.has(key)) {
-      const slotKey = key === "SHALIMAR KING" ? "SHALIMAR_KING" : "SUPER_GHAZIABAD";
-      const inHold = isInHoldWindowIST(slotKey, istNow.minutes);
+      const currentToday = isTwoDigit(item.today) ? item.today : null;
 
-      if (inHold) {
-        if (!isTwoDigit(item.today) && isTwoDigit(item.prev)) {
-          item.today = item.prev;
-          changed = true;
+      if (inXXWindow) {
+        if (!currentToday || (item.prev && currentToday === item.prev)) {
+          if (item.today !== "XX") {
+            item.today = "XX";
+            changed = true;
+          }
+        } else {
+          manualTodayByGame.set(key, currentToday);
         }
-        if (isTwoDigit(item.today)) {
-          manualTodayByGame.set(key, item.today);
-        }
-      } else {
-        if (isTwoDigit(item.today) && item.prev !== item.today) {
-          item.prev = item.today;
-          changed = true;
-        }
-        if (item.today !== "XX") {
-          item.today = "XX";
-          changed = true;
-        }
+      } else if (currentToday) {
+        manualTodayByGame.set(key, currentToday);
+      } else if (item.today !== "XX") {
+        item.today = "XX";
+        changed = true;
       }
       continue;
     }
@@ -182,18 +181,32 @@ function syncSection(arr) {
     if (!AUTO_KEYS.includes(key)) continue;
 
     const entry = fetched.get(key);
-    if (!entry) continue;
+    const sourceLatest = entry && isTwoDigit(entry.latest) ? entry.latest : null;
+    const sourcePrev = entry && isTwoDigit(entry.prev) ? entry.prev : null;
 
-    if (entry.prev && item.prev !== entry.prev) {
-      item.prev = entry.prev;
+    if (sourcePrev && item.prev !== sourcePrev) {
+      item.prev = sourcePrev;
       changed = true;
     }
 
-    const inHold = isInHoldWindowIST(key, istNow.minutes);
-    const sourceLatest = isTwoDigit(entry.latest) ? entry.latest : null;
+    if (inXXWindow) {
+      if (sourceLatest && sourceLatest !== item.prev) {
+        if (item.today !== sourceLatest) {
+          item.today = sourceLatest;
+          changed = true;
+        }
+        latestByGame.set(key, sourceLatest);
+      } else if (item.today !== "XX") {
+        item.today = "XX";
+        changed = true;
+      }
+    } else {
+      const nextToday =
+        sourceLatest ??
+        (isTwoDigit(item.today) ? item.today : null) ??
+        sourcePrev ??
+        (isTwoDigit(item.prev) ? item.prev : "XX");
 
-    if (inHold) {
-      const nextToday = sourceLatest ?? (isTwoDigit(item.today) ? item.today : item.prev) ?? "XX";
       if (item.today !== nextToday) {
         item.today = nextToday;
         changed = true;
@@ -201,13 +214,6 @@ function syncSection(arr) {
       if (isTwoDigit(nextToday)) {
         latestByGame.set(key, nextToday);
       }
-    } else {
-      const fallbackHold = isTwoDigit(item.prev) ? item.prev : "XX";
-      if (item.today !== fallbackHold) {
-        item.today = fallbackHold;
-        changed = true;
-      }
-      latestByGame.set(key, fallbackHold);
     }
   }
 }
@@ -220,7 +226,7 @@ if (Array.isArray(raw)) {
   syncSection(raw.results);
 }
 
-// Sync Monthly Chart without wiping historical/previous days:
+// Sync Monthly Chart:
 // [day, SHALIMAR KING(1), FARIDABAD(2), SUPER GHAZIABAD(3), GHAZIABAD(4), GALI(5), DESAWAR(6)]
 if (!Array.isArray(raw) && Array.isArray(raw.records)) {
   for (const [dayStr, lockedVals] of Object.entries(LOCKED_RECORDS)) {
@@ -246,14 +252,24 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
   todayRow[0] = istNow.dayStr;
 
   const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
-  if (isTwoDigit(manualShalimar) && todayRow[1] !== manualShalimar) {
-    todayRow[1] = manualShalimar;
+  if (manualShalimar) {
+    if (todayRow[1] !== manualShalimar) {
+      todayRow[1] = manualShalimar;
+      changed = true;
+    }
+  } else if (isInXXWindowIST("SHALIMAR_KING", istNow.minutes) && todayRow[1] !== "XX") {
+    todayRow[1] = "XX";
     changed = true;
   }
 
   const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
-  if (isTwoDigit(manualSuperGhaziabad) && todayRow[3] !== manualSuperGhaziabad) {
-    todayRow[3] = manualSuperGhaziabad;
+  if (manualSuperGhaziabad) {
+    if (todayRow[3] !== manualSuperGhaziabad) {
+      todayRow[3] = manualSuperGhaziabad;
+      changed = true;
+    }
+  } else if (isInXXWindowIST("SUPER_GHAZIABAD", istNow.minutes) && todayRow[3] !== "XX") {
+    todayRow[3] = "XX";
     changed = true;
   }
 
@@ -262,15 +278,42 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
     ["GHAZIABAD", 4],
     ["GALI", 5]
   ]) {
-    if (!isInHoldWindowIST(key, istNow.minutes)) continue;
+    const slotKey = toSlotKey(key);
     const val = latestByGame.get(key) ?? fetched.get(key)?.latest;
-    if (isTwoDigit(val) && todayRow[colIdx] !== val) {
-      todayRow[colIdx] = val;
+    if (isTwoDigit(val)) {
+      if (todayRow[colIdx] !== val) {
+        todayRow[colIdx] = val;
+        changed = true;
+      }
+    } else if (isInXXWindowIST(slotKey, istNow.minutes) && todayRow[colIdx] !== "XX") {
+      todayRow[colIdx] = "XX";
       changed = true;
     }
   }
 
-  if (todayRow[6] !== "XX") {
+  const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest;
+  if (isTwoDigit(desawarVal)) {
+    if (todayRow[6] !== desawarVal) {
+      todayRow[6] = desawarVal;
+      changed = true;
+    }
+    let prevIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === prevDayStr);
+    if (prevIdx === -1) {
+      raw.records.push([prevDayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
+      prevIdx = raw.records.length - 1;
+      changed = true;
+    }
+    const prevRow = [...raw.records[prevIdx]];
+    prevRow[0] = prevDayStr;
+    if (prevRow[6] !== desawarVal) {
+      prevRow[6] = desawarVal;
+      changed = true;
+    }
+    if (JSON.stringify(raw.records[prevIdx]) !== JSON.stringify(prevRow)) {
+      raw.records[prevIdx] = prevRow;
+      changed = true;
+    }
+  } else if (isInXXWindowIST("DESAWAR", istNow.minutes) && todayRow[6] !== "XX") {
     todayRow[6] = "XX";
     changed = true;
   }
@@ -278,28 +321,6 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
   if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
     raw.records[todayIdx] = todayRow;
     changed = true;
-  }
-
-  if (isInHoldWindowIST("DESAWAR", istNow.minutes)) {
-    const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest;
-    if (isTwoDigit(desawarVal)) {
-      let prevIdx = raw.records.findIndex((r) => Array.isArray(r) && r[0] === prevDayStr);
-      if (prevIdx === -1) {
-        raw.records.push([prevDayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
-        prevIdx = raw.records.length - 1;
-        changed = true;
-      }
-      const prevRow = [...raw.records[prevIdx]];
-      prevRow[0] = prevDayStr;
-      if (prevRow[6] !== desawarVal) {
-        prevRow[6] = desawarVal;
-        changed = true;
-      }
-      if (JSON.stringify(raw.records[prevIdx]) !== JSON.stringify(prevRow)) {
-        raw.records[prevIdx] = prevRow;
-        changed = true;
-      }
-    }
   }
 
   const sorted = [...raw.records].sort((a, b) => Number(a[0]) - Number(b[0]));
@@ -310,7 +331,7 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
 }
 
 if (!changed) {
-  console.log("No changes.");
+  console.log(blocked ? "Blocked; XX window / local checks complete, no changes." : "No changes.");
   process.exit(0);
 }
 
