@@ -260,8 +260,7 @@
 
     function normalizeCell(val) {
       const s = String(val ?? '').trim().toUpperCase();
-      if (isTwoDigit(s)) return s;
-      return 'XX';
+      return isTwoDigit(s) ? s : 'XX';
     }
 
     function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, todayColsOverride = null) {
@@ -301,11 +300,8 @@
       const todayColsOverride = GAME_ORDER.map((name, idx) => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         const recVal = normalizeCell(todayRec[idx + 1]);
-        if (isManualGame(g)) {
-          return isTwoDigit(g.today) ? g.today : recVal;
-        }
-        if (isTwoDigit(g.today)) return g.today;
-        return recVal;
+        if (isManualGame(g)) return isTwoDigit(g.today) ? g.today : recVal;
+        return isTwoDigit(g.today) ? g.today : recVal;
       });
 
       const GAMES = rawGames.map(g => {
