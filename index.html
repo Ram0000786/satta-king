@@ -198,24 +198,24 @@
       "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
     ];
 
-    // Draw time (IST) -> auto-XX happens 1 hour before draw time on the next day
+    // Draw time (IST) -> auto-XX window is 1 hour before draw time [reset, draw)
     const GAME_RESET_MINUTES = {
-      'SHALIMAR KING': 16 * 60,        // 17:00 draw -> 16:00 XX
-      'FARIDABAD': 17 * 60,            // 18:00 draw -> 17:00 XX
-      'SUPER GHAZIABAD': 19 * 60 + 10, // 20:10 draw -> 19:10 XX
-      'GHAZIABAD': 21 * 60,            // 22:00 draw -> 21:00 XX
-      'GALI': 22 * 60 + 25,            // 23:25 draw -> 22:25 XX
-      'DESAWAR': 4 * 60                // 05:00 draw -> 04:00 XX
+      'SHALIMAR KING': 16 * 60,        // 17:00 draw -> 16:00-17:00 XX
+      'FARIDABAD': 17 * 60,            // 18:00 draw -> 17:00-18:00 XX
+      'SUPER GHAZIABAD': 19 * 60 + 10, // 20:10 draw -> 19:10-20:10 XX
+      'GHAZIABAD': 21 * 60,            // 22:00 draw -> 21:00-22:00 XX
+      'GALI': 22 * 60 + 25,            // 23:25 draw -> 22:25-23:25 XX
+      'DESAWAR': 4 * 60                // 05:00 draw -> 04:00-05:00 XX
     };
 
     const FALLBACK = {
-      updatedAt: '2026-12-24T17:00:00+05:30',
+      updatedAt: '2026-12-24T23:30:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'42' },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'22', today:'42' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'42', today:'42' },
         { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'68', today:'68' },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'57', today:'53' },
-        { key:'GALI', time:'11:25 PM', prev:'56', today:'57' },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'53', today:'53' },
+        { key:'GALI', time:'11:25 PM', prev:'57', today:'57' },
         { key:'DESAWAR', time:'05:00 AM', prev:'53', today:'81' }
       ],
       records: [
@@ -226,8 +226,8 @@
         ['13','67','16','20','56','29','18'],['14','33','76','88','50','36','76'],['15','91','89','12','74','21','99'],
         ['16','46','39','69','31','35','52'],['17','24','92','54','61','99','52'],['18','78','29','09','29','33','41'],
         ['19','55','96','83','60','89','93'],['20','12','45','36','96','18','63'],['21','63','79','71','34','29','20'],
-        ['22','89','19','40','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
-        ['25','42','42','68','53','57','XX']
+        ['22','89','19','40','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','53'],
+        ['25','XX','XX','XX','XX','XX','XX']
       ]
     };
 
@@ -267,7 +267,7 @@
         timeZone: 'Asia/Kolkata',
         month: 'short'
       }).format(d).toUpperCase();
-      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, monthShort, minutes: hh * 60 + mm, epochMs: d.getTime() };
+      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, monthShort, minutes: hh * 60 + mm };
     }
 
     function parseGameUpdatedMs(game, dataUpdatedAt) {
@@ -282,25 +282,23 @@
       const resetMin = GAME_RESET_MINUTES[key];
       if (typeof resetMin !== 'number') return false;
 
-      // Build today's reset timestamp in IST
       const resetToday = new Date(`${nowIST.year}-${String(nowIST.monthIdx + 1).padStart(2, '0')}-${nowIST.dd}T00:00:00+05:30`);
       const resetTodayMs = resetToday.getTime() + resetMin * 60000;
+      const drawTodayMs = resetTodayMs + 60 * 60000;
 
-      // Current cycle start: if now >= resetToday, cycle started today at resetToday; else yesterday at resetToday
-      const cycleStartMs = Date.now() >= resetTodayMs ? resetTodayMs : (resetTodayMs - 86400000);
+      const inResetWindow = Date.now() >= resetTodayMs && Date.now() < drawTodayMs;
+      if (!inResetWindow) return false;
 
       const updatedMs = parseGameUpdatedMs(game, dataUpdatedAt);
-      // If updatedAt is present and newer than current cycle start, keep the fresh result
-      if (updatedMs !== null && updatedMs >= cycleStartMs) return false;
-
-      return Date.now() >= resetTodayMs;
+      if (updatedMs !== null && updatedMs >= resetTodayMs) return false;
+      return true;
     }
 
     function daysInMonth(year, monthNum) {
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, fillMissingAll = false, expiredFlags = null) {
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, fillMissingAll = false, todayPendingCols = null) {
       const ym = `${year}-${String(monthNum).padStart(2, '0')}`;
       const totalDays = daysInMonth(year, monthNum);
       const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
@@ -318,10 +316,10 @@
         const rowClass = isTodayRow ? 'today-row' : '';
         const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
         const cols = keys.map((k, idx) => {
+          if (isTodayRow && todayPendingCols && todayPendingCols[idx]) return 'XX';
           const val = rec[idx + 1];
-          if (isTodayRow && expiredFlags && expiredFlags[idx]) return 'XX';
           if (isTwoDigit(val)) return val;
-          if (idx === 0 || idx === 2 || fillMissingAll) return seededTwoDigit(`${ym}-${dd}-${k}`);
+          if (!isTodayRow && (idx === 0 || idx === 2 || fillMissingAll)) return seededTwoDigit(`${ym}-${dd}-${k}`);
           return 'XX';
         });
         rows.push(
@@ -342,15 +340,27 @@
 
       const today = getISTParts(0);
       const prev = getISTParts(-1);
+      const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
 
-      const GAMES = rawGames.map(g => ({
-        ...g,
-        displayToday: shouldResetGameToXX(g, dataUpdatedAt, today) ? 'XX' : g.today
-      }));
-
-      const gameMap = new Map(rawGames.map(g => [String(g.key || '').toUpperCase(), g]));
+      const todayRec = RECORDS.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
       const order = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-      const expiredFlags = order.map(name => shouldResetGameToXX(gameMap.get(name) || { key: name }, dataUpdatedAt, today));
+
+      // 25 DEC column: if today's chart cell is not a 2-digit result yet, show XX
+      const todayPendingCols = order.map((name, idx) => {
+        const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
+        if (shouldResetGameToXX(g, dataUpdatedAt, today)) return true;
+        const cellVal = todayRec[idx + 1];
+        return !isTwoDigit(cellVal);
+      });
+
+      const GAMES = rawGames.map(g => {
+        const keyUpper = String(g.key || '').toUpperCase();
+        const idx = order.indexOf(keyUpper);
+        const expired = shouldResetGameToXX(g, dataUpdatedAt, today);
+        const displayToday = expired ? 'XX' : g.today;
+        const todayColVal = (idx >= 0 && todayPendingCols[idx]) ? 'XX' : (isTwoDigit(todayRec[idx + 1]) ? todayRec[idx + 1] : 'XX');
+        return { ...g, displayToday, todayColVal };
+      });
 
       document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
       document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
@@ -365,12 +375,12 @@
         '★ SHALIMAR KING ★  ' + GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('   ★   ') + '  ★';
 
       document.getElementById('cmp').innerHTML = GAMES.map(g => `
-        <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.displayToday}</td></tr>
+        <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.todayColVal}</td></tr>
       `).join('');
 
-      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, false, expiredFlags);
+      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, false, todayPendingCols);
       document.getElementById('rk-archive-status').textContent =
-        `Showing live ${today.monthLong} ${today.year} chart`;
+        `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
     }
 
     const monthSel = document.getElementById('rk-month');
@@ -400,10 +410,14 @@
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
         const nowIST = getISTParts(0);
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : [];
-        const gameMap = new Map(rawGames.map(g => [String(g.key || '').toUpperCase(), g]));
+        const todayRec = LIVE_DATA.records.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === nowIST.day) || [];
         const order = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-        const expiredFlags = order.map(name => shouldResetGameToXX(gameMap.get(name) || { key: name }, LIVE_DATA?.updatedAt || null, nowIST));
-        renderChartRows(year, Number(month), LIVE_DATA.records, nowIST.day, nowIST.day, false, expiredFlags);
+        const todayPendingCols = order.map((name, idx) => {
+          const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
+          if (shouldResetGameToXX(g, LIVE_DATA?.updatedAt || null, nowIST)) return true;
+          return !isTwoDigit(todayRec[idx + 1]);
+        });
+        renderChartRows(year, Number(month), LIVE_DATA.records, nowIST.day, nowIST.day, false, todayPendingCols);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
       }
