@@ -215,17 +215,39 @@
       "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
     ];
 
-    const MANUAL_GAMES = new Set(['SHALIMAR KING', 'FARIDABAD']);
+    const MANUAL_GAMES = new Set(['SHALIMAR KING', 'SUPER GHAZIABAD']);
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
+
+    const RELEASE_MINUTES_IST = {
+      'SHALIMAR KING': 17 * 60,        // 05:00 PM
+      'FARIDABAD': 18 * 60,            // 06:00 PM
+      'SUPER GHAZIABAD': 20 * 60 + 10, // 08:10 PM
+      'GHAZIABAD': 22 * 60,            // 10:00 PM
+      'GALI': 23 * 60 + 25,            // 11:25 PM
+      'DESAWAR': 5 * 60                // 05:00 AM
+    };
+
+    function isXXWindowNow(key) {
+      const k = String(key || '').toUpperCase();
+      const now = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(new Date()).split(':').map(Number);
+      const cur = now[0] * 60 + now[1];
+      if (k === 'DESAWAR') return cur < 5 * 60; // 12:00 AM - 05:00 AM
+      const rel = RELEASE_MINUTES_IST[k];
+      if (rel === undefined) return false;
+      const start = (rel - 60 + 1440) % 1440;
+      return start < rel ? (cur >= start && cur < rel) : (cur >= start || cur < rel);
+    }
 
     const FALLBACK = {
       updatedAt: '2026-12-24T23:30:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'42', manual:true },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'42', today:'42', manual:true },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'68', today:'XX' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'42', today:'71' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'68', today:'85', manual:true },
         { key:'GHAZIABAD', time:'10:00 PM', prev:'53', today:'XX' },
-        { key:'GALI', time:'11:25 PM', prev:'57', today:'XX' },
+        { key:'GALI', time:'11:25 PM', prev:'57', today:'57' },
         { key:'DESAWAR', time:'05:00 AM', prev:'53', today:'81' }
       ],
       records: [
@@ -236,7 +258,7 @@
         ['13','67','16','20','56','29','18'],['14','33','76','88','50','36','76'],['15','91','89','12','74','21','99'],
         ['16','46','39','69','31','35','52'],['17','24','92','54','61','99','52'],['18','78','29','09','29','33','41'],
         ['19','55','96','83','60','89','93'],['20','12','45','36','96','18','63'],['21','63','79','71','34','29','20'],
-        ['22','89','19','40','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','53'],
+        ['22','89','19','40','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
         ['25','XX','XX','XX','XX','XX','XX']
       ]
     };
@@ -288,6 +310,22 @@
       document.getElementById('chart').innerHTML = rows.join('');
     }
 
+    function buildTodayColsOverride(rawGames, records, today) {
+      const totalDays = daysInMonth(today.year, today.monthIdx + 1);
+      if (today.day === totalDays) {
+        return GAME_ORDER.map(() => 'XX');
+      }
+      const todayRec = (records || []).find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
+      return GAME_ORDER.map((name, idx) => {
+        const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === name) || { key: name };
+        const recVal = normalizeCell(todayRec[idx + 1]);
+        const hasActual = isTwoDigit(g.today) && g.today !== g.prev;
+        if (isXXWindowNow(name) && !hasActual) return 'XX';
+        if (isTwoDigit(g.today)) return g.today;
+        return recVal;
+      });
+    }
+
     function renderBoard(data) {
       LIVE_DATA = data;
       const rawGames = (data && Array.isArray(data.games) && data.games.length) ? data.games : FALLBACK.games;
@@ -295,20 +333,16 @@
       const today = getISTParts(0);
       const prev = getISTParts(-1);
       const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
-      const todayRec = RECORDS.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
-
-      const todayColsOverride = GAME_ORDER.map((name, idx) => {
-        const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
-        const recVal = normalizeCell(todayRec[idx + 1]);
-        if (isManualGame(g)) return isTwoDigit(g.today) ? g.today : recVal;
-        return isTwoDigit(g.today) ? g.today : recVal;
-      });
+      const todayColsOverride = buildTodayColsOverride(rawGames, RECORDS, today);
 
       const GAMES = rawGames.map(g => {
         const keyUpper = String(g.key || '').toUpperCase();
         const idx = GAME_ORDER.indexOf(keyUpper);
-        const displayToday = isTwoDigit(g.today) ? g.today : 'XX';
-        const todayColVal = idx >= 0 ? todayColsOverride[idx] : displayToday;
+        const hasActual = isTwoDigit(g.today) && g.today !== g.prev;
+        const displayToday = isXXWindowNow(keyUpper) && !hasActual
+          ? 'XX'
+          : (isTwoDigit(g.today) ? g.today : (isTwoDigit(g.prev) ? g.prev : 'XX'));
+        const todayColVal = idx >= 0 ? todayColsOverride[idx] : (isTwoDigit(g.today) ? g.today : 'XX');
         return { ...g, displayToday, todayColVal };
       });
 
@@ -346,13 +380,7 @@
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
         const nowIST = getISTParts(0);
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : [];
-        const todayRec = LIVE_DATA.records.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === nowIST.day) || [];
-        const todayColsOverride = GAME_ORDER.map((name, idx) => {
-          const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
-          const recVal = normalizeCell(todayRec[idx + 1]);
-          if (isManualGame(g)) return isTwoDigit(g.today) ? g.today : recVal;
-          return isTwoDigit(g.today) ? g.today : recVal;
-        });
+        const todayColsOverride = buildTodayColsOverride(rawGames, LIVE_DATA.records, nowIST);
         renderChartRows(year, Number(month), LIVE_DATA.records, nowIST.day, nowIST.day, todayColsOverride);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
@@ -364,6 +392,11 @@
         renderChartRows(year, Number(month), data.records || [], null, null, null);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
       } catch {
+        if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
+          renderChartRows(year, Number(month), LIVE_DATA.archives[ym], null, null, null);
+          statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
+          return;
+        }
         renderChartRows(year, Number(month), [], null, null, null);
         statusEl.textContent = `No archive file for ${mName} ${year}`;
       }
