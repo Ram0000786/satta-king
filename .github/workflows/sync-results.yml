@@ -6,9 +6,13 @@ on:
     # Desawar (05:00 AM IST) -> 05:15 & 05:30 AM IST
     - cron: '45 23 * * *'
     - cron: '0 0 * * *'
+    # Shalimar King auto-XX reset (04:05 PM IST)
+    - cron: '35 10 * * *'
     # Faridabad (06:00 PM IST) -> 06:15 & 06:30 PM IST
     - cron: '45 12 * * *'
     - cron: '0 13 * * *'
+    # Super Ghaziabad auto-XX reset (07:15 PM IST)
+    - cron: '45 13 * * *'
     # Ghaziabad (10:00 PM IST) -> 10:15 & 10:30 PM IST
     - cron: '45 16 * * *'
     - cron: '0 17 * * *'
