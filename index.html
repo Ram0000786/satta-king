@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SHALIMARKINGSATTA.COM</title>
-  <link rel="icon" type="image/png" href="icon.png?v=17" />
-  <link rel="shortcut icon" type="image/png" href="icon.png?v=17" />
-  <link rel="apple-touch-icon" href="icon.png?v=17" />
+  <link rel="icon" type="image/png" href="icon.png?v=18" />
+  <link rel="shortcut icon" type="image/png" href="icon.png?v=18" />
+  <link rel="apple-touch-icon" href="icon.png?v=18" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
@@ -85,7 +85,7 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img src="icon.png?v=17" alt="Logo" onerror="this.style.display='none';" />
+        <img id="siteLogo" src="icon.png?v=18" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='Gemini_Generated_Image_c527810f3451d0ac.png?v=18';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA</h1>
     </div>
@@ -216,12 +216,12 @@
     ];
 
     const GAME_RESET_MINUTES = {
-      'SHALIMAR KING': 16 * 60,        // 17:00 draw -> 16:00-17:00 XX
-      'FARIDABAD': 17 * 60,            // 18:00 draw -> 17:00-18:00 XX
-      'SUPER GHAZIABAD': 19 * 60 + 10, // 20:10 draw -> 19:10-20:10 XX
-      'GHAZIABAD': 21 * 60,            // 22:00 draw -> 21:00-22:00 XX
-      'GALI': 22 * 60 + 25,            // 23:25 draw -> 22:25-23:25 XX
-      'DESAWAR': 4 * 60                // 05:00 draw -> 04:00-05:00 XX
+      'SHALIMAR KING': 16 * 60,
+      'FARIDABAD': 17 * 60,
+      'SUPER GHAZIABAD': 19 * 60 + 10,
+      'GHAZIABAD': 21 * 60,
+      'GALI': 22 * 60 + 25,
+      'DESAWAR': 4 * 60
     };
 
     const FALLBACK = {
@@ -252,28 +252,12 @@
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
-      const iso = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).format(d);
-      const hm = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      }).format(d);
+      const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+      const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
       const [y, m, day] = iso.split('-').map(Number);
       const [hh, mm] = hm.split(':').map(Number);
-      const monthLong = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Asia/Kolkata',
-        month: 'long'
-      }).format(d).toUpperCase();
-      const monthShort = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Asia/Kolkata',
-        month: 'short'
-      }).format(d).toUpperCase();
+      const monthLong = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'long' }).format(d).toUpperCase();
+      const monthShort = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'short' }).format(d).toUpperCase();
       return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, monthShort, minutes: hh * 60 + mm };
     }
 
@@ -288,14 +272,11 @@
       const key = String(game?.key || '').toUpperCase();
       const resetMin = GAME_RESET_MINUTES[key];
       if (typeof resetMin !== 'number') return false;
-
       const resetToday = new Date(`${nowIST.year}-${String(nowIST.monthIdx + 1).padStart(2, '0')}-${nowIST.dd}T00:00:00+05:30`);
       const resetTodayMs = resetToday.getTime() + resetMin * 60000;
       const drawTodayMs = resetTodayMs + 60 * 60000;
-
       const inResetWindow = Date.now() >= resetTodayMs && Date.now() < drawTodayMs;
       if (!inResetWindow) return false;
-
       const updatedMs = parseGameUpdatedMs(game, dataUpdatedAt);
       if (updatedMs !== null && updatedMs >= resetTodayMs) return false;
       return true;
@@ -313,7 +294,6 @@
         const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
         if (dNum) byDay.set(dNum, r);
       }
-
       const keys = ['SK', 'FRBD', 'SGZB', 'GZBD', 'GALI', 'DSWR'];
       const rows = [];
       for (let d = 1; d <= limitDay; d++) {
@@ -328,12 +308,7 @@
           const val = rec[idx + 1];
           return isTwoDigit(val) ? val : 'XX';
         });
-        rows.push(
-          `<tr class="${rowClass}">` +
-          `<td class="date-col">${dd}</td>` +
-          `<td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td>` +
-          `</tr>`
-        );
+        rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
       }
       document.getElementById('chart').innerHTML = rows.join('');
     }
@@ -343,21 +318,16 @@
       const rawGames = (data && Array.isArray(data.games) && data.games.length) ? data.games : FALLBACK.games;
       const RECORDS = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
       const dataUpdatedAt = data?.updatedAt || null;
-
       const today = getISTParts(0);
       const prev = getISTParts(-1);
       const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
-
       const todayRec = RECORDS.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
       const order = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-
       const todayPendingCols = order.map((name, idx) => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         if (shouldResetGameToXX(g, dataUpdatedAt, today)) return true;
-        const cellVal = todayRec[idx + 1];
-        return !isTwoDigit(cellVal);
+        return !isTwoDigit(todayRec[idx + 1]);
       });
-
       const GAMES = rawGames.map(g => {
         const keyUpper = String(g.key || '').toUpperCase();
         const idx = order.indexOf(keyUpper);
@@ -366,26 +336,14 @@
         const todayColVal = (idx >= 0 && todayPendingCols[idx]) ? 'XX' : (isTwoDigit(todayRec[idx + 1]) ? todayRec[idx + 1] : 'XX');
         return { ...g, displayToday, todayColVal };
       });
-
       document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
       document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
-      document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
-
-      document.getElementById('cards').innerHTML = GAMES.map(g => `
-        <div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>
-      `).join('');
-
-      document.getElementById('tickerInner').textContent =
-        GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
-
-      document.getElementById('cmp').innerHTML = GAMES.map(g => `
-        <tr><td class="left">${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.todayColVal}</td></tr>
-      `).join('');
-
+      document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+      document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
+      document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
+      document.getElementById('cmp').innerHTML = GAMES.map(g => `<tr><td class="left">${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.todayColVal}</td></tr>`).join('');
       renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, todayPendingCols);
-      document.getElementById('rk-archive-status').textContent =
-        `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
+      document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
     }
 
     const monthSel = document.getElementById('rk-month');
@@ -393,7 +351,6 @@
     const goBtn = document.getElementById('rk-go');
     const refreshBtn = document.getElementById('rk-refresh');
     const statusEl = document.getElementById('rk-archive-status');
-
     const istNow = getISTParts(0);
     for (let y = Math.max(2026, istNow.year); y >= 2015; y--) {
       const opt = document.createElement('option');
@@ -407,10 +364,8 @@
     async function loadArchive(year, month) {
       const ym = `${year}-${month}`;
       const mName = MONTHS[Number(month) - 1] || month;
-      document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+      document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
       statusEl.textContent = `Loading ${ym}...`;
-
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
         const nowIST = getISTParts(0);
@@ -426,7 +381,6 @@
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
       }
-
       try {
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
@@ -472,18 +426,11 @@
     fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
       .then(data => {
-        try {
-          renderBoard(data);
-        } catch (err) {
-          console.error('Render error:', err);
-          renderBoard(FALLBACK);
-        }
+        try { renderBoard(data); } catch (err) { console.error('Render error:', err); renderBoard(FALLBACK); }
       })
       .catch(() => renderBoard(FALLBACK));
 
-    setInterval(() => {
-      if (LIVE_DATA) renderBoard(LIVE_DATA);
-    }, 60000);
+    setInterval(() => { if (LIVE_DATA) renderBoard(LIVE_DATA); }, 60000);
   </script>
 </body>
 </html>
