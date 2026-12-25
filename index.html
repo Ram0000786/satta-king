@@ -51,6 +51,12 @@
     .faq-item.open .faq-q::after { content:"−"; }
     .faq-a { display:none; padding:12px 14px; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; background:#ffffff; }
     .faq-item.open .faq-a { display:block; }
+    .help-box { background:var(--cream); border:3px solid #0f172a; box-shadow:4px 4px 0 #eab308; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .help-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
+    .help-card { background:#ffffff; border:2px solid #0f172a; border-radius:4px; padding:10px 12px; font-size:13px; font-weight:700; color:#0f172a; }
+    .help-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; }
+    .help-btn { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#0f172a; color:var(--gold); font-weight:900; font-size:13px; text-decoration:none; cursor:pointer; }
+    .help-btn.alt { background:#2563eb; color:#ffffff; }
   </style>
 </head>
 <body>
@@ -109,28 +115,42 @@
     <div class="ribbon" style="margin-top:16px;">★ FREQUENTLY ASKED QUESTIONS (FAQ) ★</div>
     <div class="faq-box" id="faqList">
       <div class="faq-item open">
-        <button class="faq-q" type="button">Live results kab update hote hain?</button>
+        <button class="faq-q" type="button">When are live results updated?</button>
         <div class="faq-a">
-          Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM) aur Desawar (05:00 AM) ke timings ke hisaab se sync hote hain.
+          Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.
         </div>
       </div>
       <div class="faq-item">
-        <button class="faq-q" type="button">Purane months (2015–2026) ka chart kaise dekhein?</button>
+        <button class="faq-q" type="button">How can I view monthly charts for previous years?</button>
         <div class="faq-a">
-          Upar Month aur Year select karke <strong>Go</strong> dabao. Agar archive file available hai toh wahi chart dikhega, warna seeded fallback record render hoga.
+          Use the Month and Year selector above and click <strong>Go</strong> to load the chart for that period.
         </div>
       </div>
       <div class="faq-item">
-        <button class="faq-q" type="button">Naya result aane ke baad bhi purana number kyon dikhta hai?</button>
+        <button class="faq-q" type="button">Why do I still see an old number after a new result?</button>
         <div class="faq-a">
-          Browser cache ki wajah se purana page dikh sakta hai. Tab par <strong>Ctrl + F5</strong> (laptop mein <strong>Ctrl + Fn + F5</strong>) ya <strong>Refresh</strong> dabao.
+          Click <strong>Refresh</strong> or press <strong>Ctrl + F5</strong> (<strong>Ctrl + Fn + F5</strong> on some laptops) to bypass cached data.
         </div>
       </div>
       <div class="faq-item">
-        <button class="faq-q" type="button">Kya yeh website kisi official agency se judi hai?</button>
+        <button class="faq-q" type="button">Is this board an official government or lottery service?</button>
         <div class="faq-a">
-          Nahi. Yeh sirf informational aur chart-record board hai; apne area ke applicable rules aur laws ka palan karna user ki zimmedari hai.
+          No. This site is an independent informational and historical record board; users are responsible for following local laws.
         </div>
+      </div>
+    </div>
+
+    <div class="ribbon" style="margin-top:16px;">★ HELP &amp; SUPPORT ★</div>
+    <div class="help-box">
+      <div class="archive-title">Need quick help with charts or live updates?</div>
+      <div class="help-grid">
+        <div class="help-card">1. Old number stuck? Press <strong>Ctrl + F5</strong> or click <strong>Refresh</strong>.</div>
+        <div class="help-card">2. Past months? Pick Month &amp; Year, then click <strong>Go</strong>.</div>
+        <div class="help-card">3. Wrong/missing sync? Check IST timings for each game.</div>
+      </div>
+      <div class="help-actions">
+        <a class="help-btn" href="mailto:krishanram628@gmail.com?subject=Shalimarkingsatta.com%20Help">Email Support</a>
+        <button class="help-btn alt" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button>
       </div>
     </div>
   </div>
