@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SKS — SHALIMARKINGSATTA.COM</title>
-  <link rel="icon" type="image/png" href="Gemini_Generated_Image_c527810f3451d0ac.png?v=14" />
-  <link rel="shortcut icon" type="image/png" href="Gemini_Generated_Image_c527810f3451d0ac.png?v=14" />
+  <title>SHALIMARKINGSATTA.COM</title>
+  <link rel="icon" type="image/png" href="icon.png?v=17" />
+  <link rel="shortcut icon" type="image/png" href="icon.png?v=17" />
+  <link rel="apple-touch-icon" href="icon.png?v=17" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
     html, body { margin:0; max-width:100%; overflow-x:hidden; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; background:radial-gradient(circle at 20% 0%,#fef08a 0%,transparent 40%),linear-gradient(180deg,#fffbeb 0%,#f8fafc 100%); color:var(--ink); }
     .mast { background:linear-gradient(180deg,#fef08a 0%,#ffcc00 65%,#eab308 100%); border-bottom:5px solid #0f172a; padding:16px 12px 14px; text-align:center; box-shadow:0 6px 0 #d97706; }
     .brand-row { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; max-width:100%; }
-    .logo-badge { width:48px; height:48px; flex:0 0 auto; border-radius:9px; background:transparent; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; }
-    .logo-badge img { width:100%; height:100%; object-fit:cover; display:block; }
+    .logo-badge { width:56px; height:56px; flex:0 0 auto; border-radius:9px; background:transparent; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; }
+    .logo-badge img { width:100%; height:100%; object-fit:contain; display:block; }
     .mast h1 { margin:0; font-size:clamp(20px,6vw,30px); letter-spacing:1.2px; color:#0f172a; text-shadow:2px 2px 0 #ffffff; word-break:break-word; }
     .tag-strip { display:inline-block; margin-top:6px; background:#0f172a; color:var(--gold); border:2px solid #ffffff; padding:3px 14px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:900; }
     .ticker { background:#0f172a; color:var(--gold); border-top:2px solid #fef08a; border-bottom:4px solid var(--red); overflow:hidden; white-space:nowrap; padding:8px 0; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:900; }
@@ -83,8 +84,8 @@
 <body>
   <div class="mast">
     <div class="brand-row">
-      <span class="logo-badge" aria-label="SKS">
-        <img src="Gemini_Generated_Image_c527810f3451d0ac.png?v=14" alt="SKS" onerror="this.style.display='none';this.parentNode.textContent='SKS';" />
+      <span class="logo-badge" aria-label="Logo">
+        <img src="icon.png?v=17" alt="Logo" onerror="this.style.display='none';" />
       </span>
       <h1>SHALIMARKINGSATTA</h1>
     </div>
@@ -206,7 +207,7 @@
       <div class="archive-status" id="rk-archive-status"></div>
     </div>
 
-    <div class="foot-note">SKS — SHALIMARKINGSATTA.COM — Fast Charts, Clean Records.</div>
+    <div class="foot-note">SHALIMARKINGSATTA.COM — Fast Charts, Clean Records.</div>
   </div>
   <script>
     const MONTHS = [
@@ -376,7 +377,7 @@
       `).join('');
 
       document.getElementById('tickerInner').textContent =
-        'SKS  |  ' + GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
+        GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
 
       document.getElementById('cmp').innerHTML = GAMES.map(g => `
         <tr><td class="left">${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.todayColVal}</td></tr>
