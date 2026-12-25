@@ -7,7 +7,7 @@ const FILE_PATH = "results.json";
 // 4 games permanently linked to satta-king-fast.com across LIVE, GAMES/RESULTS, and CHART
 const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
 
-// 2 manual games: NEVER overwritten; only hold-window XX reset applies
+// 2 manual games: NEVER auto-fetched; preserved during hold window, auto-reset to XX after hold ends
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
 // Unlocked: historical rows are not hardcoded/locked in code
@@ -15,12 +15,12 @@ const LOCKED_RECORDS = {};
 
 // Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
-  SHALIMAR_KING: 17 * 60,        // 05:00 PM (manual)
-  FARIDABAD: 18 * 60,            // 06:00 PM (auto)
-  SUPER_GHAZIABAD: 20 * 60 + 10, // 08:10 PM (manual)
-  GHAZIABAD: 22 * 60,            // 10:00 PM (auto)
-  GALI: 23 * 60 + 25,            // 11:25 PM (auto)
-  DESAWAR: 5 * 60                // 05:00 AM (auto)
+  SHALIMAR_KING: 17 * 60,        // 05:00 PM (manual) -> hold till 04:00 PM next day
+  FARIDABAD: 18 * 60,            // 06:00 PM (auto)   -> hold till 05:00 PM next day
+  SUPER_GHAZIABAD: 20 * 60 + 10, // 08:10 PM (manual) -> hold till 07:10 PM next day
+  GHAZIABAD: 22 * 60,            // 10:00 PM (auto)   -> hold till 09:00 PM next day
+  GALI: 23 * 60 + 25,            // 11:25 PM (auto)   -> hold till 10:25 PM next day
+  DESAWAR: 5 * 60                // 05:00 AM (auto)   -> hold till 04:00 AM next day
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -57,7 +57,7 @@ function getPrevIstDayStr(dateStr) {
   return Object.fromEntries(parts.map((p) => [p.type, p.value])).day;
 }
 
-// Returns true when current IST time is within [releaseTime, nextDay(releaseTime - 60m))
+// True when current IST time is inside [releaseTime, nextDay(releaseTime - 60m))
 function isInHoldWindowIST(slotKey, nowMinutes) {
   const release = RELEASE_MINUTES_IST[slotKey];
   if (release === undefined) return false;
@@ -156,12 +156,23 @@ function syncSection(arr) {
       const slotKey = key === "SHALIMAR KING" ? "SHALIMAR_KING" : "SUPER_GHAZIABAD";
       const inHold = isInHoldWindowIST(slotKey, istNow.minutes);
 
-      if (!inHold && item.today !== "XX") {
-        item.today = "XX";
-        changed = true;
-      }
-      if (isTwoDigit(item.today)) {
-        manualTodayByGame.set(key, item.today);
+      if (inHold) {
+        if (!isTwoDigit(item.today) && isTwoDigit(item.prev)) {
+          item.today = item.prev;
+          changed = true;
+        }
+        if (isTwoDigit(item.today)) {
+          manualTodayByGame.set(key, item.today);
+        }
+      } else {
+        if (isTwoDigit(item.today) && item.prev !== item.today) {
+          item.prev = item.today;
+          changed = true;
+        }
+        if (item.today !== "XX") {
+          item.today = "XX";
+          changed = true;
+        }
       }
       continue;
     }
@@ -189,7 +200,6 @@ function syncSection(arr) {
         latestByGame.set(key, nextToday);
       }
     } else {
-      // Outside hold window (last 1 hour before next release): keep previous result if available, else XX
       const fallbackHold = isTwoDigit(item.prev) ? item.prev : "XX";
       if (item.today !== fallbackHold) {
         item.today = fallbackHold;
@@ -234,13 +244,13 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
   todayRow[0] = istNow.dayStr;
 
   const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
-  if (manualShalimar && todayRow[1] !== manualShalimar) {
+  if (isTwoDigit(manualShalimar) && todayRow[1] !== manualShalimar) {
     todayRow[1] = manualShalimar;
     changed = true;
   }
 
   const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
-  if (manualSuperGhaziabad && todayRow[3] !== manualSuperGhaziabad) {
+  if (isTwoDigit(manualSuperGhaziabad) && todayRow[3] !== manualSuperGhaziabad) {
     todayRow[3] = manualSuperGhaziabad;
     changed = true;
   }
@@ -268,7 +278,6 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
     changed = true;
   }
 
-  // Shift DESAWAR result into previous day's row (col 6) when in hold window
   if (isInHoldWindowIST("DESAWAR", istNow.minutes)) {
     const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest;
     if (isTwoDigit(desawarVal)) {
