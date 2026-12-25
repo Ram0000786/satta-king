@@ -224,11 +224,15 @@
       'DESAWAR': 4 * 60
     };
 
+    // 2 manual games (apni 2 games ka naam yahin rakhna; auto 4 games satta king sat .com se sync hongi)
+    const MANUAL_GAMES = new Set(['SHALIMAR KING', 'FARIDABAD']);
+    const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
+
     const FALLBACK = {
       updatedAt: '2026-12-24T23:30:00+05:30',
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'42' },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'42', today:'42' },
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'42', manual:true },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'42', today:'42', manual:true },
         { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'68', today:'68' },
         { key:'GHAZIABAD', time:'10:00 PM', prev:'53', today:'53' },
         { key:'GALI', time:'11:25 PM', prev:'57', today:'57' },
@@ -249,6 +253,7 @@
 
     let LIVE_DATA = null;
     const isTwoDigit = v => /^\d{2}$/.test(String(v ?? '').trim());
+    const isManualGame = game => game?.manual === true || MANUAL_GAMES.has(String(game?.key || '').toUpperCase());
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
@@ -280,6 +285,27 @@
       const updatedMs = parseGameUpdatedMs(game, dataUpdatedAt);
       if (updatedMs !== null && updatedMs >= resetTodayMs) return false;
       return true;
+    }
+
+    function isGamePendingXX(game, dataUpdatedAt, nowIST) {
+      if (isManualGame(game)) return false;
+      const keyUpper = String(game?.key || '').toUpperCase();
+      if (shouldResetGameToXX(game, dataUpdatedAt, nowIST)) return true;
+      const resetMin = GAME_RESET_MINUTES[keyUpper];
+      if (typeof resetMin !== 'number') return false;
+      const resetToday = new Date(`${nowIST.year}-${String(nowIST.monthIdx + 1).padStart(2, '0')}-${nowIST.dd}T00:00:00+05:30`);
+      const drawTodayMs = resetToday.getTime() + (resetMin + 60) * 60000;
+      const updatedMs = parseGameUpdatedMs(game, dataUpdatedAt);
+      return Date.now() >= drawTodayMs && (updatedMs === null || updatedMs < drawTodayMs);
+    }
+
+    function getTodayPendingCols(rawGames, todayRec, dataUpdatedAt, nowIST) {
+      return GAME_ORDER.map((name, idx) => {
+        const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
+        if (isManualGame(g)) return !isTwoDigit(todayRec[idx + 1]);
+        if (isGamePendingXX(g, dataUpdatedAt, nowIST)) return true;
+        return !isTwoDigit(todayRec[idx + 1]);
+      });
     }
 
     function daysInMonth(year, monthNum) {
@@ -322,18 +348,14 @@
       const prev = getISTParts(-1);
       const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
       const todayRec = RECORDS.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
-      const order = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-      const todayPendingCols = order.map((name, idx) => {
-        const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
-        if (shouldResetGameToXX(g, dataUpdatedAt, today)) return true;
-        return !isTwoDigit(todayRec[idx + 1]);
-      });
+      const todayPendingCols = getTodayPendingCols(rawGames, todayRec, dataUpdatedAt, today);
       const GAMES = rawGames.map(g => {
         const keyUpper = String(g.key || '').toUpperCase();
-        const idx = order.indexOf(keyUpper);
-        const expired = shouldResetGameToXX(g, dataUpdatedAt, today);
-        const displayToday = expired ? 'XX' : g.today;
-        const todayColVal = (idx >= 0 && todayPendingCols[idx]) ? 'XX' : (isTwoDigit(todayRec[idx + 1]) ? todayRec[idx + 1] : 'XX');
+        const idx = GAME_ORDER.indexOf(keyUpper);
+        const manual = isManualGame(g);
+        const pending = isGamePendingXX(g, dataUpdatedAt, today);
+        const displayToday = pending ? 'XX' : (manual ? (isTwoDigit(g.today) ? g.today : 'XX') : g.today);
+        const todayColVal = (idx >= 0 && todayPendingCols[idx]) ? 'XX' : (isTwoDigit(todayRec[idx + 1]) ? todayRec[idx + 1] : (manual && isTwoDigit(g.today) ? g.today : 'XX'));
         return { ...g, displayToday, todayColVal };
       });
       document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
@@ -371,12 +393,7 @@
         const nowIST = getISTParts(0);
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : [];
         const todayRec = LIVE_DATA.records.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === nowIST.day) || [];
-        const order = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-        const todayPendingCols = order.map((name, idx) => {
-          const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
-          if (shouldResetGameToXX(g, LIVE_DATA?.updatedAt || null, nowIST)) return true;
-          return !isTwoDigit(todayRec[idx + 1]);
-        });
+        const todayPendingCols = getTodayPendingCols(rawGames, todayRec, LIVE_DATA?.updatedAt || null, nowIST);
         renderChartRows(year, Number(month), LIVE_DATA.records, nowIST.day, nowIST.day, todayPendingCols);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
