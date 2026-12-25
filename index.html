@@ -28,10 +28,11 @@
     .live::before { content:"★ LIVE "; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
     .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:30px; line-height:1.15; padding:6px 0; letter-spacing:2px; }
-    .tbox { width:100%; overflow:hidden; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
-    table { width:100%; max-width:100%; border-collapse:collapse; table-layout:fixed; font-family:"Trebuchet MS",Arial,sans-serif; }
-    th { background:#0f172a; color:var(--gold); padding:8px 3px; font-size:clamp(9px,2.5vw,13px); border:1px solid var(--gold2); overflow-wrap:anywhere; }
-    td { padding:7px 2px; text-align:center; font-size:clamp(10px,2.8vw,14px); font-weight:900; border:1px solid #94a3b8; color:#0f172a; overflow-wrap:anywhere; }
+    .tbox { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .chart-table { min-width:680px; }
+    th { background:#0f172a; color:var(--gold); padding:8px 4px; font-size:clamp(9px,2.5vw,12px); border:1px solid var(--gold2); overflow-wrap:anywhere; }
+    td { padding:7px 3px; text-align:center; font-size:clamp(10px,2.8vw,13px); font-weight:900; border:1px solid #94a3b8; color:#0f172a; overflow-wrap:anywhere; }
     td.left { text-align:left; padding-left:6px; }
     tbody tr:nth-child(even) td { background:#fefce8; }
     tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
@@ -103,19 +104,29 @@
       </table>
     </div>
 
-    <div class="ribbon" id="monthlyRibbon">MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF DECEMBER 2026 FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
+    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SK, FRBD, SGZB, GZBD, GALI, DSWR</div>
     <div class="tbox">
-      <table>
+      <table class="chart-table">
         <colgroup>
-          <col style="width:12%;">
-          <col style="width:14.6%;">
-          <col style="width:14.6%;">
-          <col style="width:14.8%;">
-          <col style="width:14.6%;">
-          <col style="width:14.6%;">
-          <col style="width:14.8%;">
+          <col style="width:10%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:16%;">
+          <col style="width:15%;">
+          <col style="width:14%;">
+          <col style="width:15%;">
         </colgroup>
-        <thead><tr><th>DATE</th><th>SK</th><th>FB</th><th>SG</th><th>GB</th><th>GL</th><th>DS</th></tr></thead>
+        <thead>
+          <tr>
+            <th>DATE</th>
+            <th>SHALIMAR KING</th>
+            <th>FARIDABAD</th>
+            <th>SUPER GHAZIABAD</th>
+            <th>GHAZIABAD</th>
+            <th>GALI</th>
+            <th>DESAWER</th>
+          </tr>
+        </thead>
         <tbody id="chart"></tbody>
       </table>
     </div>
@@ -198,7 +209,6 @@
       "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
     ];
 
-    // Draw time (IST) -> auto-XX window is 1 hour before draw time [reset, draw)
     const GAME_RESET_MINUTES = {
       'SHALIMAR KING': 16 * 60,        // 17:00 draw -> 16:00-17:00 XX
       'FARIDABAD': 17 * 60,            // 18:00 draw -> 17:00-18:00 XX
@@ -219,10 +229,10 @@
         { key:'DESAWAR', time:'05:00 AM', prev:'53', today:'81' }
       ],
       records: [
-        ['01','37','18','64','66','06','72'],['02','81','59','29','79','98','33'],['03','15','12','74','16','49','23'],
-        ['04','92','46','38','16','93','52'],['05','60','77','51','26','57','24'],['06','28','93','87','22','68','20'],
-        ['07','73','98','14','98','20','64'],['08','49','66','95','44','19','64'],['09','06','48','62','23','98','32'],
-        ['10','84','26','31','18','19','59'],['11','53','15','77','84','32','83'],['12','19','18','45','81','84','90'],
+        ['01','40','18','16','66','06','72'],['02','73','59','45','79','98','33'],['03','38','12','62','16','49','23'],
+        ['04','31','46','55','16','93','52'],['05','72','77','44','26','57','24'],['06','83','93','45','22','68','20'],
+        ['07','30','98','54','98','20','64'],['08','57','66','85','44','19','64'],['09','56','48','84','23','98','32'],
+        ['10','26','26','50','18','19','59'],['11','65','15','37','84','32','83'],['12','19','18','45','81','84','90'],
         ['13','67','16','20','56','29','18'],['14','33','76','88','50','36','76'],['15','91','89','12','74','21','99'],
         ['16','46','39','69','31','35','52'],['17','24','92','54','61','99','52'],['18','78','29','09','29','33','41'],
         ['19','55','96','83','60','89','93'],['20','12','45','36','96','18','63'],['21','63','79','71','34','29','20'],
@@ -233,15 +243,6 @@
 
     let LIVE_DATA = null;
     const isTwoDigit = v => /^\d{2}$/.test(String(v ?? '').trim());
-
-    function seededTwoDigit(seedStr) {
-      let h = 2166136261;
-      for (let i = 0; i < seedStr.length; i++) {
-        h ^= seedStr.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return String(Math.abs(h) % 100).padStart(2, '0');
-    }
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
@@ -298,8 +299,7 @@
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, fillMissingAll = false, todayPendingCols = null) {
-      const ym = `${year}-${String(monthNum).padStart(2, '0')}`;
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, todayPendingCols = null) {
       const totalDays = daysInMonth(year, monthNum);
       const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
       const byDay = new Map();
@@ -308,19 +308,19 @@
         if (dNum) byDay.set(dNum, r);
       }
 
-      const keys = ['SK', 'FB', 'SG', 'GB', 'GL', 'DS'];
+      const keys = ['SK', 'FRBD', 'SGZB', 'GZBD', 'GALI', 'DSWR'];
       const rows = [];
       for (let d = 1; d <= limitDay; d++) {
         const dd = String(d).padStart(2, '0');
+        const isLastDayOfMonth = (d === totalDays);
         const isTodayRow = highlightDay === d;
         const rowClass = isTodayRow ? 'today-row' : '';
         const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
         const cols = keys.map((k, idx) => {
+          if (isLastDayOfMonth) return 'XX';
           if (isTodayRow && todayPendingCols && todayPendingCols[idx]) return 'XX';
           const val = rec[idx + 1];
-          if (isTwoDigit(val)) return val;
-          if (!isTodayRow && (idx === 0 || idx === 2 || fillMissingAll)) return seededTwoDigit(`${ym}-${dd}-${k}`);
-          return 'XX';
+          return isTwoDigit(val) ? val : 'XX';
         });
         rows.push(
           `<tr class="${rowClass}">` +
@@ -345,7 +345,6 @@
       const todayRec = RECORDS.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
       const order = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
 
-      // 25 DEC column: if today's chart cell is not a 2-digit result yet, show XX
       const todayPendingCols = order.map((name, idx) => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         if (shouldResetGameToXX(g, dataUpdatedAt, today)) return true;
@@ -365,7 +364,7 @@
       document.getElementById('prevDateHead').textContent = `${prev.dd} ${prev.monthShort}`;
       document.getElementById('todayDateHead').textContent = `${today.dd} ${today.monthShort}`;
       document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY CHART (${today.monthLong} ${today.year}) — SK, FB, SG, GB, GL, DS`;
+        `MONTHLY CHART (${today.monthLong} ${today.year}) — SK, FRBD, SGZB, GZBD, GALI, DSWR`;
 
       document.getElementById('cards').innerHTML = GAMES.map(g => `
         <div class="card"><div class="cname">★ ${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>
@@ -378,7 +377,7 @@
         <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.todayColVal}</td></tr>
       `).join('');
 
-      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, false, todayPendingCols);
+      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, todayPendingCols);
       document.getElementById('rk-archive-status').textContent =
         `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
     }
@@ -403,7 +402,7 @@
       const ym = `${year}-${month}`;
       const mName = MONTHS[Number(month) - 1] || month;
       document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY CHART (${mName} ${year}) — SK, FB, SG, GB, GL, DS`;
+        `MONTHLY CHART (${mName} ${year}) — SK, FRBD, SGZB, GZBD, GALI, DSWR`;
       statusEl.textContent = `Loading ${ym}...`;
 
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
@@ -417,7 +416,7 @@
           if (shouldResetGameToXX(g, LIVE_DATA?.updatedAt || null, nowIST)) return true;
           return !isTwoDigit(todayRec[idx + 1]);
         });
-        renderChartRows(year, Number(month), LIVE_DATA.records, nowIST.day, nowIST.day, false, todayPendingCols);
+        renderChartRows(year, Number(month), LIVE_DATA.records, nowIST.day, nowIST.day, todayPendingCols);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
       }
@@ -426,11 +425,11 @@
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
         const data = await res.json();
-        renderChartRows(year, Number(month), data.records || [], null, null, true);
+        renderChartRows(year, Number(month), data.records || [], null, null, null);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
       } catch {
-        renderChartRows(year, Number(month), [], null, null, true);
-        statusEl.textContent = `Showing ${mName} ${year} chart`;
+        renderChartRows(year, Number(month), [], null, null, null);
+        statusEl.textContent = `No archive file for ${mName} ${year}`;
       }
     }
 
