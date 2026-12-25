@@ -3,20 +3,28 @@ name: Auto Sync Results by Time
 on:
   workflow_dispatch:
   schedule:
-    # Desawar (05:00 AM IST) -> 05:15 & 05:30 AM IST
+    # Desawar (05:00 AM IST) -> auto-XX 04:05 AM, sync 05:15 & 05:30 AM IST
+    - cron: '35 22 * * *'
     - cron: '45 23 * * *'
     - cron: '0 0 * * *'
-    # Shalimar King auto-XX reset (04:05 PM IST)
+    # Shalimar King (05:00 PM IST) -> auto-XX 04:05 PM, sync 05:15 & 05:30 PM IST
     - cron: '35 10 * * *'
-    # Faridabad (06:00 PM IST) -> 06:15 & 06:30 PM IST
+    - cron: '45 11 * * *'
+    - cron: '0 12 * * *'
+    # Faridabad (06:00 PM IST) -> auto-XX 05:05 PM, sync 06:15 & 06:30 PM IST
+    - cron: '35 11 * * *'
     - cron: '45 12 * * *'
     - cron: '0 13 * * *'
-    # Super Ghaziabad auto-XX reset (07:15 PM IST)
+    # Super Ghaziabad (08:10 PM IST) -> auto-XX 07:15 PM, sync 08:25 & 08:40 PM IST
     - cron: '45 13 * * *'
-    # Ghaziabad (10:00 PM IST) -> 10:15 & 10:30 PM IST
+    - cron: '55 14 * * *'
+    - cron: '10 15 * * *'
+    # Ghaziabad (10:00 PM IST) -> auto-XX 09:05 PM, sync 10:15 & 10:30 PM IST
+    - cron: '35 15 * * *'
     - cron: '45 16 * * *'
     - cron: '0 17 * * *'
-    # Gali (11:25 PM IST) -> 11:40 & 11:55 PM IST
+    # Gali (11:25 PM IST) -> auto-XX 10:30 PM, sync 11:40 & 11:55 PM IST
+    - cron: '0 17 * * *'
     - cron: '10,25 18 * * *'
 
 permissions:
