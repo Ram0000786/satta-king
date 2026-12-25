@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "live": [
     {
       "key": "SHALIMAR KING",
@@ -12,7 +12,7 @@
       "key": "FARIDABAD",
       "name": "FARIDABAD",
       "time": "06:00 PM",
-      "prev": "42",
+      "prev": "71",
       "today": "71"
     },
     {
@@ -26,21 +26,21 @@
       "key": "GHAZIABAD",
       "name": "GHAZIABAD",
       "time": "10:00 PM",
-      "prev": "53",
+      "prev": "16",
       "today": "16"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "57",
-      "today": "XX"
+      "prev": "70",
+      "today": "70"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "53",
+      "prev": "81",
       "today": "81"
     }
   ],
@@ -56,7 +56,7 @@
       "key": "FARIDABAD",
       "name": "FARIDABAD",
       "time": "06:00 PM",
-      "prev": "42",
+      "prev": "71",
       "today": "71"
     },
     {
@@ -70,21 +70,21 @@
       "key": "GHAZIABAD",
       "name": "GHAZIABAD",
       "time": "10:00 PM",
-      "prev": "53",
+      "prev": "16",
       "today": "16"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "57",
-      "today": "XX"
+      "prev": "70",
+      "today": "70"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "53",
+      "prev": "81",
       "today": "81"
     }
   ],
@@ -100,7 +100,7 @@
       "key": "FARIDABAD",
       "name": "FARIDABAD",
       "time": "06:00 PM",
-      "prev": "42",
+      "prev": "71",
       "today": "71"
     },
     {
@@ -114,21 +114,21 @@
       "key": "GHAZIABAD",
       "name": "GHAZIABAD",
       "time": "10:00 PM",
-      "prev": "53",
+      "prev": "16",
       "today": "16"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "57",
-      "today": "XX"
+      "prev": "70",
+      "today": "70"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "53",
+      "prev": "81",
       "today": "81"
     }
   ],
@@ -356,6 +356,15 @@
       "85",
       "16",
       "XX",
+      "81"
+    ],
+    [
+      "26",
+      "42",
+      "71",
+      "85",
+      "16",
+      "70",
       "81"
     ]
   ],
