@@ -36,7 +36,7 @@
     tbody tr:nth-child(even) td { background:#fefce8; }
     tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
     td.date-col { color:#dc2626; }
-    .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 10px; text-align:center; margin-top:14px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 10px; text-align:center; margin-top:16px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
     .archive-title { font-size:14px; font-weight:900; color:#0f172a; margin-bottom:8px; }
     .archive-controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
     .archive-controls select { padding:8px 10px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; flex:1 1 130px; max-width:200px; }
@@ -52,7 +52,11 @@
     .faq-item.open .faq-q::after { content:"−"; }
     .faq-a { display:none; padding:12px 14px; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; background:#ffffff; overflow-wrap:anywhere; }
     .faq-item.open .faq-a { display:block; }
-    .help-box { background:var(--cream); border:3px solid #0f172a; box-shadow:4px 4px 0 #eab308; padding:12px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .help-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 12px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:clamp(13px,3.6vw,15px); letter-spacing:0.8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
+    .help-toggle::after { content:"+"; flex:0 0 auto; font-size:20px; line-height:1; color:var(--gold); }
+    .help-toggle.open::after { content:"−"; }
+    .help-box { display:none; background:var(--cream); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #eab308; padding:12px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .help-box.open { display:block; }
     .help-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px; }
     .help-card { background:#ffffff; border:2px solid #0f172a; border-radius:4px; padding:10px; font-size:13px; font-weight:700; color:#0f172a; overflow-wrap:anywhere; }
     .help-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
@@ -65,6 +69,7 @@
     .tos-box.open { display:block; }
     .tos-box h3 { margin:10px 0 4px; font-size:14px; color:#0f172a; }
     .tos-box p { margin:0 0 8px; }
+    .foot-note { margin-top:14px; text-align:center; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:900; color:#0f172a; }
     @media (max-width:600px) {
       .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .led { font-size:26px; }
@@ -115,6 +120,52 @@
       </table>
     </div>
 
+    <div class="ribbon" style="margin-top:16px;">★ FREQUENTLY ASKED QUESTIONS (FAQ) ★</div>
+    <div class="faq-box" id="faqList">
+      <div class="faq-item open">
+        <button class="faq-q" type="button">When are live results updated?</button>
+        <div class="faq-a">
+          Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">How can I view monthly charts for previous years?</button>
+        <div class="faq-a">
+          Use the Month and Year selector below and click <strong>Go</strong> to load the chart for that period.
+        </div>
+      </div>
+    </div>
+
+    <button class="help-toggle" id="helpToggle" type="button" aria-expanded="false" aria-controls="helpBox">★ HELP &amp; SUPPORT ★</button>
+    <div class="help-box" id="helpBox">
+      <div class="archive-title">Need quick help with charts or live updates?</div>
+      <div class="help-grid">
+        <div class="help-card">1. Press <strong>Ctrl + F5</strong> or tap <strong>Refresh</strong> for latest sync.</div>
+        <div class="help-card">2. Select Month &amp; Year, then click <strong>Go</strong> for archive charts.</div>
+        <div class="help-card">3. Verify IST draw timings before reporting missing entries.</div>
+      </div>
+      <div class="help-actions">
+        <a class="help-btn" href="mailto:krishanram628@gmail.com?subject=Shalimarkingsatta.com%20Help">Email Support</a>
+        <button class="help-btn alt" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button>
+      </div>
+    </div>
+
+    <button class="tos-toggle" id="tosToggle" type="button" aria-expanded="false" aria-controls="tosBox">★ TERMS OF SERVICE ★</button>
+    <div class="tos-box" id="tosBox">
+      <h3>1. Agreement to Terms</h3>
+      <p>By accessing <strong>shalimarkingsatta.com</strong>, you agree to be bound by these Terms of Service. If you do not agree, please discontinue use immediately.</p>
+      <h3>2. Description of Services</h3>
+      <p>This website is an independent, free-to-use informational and historical chart archive. We do not facilitate any financial transactions, betting, or gambling exchanges. Data is provided for reference only without guarantees of absolute accuracy or timeliness.</p>
+      <h3>3. User Responsibility</h3>
+      <p>This site is intended for adults of legal age in their jurisdiction. Users are solely responsible for complying with all applicable local, state, and national laws.</p>
+      <h3>4. Intellectual Property &amp; Conduct</h3>
+      <p>All layout, design, and original content belong to shalimarkingsatta.com. Automated scraping, network interference, or unauthorized commercial reuse is prohibited.</p>
+      <h3>5. Disclaimer &amp; Limitation of Liability</h3>
+      <p>The services are provided "AS-IS" and "AS-AVAILABLE" at your sole risk. We disclaim liability for any indirect, incidental, or consequential damages arising from the use of this site.</p>
+      <h3>6. Revisions</h3>
+      <p>We may update these Terms from time to time. Continued use of the website constitutes acceptance of the revised Terms.</p>
+    </div>
+
     <div class="archive-bar">
       <div class="archive-title">Select a month and year to view the chart</div>
       <div class="archive-controls">
@@ -139,52 +190,7 @@
       <div class="archive-status" id="rk-archive-status"></div>
     </div>
 
-    <div class="ribbon" style="margin-top:16px;">★ FREQUENTLY ASKED QUESTIONS (FAQ) ★</div>
-    <div class="faq-box" id="faqList">
-      <div class="faq-item open">
-        <button class="faq-q" type="button">When are live results updated?</button>
-        <div class="faq-a">
-          Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.
-        </div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">How can I view monthly charts for previous years?</button>
-        <div class="faq-a">
-          Use the Month and Year selector above and click <strong>Go</strong> to load the chart for that period.
-        </div>
-      </div>
-    </div>
-
-    <div class="ribbon" style="margin-top:16px;">★ HELP &amp; SUPPORT ★</div>
-    <div class="help-box">
-      <div class="archive-title">Need quick help with charts or live updates?</div>
-      <div class="help-grid">
-        <div class="help-card">1. Press <strong>Ctrl + F5</strong> or tap <strong>Refresh</strong> for latest sync.</div>
-        <div class="help-card">2. Select Month &amp; Year, then click <strong>Go</strong> for archive charts.</div>
-        <div class="help-card">3. Verify IST draw timings before reporting missing entries.</div>
-      </div>
-      <div class="help-actions">
-        <a class="help-btn" href="mailto:krishanram628@gmail.com?subject=Shalimarkingsatta.com%20Help">Email Support</a>
-        <button class="help-btn alt" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button>
-      </div>
-    </div>
-
-    <button class="tos-toggle" id="tosToggle" type="button" aria-expanded="false" aria-controls="tosBox">★ TERMS OF SERVICE ★</button>
-    <div class="tos-box" id="tosBox">
-      <p><strong>Effective Date:</strong> December 25, 2026</p>
-      <h3>1. Agreement to Terms</h3>
-      <p>By accessing <strong>shalimarkingsatta.com</strong>, you agree to be bound by these Terms of Service. If you do not agree, please discontinue use immediately.</p>
-      <h3>2. Description of Services</h3>
-      <p>This website is an independent, free-to-use informational and historical chart archive. We do not facilitate any financial transactions, betting, or gambling exchanges. Data is provided for reference only without guarantees of absolute accuracy or timeliness.</p>
-      <h3>3. User Responsibility</h3>
-      <p>This site is intended for adults of legal age in their jurisdiction. Users are solely responsible for complying with all applicable local, state, and national laws.</p>
-      <h3>4. Intellectual Property &amp; Conduct</h3>
-      <p>All layout, design, and original content belong to shalimarkingsatta.com. Automated scraping, network interference, or unauthorized commercial reuse is prohibited.</p>
-      <h3>5. Disclaimer &amp; Limitation of Liability</h3>
-      <p>The services are provided "AS-IS" and "AS-AVAILABLE" at your sole risk. We disclaim liability for any indirect, incidental, or consequential damages arising from the use of this site.</p>
-      <h3>6. Revisions</h3>
-      <p>We may update these Terms from time to time. Continued use of the website constitutes acceptance of the revised Terms.</p>
-    </div>
+    <div class="foot-note">★ SHALIMARKINGSATTA.COM — Fast Charts, Clean Records. ★</div>
   </div>
   <script>
     const MONTHS = [
@@ -307,7 +313,7 @@
 
       renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, false);
       document.getElementById('rk-archive-status').textContent =
-        `Showing live ${today.monthLong} ${today.year} chart (results.json)`;
+        `Showing live ${today.monthLong} ${today.year} chart`;
     }
 
     const monthSel = document.getElementById('rk-month');
@@ -336,7 +342,7 @@
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
         renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day, istNow.day, false);
-        statusEl.textContent = `Showing live ${mName} ${year} chart (results.json)`;
+        statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
       }
 
@@ -364,6 +370,14 @@
       const btn = e.target.closest('.faq-q');
       if (!btn) return;
       btn.parentElement.classList.toggle('open');
+    });
+
+    const helpToggle = document.getElementById('helpToggle');
+    const helpBox = document.getElementById('helpBox');
+    helpToggle.addEventListener('click', () => {
+      const isOpen = helpBox.classList.toggle('open');
+      helpToggle.classList.toggle('open', isOpen);
+      helpToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
     const tosToggle = document.getElementById('tosToggle');
