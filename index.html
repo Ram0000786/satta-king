@@ -35,6 +35,12 @@
     tbody tr:nth-child(even) td { background:#fefce8; }
     tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
     td.date-col { color:#dc2626; }
+    .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 14px; text-align:center; margin-top:14px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .archive-title { font-size:14px; font-weight:900; color:#0f172a; margin-bottom:8px; }
+    .archive-controls { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; }
+    .archive-controls select { padding:8px 12px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; min-width:140px; }
+    .archive-controls button { padding:8px 22px; border:2px solid #0f172a; border-radius:4px; background:#2563eb; color:#fff; font-weight:900; font-size:14px; cursor:pointer; }
+    .archive-status { margin-top:8px; font-size:12px; font-weight:800; color:#334155; }
   </style>
 </head>
 <body>
@@ -57,6 +63,30 @@
         <tbody id="cmp"></tbody>
       </table>
     </div>
+
+    <div class="archive-bar">
+      <div class="archive-title">Select a month and year to view the chart</div>
+      <div class="archive-controls">
+        <select id="rk-month" aria-label="Select Month">
+          <option value="01">January</option>
+          <option value="02">February</option>
+          <option value="03">March</option>
+          <option value="04">April</option>
+          <option value="05">May</option>
+          <option value="06">June</option>
+          <option value="07">July</option>
+          <option value="08">August</option>
+          <option value="09">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+        <select id="rk-year" aria-label="Select Year"></select>
+        <button id="rk-go" type="button">Go</button>
+      </div>
+      <div class="archive-status" id="rk-archive-status"></div>
+    </div>
+
     <div class="ribbon" id="monthlyRibbon">MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF DECEMBER 2026 FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
     <div class="tbox">
       <table>
@@ -66,6 +96,11 @@
     </div>
   </div>
   <script>
+    const MONTHS = [
+      "JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
+      "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
+    ];
+
     const FALLBACK = {
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'XX' },
@@ -83,9 +118,11 @@
         ['13','XX','16','XX','56','29','18'],['14','XX','76','XX','50','36','76'],['15','XX','89','XX','74','21','99'],
         ['16','XX','39','XX','31','35','52'],['17','XX','92','XX','61','99','52'],['18','XX','29','XX','29','33','41'],
         ['19','XX','96','XX','60','89','93'],['20','XX','45','XX','96','18','63'],['21','XX','79','XX','34','29','20'],
-        ['22','XX','19','XX','96','13','10'],['23','42','22','68','57','56','53'],['24','XX','XX','XX','XX','XX','XX']
+        ['22','XX','19','XX','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81']
       ]
     };
+
+    let LIVE_DATA = null;
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
@@ -107,7 +144,40 @@
       return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, monthShort };
     }
 
+    function daysInMonth(year, monthNum) {
+      return new Date(Number(year), Number(monthNum), 0).getDate();
+    }
+
+    function renderChartRows(year, monthNum, records, highlightDay = null) {
+      const totalDays = daysInMonth(year, monthNum);
+      const byDay = new Map();
+      for (const r of (records || [])) {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        if (dNum) byDay.set(dNum, r);
+      }
+
+      const rows = [];
+      for (let d = 1; d <= totalDays; d++) {
+        const dd = String(d).padStart(2, '0');
+        const rowClass = highlightDay === d ? 'today-row' : '';
+        const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
+        rows.push(
+          `<tr class="${rowClass}">` +
+          `<td class="date-col">${dd}</td>` +
+          `<td>${rec[1] ?? 'XX'}</td>` +
+          `<td>${rec[2] ?? 'XX'}</td>` +
+          `<td>${rec[3] ?? 'XX'}</td>` +
+          `<td>${rec[4] ?? 'XX'}</td>` +
+          `<td>${rec[5] ?? 'XX'}</td>` +
+          `<td>${rec[6] ?? 'XX'}</td>` +
+          `</tr>`
+        );
+      }
+      document.getElementById('chart').innerHTML = rows.join('');
+    }
+
     function renderBoard(data) {
+      LIVE_DATA = data;
       const GAMES = data.games || FALLBACK.games;
       const RECORDS = Array.isArray(data.records) ? data.records : FALLBACK.records;
 
@@ -130,34 +200,53 @@
         <tr><td class="left">★ ${g.key} <span class="live"></span> <small>(${g.time})</small></td><td>${g.prev}</td><td>${g.today}</td></tr>
       `).join('');
 
-      const byDay = new Map();
-      for (const r of RECORDS) {
-        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
-        if (dNum) byDay.set(dNum, r);
-      }
-
-      const rows = [];
-      for (let d = 1; d <= today.day; d++) {
-        const dd = String(d).padStart(2, '0');
-        const isToday = d === today.day;
-        const rowClass = isToday ? 'today-row' : '';
-        // Use results.json records directly for EVERY day including today
-        const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-
-        rows.push(
-          `<tr class="${rowClass}">` +
-          `<td class="date-col">${dd}</td>` +
-          `<td>${rec[1] ?? 'XX'}</td>` +
-          `<td>${rec[2] ?? 'XX'}</td>` +
-          `<td>${rec[3] ?? 'XX'}</td>` +
-          `<td>${rec[4] ?? 'XX'}</td>` +
-          `<td>${rec[5] ?? 'XX'}</td>` +
-          `<td>${rec[6] ?? 'XX'}</td>` +
-          `</tr>`
-        );
-      }
-      document.getElementById('chart').innerHTML = rows.join('');
+      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day);
+      document.getElementById('rk-archive-status').textContent =
+        `Showing live ${today.monthLong} ${today.year} chart (results.json)`;
     }
+
+    const monthSel = document.getElementById('rk-month');
+    const yearSel = document.getElementById('rk-year');
+    const goBtn = document.getElementById('rk-go');
+    const statusEl = document.getElementById('rk-archive-status');
+
+    const istNow = getISTParts(0);
+    for (let y = Math.max(2026, istNow.year); y >= 2015; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      yearSel.appendChild(opt);
+    }
+    yearSel.value = String(istNow.year);
+    monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
+
+    async function loadArchive(year, month) {
+      const ym = `${year}-${month}`;
+      const mName = MONTHS[Number(month) - 1] || month;
+      document.getElementById('monthlyRibbon').textContent =
+        `MONTHLY SHALIMARKINGSATTA.COM RESULT CHART OF ${mName} ${year} FOR SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+      statusEl.textContent = `Loading ${ym}...`;
+
+      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
+      if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
+        renderChartRows(year, Number(month), LIVE_DATA.records, istNow.day);
+        statusEl.textContent = `Showing live ${mName} ${year} chart (results.json)`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Missing');
+        const data = await res.json();
+        renderChartRows(year, Number(month), data.records || [], null);
+        statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
+      } catch {
+        renderChartRows(year, Number(month), [], null);
+        statusEl.textContent = `Archive file not found for ${ym} yet (showing XX).`;
+      }
+    }
+
+    goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
 
     fetch('results.json?t=' + Date.now())
       .then(r => r.ok ? r.json() : Promise.reject())
