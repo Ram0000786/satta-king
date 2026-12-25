@@ -37,10 +37,20 @@
     td.date-col { color:#dc2626; }
     .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 14px; text-align:center; margin-top:14px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
     .archive-title { font-size:14px; font-weight:900; color:#0f172a; margin-bottom:8px; }
-    .archive-controls { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; }
-    .archive-controls select { padding:8px 12px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; min-width:140px; }
-    .archive-controls button { padding:8px 22px; border:2px solid #0f172a; border-radius:4px; background:#2563eb; color:#fff; font-weight:900; font-size:14px; cursor:pointer; }
+    .archive-controls { display:flex; flex-wrap:nowrap; gap:10px; justify-content:center; align-items:center; }
+    .archive-controls select { padding:8px 12px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; min-width:130px; }
+    .archive-controls button { padding:8px 18px; border:2px solid #0f172a; border-radius:4px; background:#2563eb; color:#fff; font-weight:900; font-size:14px; cursor:pointer; }
+    .archive-controls button.btn-refresh { background:#0f172a; color:var(--gold); }
     .archive-status { margin-top:8px; font-size:12px; font-weight:800; color:#334155; }
+    .faq-box { background:var(--white); border:3px solid #0f172a; box-shadow:4px 4px 0 #0f172a; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .faq-item { border-top:2px solid #0f172a; }
+    .faq-item:first-child { border-top:0; }
+    .faq-q { width:100%; background:var(--cream); color:var(--ink); border:0; padding:12px 14px; text-align:left; font-family:"Trebuchet MS",Arial,sans-serif; font-size:14px; font-weight:900; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .faq-q:hover { background:var(--gold); }
+    .faq-q::after { content:"+"; font-size:18px; line-height:1; color:var(--red); }
+    .faq-item.open .faq-q::after { content:"−"; }
+    .faq-a { display:none; padding:12px 14px; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; background:#ffffff; }
+    .faq-item.open .faq-a { display:block; }
   </style>
 </head>
 <body>
@@ -91,8 +101,37 @@
         </select>
         <select id="rk-year" aria-label="Select Year"></select>
         <button id="rk-go" type="button">Go</button>
+        <button id="rk-refresh" class="btn-refresh" type="button">Refresh</button>
       </div>
       <div class="archive-status" id="rk-archive-status"></div>
+    </div>
+
+    <div class="ribbon" style="margin-top:16px;">★ FREQUENTLY ASKED QUESTIONS (FAQ) ★</div>
+    <div class="faq-box" id="faqList">
+      <div class="faq-item open">
+        <button class="faq-q" type="button">Live results kab update hote hain?</button>
+        <div class="faq-a">
+          Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM) aur Desawar (05:00 AM) ke timings ke hisaab se sync hote hain.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Purane months (2015–2026) ka chart kaise dekhein?</button>
+        <div class="faq-a">
+          Upar Month aur Year select karke <strong>Go</strong> dabao. Agar archive file available hai toh wahi chart dikhega, warna seeded fallback record render hoga.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Naya result aane ke baad bhi purana number kyon dikhta hai?</button>
+        <div class="faq-a">
+          Browser cache ki wajah se purana page dikh sakta hai. Tab par <strong>Ctrl + F5</strong> (laptop mein <strong>Ctrl + Fn + F5</strong>) ya <strong>Refresh</strong> dabao.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Kya yeh website kisi official agency se judi hai?</button>
+        <div class="faq-a">
+          Nahi. Yeh sirf informational aur chart-record board hai; apne area ke applicable rules aur laws ka palan karna user ki zimmedari hai.
+        </div>
+      </div>
     </div>
   </div>
   <script>
@@ -222,6 +261,7 @@
     const monthSel = document.getElementById('rk-month');
     const yearSel = document.getElementById('rk-year');
     const goBtn = document.getElementById('rk-go');
+    const refreshBtn = document.getElementById('rk-refresh');
     const statusEl = document.getElementById('rk-archive-status');
 
     const istNow = getISTParts(0);
@@ -261,6 +301,18 @@
     }
 
     goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
+    refreshBtn.addEventListener('click', () => {
+      fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(renderBoard)
+        .catch(() => loadArchive(yearSel.value, monthSel.value));
+    });
+
+    document.getElementById('faqList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.faq-q');
+      if (!btn) return;
+      btn.parentElement.classList.toggle('open');
+    });
 
     fetch('results.json?t=' + Date.now())
       .then(r => r.ok ? r.json() : Promise.reject())
