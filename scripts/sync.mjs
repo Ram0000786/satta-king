@@ -8,16 +8,8 @@ const FILE_PATH = "results.json";
 const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-// Keep protected days untouched by backfill
+// Keep 22-25 untouched during one-time backfill
 const PROTECTED_DAYS = new Set(["22", "23", "24", "25"]);
-
-// Set true for ONE manual run only if you want old XX in SK/SGZB filled randomly; keep false for normal auto mode
-const FILL_OLD_XX_ONCE = false;
-
-// Protected 24 Dec record
-const LOCKED_RECORDS = {
-  "24": ["42", "42", "68", "53", "57", "81"]
-};
 
 // Official IST release times (minutes from 00:00)
 const RELEASE_MINUTES_IST = {
@@ -51,10 +43,25 @@ function getIstParts(date = new Date()) {
   }).formatToParts(date);
 
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  const year = map.year;
+  const month = map.month;
+  const day = map.day;
+
+  const istMidnight = new Date(`${year}-${month}-${day}T00:00:00+05:30`);
+  const nextDayParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    month: "2-digit"
+  }).formatToParts(new Date(istMidnight.getTime() + 24 * 60 * 60 * 1000));
+  const nextMonth = Object.fromEntries(nextDayParts.map((p) => [p.type, p.value])).month;
+
   return {
-    dateStr: `${map.year}-${map.month}-${map.day}`,
-    dayStr: map.day,
-    minutes: Number(map.hour) * 60 + Number(map.minute)
+    year,
+    month,
+    monthKey: `${year}-${month}`,
+    dateStr: `${year}-${month}-${day}`,
+    dayStr: day,
+    minutes: Number(map.hour) * 60 + Number(map.minute),
+    isMonthEnd: nextMonth !== month
   };
 }
 
@@ -68,6 +75,7 @@ function getPrevIstDayStr(dateStr) {
   return Object.fromEntries(parts.map((p) => [p.type, p.value])).day;
 }
 
+// Rule 1 (temp hold): DESAWAR XX 00:00-05:00; others [release - 60m, release)
 function isInXXWindowIST(slotKey, nowMinutes) {
   if (slotKey === "DESAWAR") {
     return nowMinutes >= 0 && nowMinutes < 5 * 60;
@@ -150,9 +158,25 @@ if ($) {
 const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
 let changed = false;
 
-if (!Array.isArray(raw) && raw.date !== istNow.dateStr) {
-  raw.date = istNow.dateStr;
-  changed = true;
+// Auto-archive previous month when YYYY-MM changes (no fake/seeded historical data)
+if (!Array.isArray(raw)) {
+  const prevMonthKey = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)
+    ? raw.date.slice(0, 7)
+    : null;
+
+  if (prevMonthKey && prevMonthKey !== istNow.monthKey && Array.isArray(raw.records) && raw.records.length > 0) {
+    raw.archives = raw.archives && typeof raw.archives === "object" ? raw.archives : {};
+    if (!raw.archives[prevMonthKey]) {
+      raw.archives[prevMonthKey] = JSON.parse(JSON.stringify(raw.records));
+      raw.records = [];
+      changed = true;
+    }
+  }
+
+  if (raw.date !== istNow.dateStr) {
+    raw.date = istNow.dateStr;
+    changed = true;
+  }
 }
 
 const latestByGame = new Map();
@@ -166,7 +190,7 @@ function syncSection(arr) {
     const slotKey = toSlotKey(key);
     const inXXWindow = isInXXWindowIST(slotKey, istNow.minutes);
 
-    // Manual games: never overwrite admin-entered results
+    // Manual games: keep admin value; temp XX only in XX window until new number arrives
     if (MANUAL_KEYS.has(key)) {
       const currentToday = isTwoDigit(item.today) ? item.today : null;
 
@@ -238,7 +262,8 @@ if (Array.isArray(raw)) {
 
 // Monthly chart: [day, SK(1), FRBD(2), SGZB(3), GZBD(4), GALI(5), DSWR(6)]
 if (!Array.isArray(raw) && Array.isArray(raw.records)) {
-  if (FILL_OLD_XX_ONCE) {
+  // One-time backfill for old XX slots in SK & SGZB outside 22-25 (auto-locked via _meta)
+  if (!raw._meta || raw._meta.oldXxBackfilled !== true) {
     for (const row of raw.records) {
       if (!Array.isArray(row) || row.length < 7) continue;
       const dayPadded = String(row[0] ?? "").padStart(2, "0");
@@ -251,18 +276,8 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
         }
       }
     }
-  }
-
-  for (const [dayStr, lockedVals] of Object.entries(LOCKED_RECORDS)) {
-    const idx = raw.records.findIndex((r) => Array.isArray(r) && String(r[0]).padStart(2, "0") === dayStr);
-    const desired = [dayStr, ...lockedVals];
-    if (idx === -1) {
-      raw.records.push(desired);
-      changed = true;
-    } else if (JSON.stringify(raw.records[idx]) !== JSON.stringify(desired)) {
-      raw.records[idx] = desired;
-      changed = true;
-    }
+    raw._meta = { ...(raw._meta || {}), oldXxBackfilled: true };
+    changed = true;
   }
 
   let todayIdx = raw.records.findIndex((r) => Array.isArray(r) && String(r[0]).padStart(2, "0") === istNow.dayStr);
@@ -272,60 +287,69 @@ if (!Array.isArray(raw) && Array.isArray(raw.records)) {
     changed = true;
   }
 
-  const todayRow = [...raw.records[todayIdx]];
-  todayRow[0] = istNow.dayStr;
-
-  const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
-  if (manualShalimar && todayRow[1] !== manualShalimar) {
-    todayRow[1] = manualShalimar;
-    changed = true;
-  }
-
-  const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
-  if (manualSuperGhaziabad && todayRow[3] !== manualSuperGhaziabad) {
-    todayRow[3] = manualSuperGhaziabad;
-    changed = true;
-  }
-
-  for (const [key, colIdx] of [
-    ["FARIDABAD", 2],
-    ["GHAZIABAD", 4],
-    ["GALI", 5]
-  ]) {
-    const val = latestByGame.get(key) ?? fetched.get(key)?.latest;
-    if (isTwoDigit(val) && todayRow[colIdx] !== val) {
-      todayRow[colIdx] = val;
+  // Rule 2 (month-end): xxxx in chart row on last day of month, no new number overwrite
+  if (istNow.isMonthEnd) {
+    const monthEndRow = [istNow.dayStr, "xxxx", "xxxx", "xxxx", "xxxx", "xxxx", "xxxx"];
+    if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(monthEndRow)) {
+      raw.records[todayIdx] = monthEndRow;
       changed = true;
     }
-  }
+  } else {
+    const todayRow = [...raw.records[todayIdx]];
+    todayRow[0] = istNow.dayStr;
 
-  const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest;
-  if (isTwoDigit(desawarVal)) {
-    if (todayRow[6] !== desawarVal) {
-      todayRow[6] = desawarVal;
+    const manualShalimar = manualTodayByGame.get("SHALIMAR KING");
+    if (manualShalimar && todayRow[1] !== manualShalimar) {
+      todayRow[1] = manualShalimar;
       changed = true;
     }
-    let prevIdx = raw.records.findIndex((r) => Array.isArray(r) && String(r[0]).padStart(2, "0") === prevDayStr);
-    if (prevIdx === -1) {
-      raw.records.push([prevDayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
-      prevIdx = raw.records.length - 1;
-      changed = true;
-    }
-    const prevRow = [...raw.records[prevIdx]];
-    prevRow[0] = prevDayStr;
-    if (prevRow[6] !== desawarVal) {
-      prevRow[6] = desawarVal;
-      changed = true;
-    }
-    if (JSON.stringify(raw.records[prevIdx]) !== JSON.stringify(prevRow)) {
-      raw.records[prevIdx] = prevRow;
-      changed = true;
-    }
-  }
 
-  if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
-    raw.records[todayIdx] = todayRow;
-    changed = true;
+    const manualSuperGhaziabad = manualTodayByGame.get("SUPER GHAZIABAD");
+    if (manualSuperGhaziabad && todayRow[3] !== manualSuperGhaziabad) {
+      todayRow[3] = manualSuperGhaziabad;
+      changed = true;
+    }
+
+    for (const [key, colIdx] of [
+      ["FARIDABAD", 2],
+      ["GHAZIABAD", 4],
+      ["GALI", 5]
+    ]) {
+      const val = latestByGame.get(key) ?? fetched.get(key)?.latest;
+      if (isTwoDigit(val) && todayRow[colIdx] !== val) {
+        todayRow[colIdx] = val;
+        changed = true;
+      }
+    }
+
+    const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest;
+    if (isTwoDigit(desawarVal)) {
+      if (todayRow[6] !== desawarVal) {
+        todayRow[6] = desawarVal;
+        changed = true;
+      }
+      let prevIdx = raw.records.findIndex((r) => Array.isArray(r) && String(r[0]).padStart(2, "0") === prevDayStr);
+      if (prevIdx === -1) {
+        raw.records.push([prevDayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
+        prevIdx = raw.records.length - 1;
+        changed = true;
+      }
+      const prevRow = [...raw.records[prevIdx]];
+      prevRow[0] = prevDayStr;
+      if (prevRow[6] !== desawarVal) {
+        prevRow[6] = desawarVal;
+        changed = true;
+      }
+      if (JSON.stringify(raw.records[prevIdx]) !== JSON.stringify(prevRow)) {
+        raw.records[prevIdx] = prevRow;
+        changed = true;
+      }
+    }
+
+    if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
+      raw.records[todayIdx] = todayRow;
+      changed = true;
+    }
   }
 
   const sorted = [...raw.records].sort((a, b) => Number(a[0]) - Number(b[0]));
