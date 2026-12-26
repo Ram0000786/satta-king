@@ -13,7 +13,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "06"
+      "today": "65"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -27,7 +27,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "24"
+      "today": "30"
     },
     {
       "key": "GALI",
@@ -41,7 +41,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "57"
+      "today": "76"
     }
   ],
   "games": [
@@ -57,7 +57,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "06"
+      "today": "65"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -71,7 +71,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "24"
+      "today": "30"
     },
     {
       "key": "GALI",
@@ -85,7 +85,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "57"
+      "today": "76"
     }
   ],
   "results": [
@@ -101,7 +101,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "06"
+      "today": "65"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -115,7 +115,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "24"
+      "today": "30"
     },
     {
       "key": "GALI",
@@ -129,7 +129,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "57"
+      "today": "76"
     }
   ],
   "records": [
@@ -361,16 +361,16 @@
     [
       "26",
       "52",
-      "06",
+      "65",
       "69",
-      "24",
+      "30",
       "93",
-      "57"
+      "76"
     ]
   ],
   "_meta": {
     "oldXxBackfilled": true,
-    "lastSyncedAt": "2026-12-26T16:46:10.516Z",
+    "lastSyncedAt": "2026-12-26T16:52:10.413Z",
     "prevDate": "2026-12-25"
   }
 }
