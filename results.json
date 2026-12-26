@@ -13,7 +13,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "71"
+      "today": "XX"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -57,7 +57,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "71"
+      "today": "XX"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -101,7 +101,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "71"
+      "today": "XX"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -361,7 +361,7 @@
     [
       "26",
       "52",
-      "71",
+      "XX",
       "85",
       "16",
       "70",
