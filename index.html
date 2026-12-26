@@ -204,7 +204,7 @@
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
 
     const FALLBACK = {
-      updatedAt: '2026-12-26T21:04:00+05:30',
+      updatedAt: '2026-12-26T21:26:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'34', today:'52', manual:true },
         { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'65' },
@@ -221,13 +221,14 @@
         ['13','46','16','17','56','29','18'],['14','28','76','89','50','36','76'],['15','68','89','96','74','21','99'],
         ['16','27','39','83','31','35','52'],['17','64','92','73','61','99','52'],['18','99','29','75','29','33','41'],
         ['19','80','96','72','60','89','93'],['20','34','45','28','96','18','63'],['21','87','79','81','34','29','20'],
-        ['22','XX','19','XX','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
+        ['22','47','19','83','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
         ['25','34','71','85','16','70','76'],
         ['26','52','65','69','XX','XX','XX']
       ]
     };
 
     let LIVE_DATA = null;
+    let ACTIVE_ARCHIVE_YM = null; // null = current live month chart
     const isValidToken = v => /^(\d{2}|XX|--)$/.test(String(v ?? '').trim().toUpperCase());
 
     function getISTParts(offsetDays = 0) {
@@ -302,7 +303,7 @@
       });
     }
 
-    function renderBoard(data) {
+    function renderBoard(data, updateChart = true) {
       LIVE_DATA = data;
       const rawGames = (data && Array.isArray(data.games) && data.games.length) ? data.games : FALLBACK.games;
       const rawRecords = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
@@ -317,11 +318,14 @@
         return { ...g, key: keyUpper, displayToday };
       });
 
-      document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
       document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
       document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
-      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, todayColsOverride, true);
-      document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
+
+      if (updateChart && !ACTIVE_ARCHIVE_YM) {
+        document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, todayColsOverride, true);
+        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
+      }
     }
 
     const monthSel = document.getElementById('rk-month');
@@ -342,9 +346,12 @@
     async function loadArchive(year, month) {
       const ym = `${year}-${month}`;
       const mName = MONTHS[Number(month) - 1] || month;
+      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
+      ACTIVE_ARCHIVE_YM = isCurrentMonth ? null : ym;
+
       document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
       statusEl.textContent = `Loading ${ym}...`;
-      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
+
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
         const nowIST = getISTParts(0);
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : [];
@@ -371,17 +378,20 @@
       }
     }
 
-    function fetchLiveResults() {
+    function fetchLiveResults(updateChart = true) {
       return fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
         .then(data => {
-          try { renderBoard(data); } catch (err) { console.error('Render error:', err); renderBoard(FALLBACK); }
+          try { renderBoard(data, updateChart); } catch (err) { console.error('Render error:', err); renderBoard(FALLBACK, updateChart); }
         });
     }
 
     goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
     refreshBtn.addEventListener('click', () => {
-      fetchLiveResults().catch(() => loadArchive(yearSel.value, monthSel.value));
+      ACTIVE_ARCHIVE_YM = null;
+      yearSel.value = String(istNow.year);
+      monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
+      fetchLiveResults(true).catch(() => loadArchive(yearSel.value, monthSel.value));
     });
 
     document.getElementById('faqList').addEventListener('click', (e) => {
@@ -406,8 +416,8 @@
       tosToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    fetchLiveResults().catch(() => renderBoard(FALLBACK));
-    setInterval(() => { fetchLiveResults().catch(() => {}); }, 15000);
+    fetchLiveResults(true).catch(() => renderBoard(FALLBACK, true));
+    setInterval(() => { fetchLiveResults(false).catch(() => {}); }, 15000);
   </script>
 </body>
 </html>
