@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "live": [
     {
       "key": "SHALIMAR KING",
@@ -13,7 +13,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "65"
+      "today": "XX"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -27,7 +27,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "30"
+      "today": "XX"
     },
     {
       "key": "GALI",
@@ -57,7 +57,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "65"
+      "today": "XX"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -71,7 +71,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "30"
+      "today": "XX"
     },
     {
       "key": "GALI",
@@ -101,7 +101,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "65"
+      "today": "XX"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -115,7 +115,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "30"
+      "today": "XX"
     },
     {
       "key": "GALI",
@@ -366,11 +366,20 @@
       "30",
       "XX",
       "XX"
+    ],
+    [
+      "27",
+      "XX",
+      "XX",
+      "XX",
+      "XX",
+      "XX",
+      "XX"
     ]
   ],
   "_meta": {
     "oldXxBackfilled": true,
-    "lastSyncedAt": "2026-12-26T17:24:37.271Z",
-    "prevDate": "2026-12-25"
+    "lastSyncedAt": "2026-12-26T18:44:00.052Z",
+    "prevDate": "2026-12-26"
   }
 }
