@@ -34,7 +34,7 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "70",
-      "today": "93"
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -78,7 +78,7 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "70",
-      "today": "93"
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -122,7 +122,7 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "70",
-      "today": "93"
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -364,13 +364,13 @@
       "65",
       "69",
       "30",
-      "93",
+      "XX",
       "76"
     ]
   ],
   "_meta": {
     "oldXxBackfilled": true,
-    "lastSyncedAt": "2026-12-26T16:52:10.413Z",
+    "lastSyncedAt": "2026-12-26T17:01:59.666Z",
     "prevDate": "2026-12-25"
   }
 }
