@@ -22,16 +22,16 @@
     <label>GitHub Token (1 baar daalna hai, save ho jayega)</label>
     <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxx" />
 
-    <label>Date (Day of Month, jaise 24)</label>
+    <label>Date (Day of Month, jaise 26)</label>
     <input type="number" id="day" min="1" max="31" />
 
     <label>SHALIMAR KING</label>
-    <input type="text" id="shalimar" placeholder="e.g. 67 (khali chhodoge to change nahi hoga)" />
+    <input type="text" id="shalimar" placeholder="e.g. 52 ya XX" />
 
     <label>SUPER GHAZIABAD</label>
-    <input type="text" id="superGzb" placeholder="e.g. 24 (khali chhodoge to change nahi hoga)" />
+    <input type="text" id="superGzb" placeholder="e.g. 69 ya XX" />
 
-    <button onclick="saveResults()">Save & Update Live Site</button>
+    <button id="saveBtn" onclick="saveResults()">Save & Update Live Site</button>
     <div id="status"></div>
   </div>
 
@@ -39,38 +39,63 @@
     const OWNER = "Ram0000786";
     const REPO = "satta-king";
     const FILE_PATH = "results.json";
+    const BRANCH = "main";
 
     const istNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
     document.getElementById("day").value = istNow.getDate();
     const savedToken = localStorage.getItem("gh_satta_token");
     if (savedToken) document.getElementById("token").value = savedToken;
 
+    function normalizeVal(v) {
+      const s = String(v || "").trim().toUpperCase();
+      if (!s) return "";
+      if (/^\d{1,2}$/.test(s)) return s.padStart(2, "0");
+      if (s === "XX" || s === "--" || s === "-") return "XX";
+      return null;
+    }
+
+    function authHeader(token) {
+      return token.startsWith("github_pat_") ? `Bearer ${token}` : `token ${token}`;
+    }
+
     async function saveResults() {
+      const btn = document.getElementById("saveBtn");
       const statusEl = document.getElementById("status");
       const token = document.getElementById("token").value.trim();
-      const dayNum = document.getElementById("day").value.trim();
-      const shalimar = document.getElementById("shalimar").value.trim();
-      const superGzb = document.getElementById("superGzb").value.trim();
+      const dayNum = Number(document.getElementById("day").value.trim());
+      const shalimar = normalizeVal(document.getElementById("shalimar").value);
+      const superGzb = normalizeVal(document.getElementById("superGzb").value);
 
       if (!token) {
         statusEl.style.color = "#ff6b6b";
         statusEl.innerText = "Pehle GitHub Token daalo.";
         return;
       }
+      if (!Number.isInteger(dayNum) || dayNum < 1 || dayNum > 31) {
+        statusEl.style.color = "#ff6b6b";
+        statusEl.innerText = "Sahi Date (1 se 31) daalo.";
+        return;
+      }
+      if (shalimar === null || superGzb === null) {
+        statusEl.style.color = "#ff6b6b";
+        statusEl.innerText = "Sirf 2-digit number ya XX daalo.";
+        return;
+      }
       if (!shalimar && !superGzb) {
         statusEl.style.color = "#ff6b6b";
-        statusEl.innerText = "Kam se kam ek game ka number daalo.";
+        statusEl.innerText = "Kam se kam ek game ka number ya XX daalo.";
         return;
       }
 
       localStorage.setItem("gh_satta_token", token);
+      btn.disabled = true;
       statusEl.style.color = "#ffc107";
       statusEl.innerText = "Updating results.json...";
 
       try {
-        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`;
+        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}?ref=${encodeURIComponent(BRANCH)}`;
         const getRes = await fetch(apiUrl, {
-          headers: { Authorization: `token ${token}`, Accept: "application/vnd.github.v3+json" }
+          headers: { Authorization: authHeader(token), Accept: "application/vnd.github.v3+json" }
         });
 
         if (!getRes.ok) throw new Error("Token galat hai ya repo access nahi mila (" + getRes.status + ")");
@@ -93,37 +118,46 @@
 
         const dd = String(dayNum).padStart(2, "0");
         if (!Array.isArray(json.records)) json.records = [];
-        let row = json.records.find(r => String(r[0]).padStart(2, "0") === dd);
+        let row = json.records.find(r => Number(String(r[0]).replace(/\D/g, "")) === dayNum);
         if (!row) {
           row = [dd, "XX", "XX", "XX", "XX", "XX", "XX"];
           json.records.push(row);
-          json.records.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
         }
+        row[0] = dd;
         if (shalimar) row[1] = shalimar;
         if (superGzb) row[3] = superGzb;
 
+        json.records.sort((a, b) => Number(a[0]) - Number(b[0]));
+
         const updatedContent = btoa(unescape(encodeURIComponent(JSON.stringify(json, null, 2) + "\n")));
 
-        const putRes = await fetch(apiUrl, {
+        const putRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
           method: "PUT",
           headers: {
-            Authorization: `token ${token}`,
+            Authorization: authHeader(token),
             Accept: "application/vnd.github.v3+json",
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
             message: `Admin update for day ${dd}`,
             content: updatedContent,
-            sha: sha
+            sha: sha,
+            branch: BRANCH
           })
         });
 
-        if (!putRes.ok) throw new Error("Save failed (" + putRes.status + ")");
+        if (!putRes.ok) {
+          const errText = await putRes.text();
+          throw new Error("Save failed (" + putRes.status + "): " + errText.slice(0, 120));
+        }
+
         statusEl.style.color = "#4ade80";
-        statusEl.innerText = "Done! Teeno jagah update ho gaya. 30-60 sec baad site refresh karo.";
+        statusEl.innerText = "Done! Teeno jagah + records update ho gaya. 30-60 sec baad Ctrl+F5 karo.";
       } catch (err) {
         statusEl.style.color = "#ff6b6b";
         statusEl.innerText = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
       }
     }
   </script>
