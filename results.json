@@ -6,7 +6,7 @@
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "42",
-      "today": "42"
+      "today": "XX"
     },
     {
       "key": "FARIDABAD",
@@ -94,7 +94,7 @@
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "42",
-      "today": "42"
+      "today": "XX"
     },
     {
       "key": "FARIDABAD",
@@ -360,7 +360,7 @@
     ],
     [
       "26",
-      "42",
+      "XX",
       "71",
       "85",
       "16",
