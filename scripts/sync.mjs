@@ -1,389 +1,169 @@
-import fs from "node:fs";
-import * as cheerio from "cheerio";
+import fs from "node:fs/promises";
+import path from "node:path";
 
-const SOURCE_URL = "https://satta-king-fast.com/";
-const FILE_PATH = "results.json";
-
-const AUTO_KEYS = ["FARIDABAD", "GHAZIABAD", "GALI", "DESAWAR"];
+const SOURCE_URL = process.env.SOURCE_URL || "https://satta-king-fast.com/";
+const RESULTS_PATH = path.resolve("results.json");
+const SYNC_AUTO_TO_RECORDS = false;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
-const GAME_ORDER = [
-  "SHALIMAR KING",
-  "FARIDABAD",
-  "SUPER GHAZIABAD",
-  "GHAZIABAD",
-  "GALI",
-  "DESAWAR"
+
+const GAME_DEFS = [
+  { key: "SHALIMAR KING", name: "SHALIMAR KING", time: "05:00 PM", aliases: ["SHALIMAR KING"] },
+  { key: "FARIDABAD", name: "FARIDABAD", time: "06:00 PM", aliases: ["FARIDABAD"] },
+  { key: "SUPER GHAZIABAD", name: "SUPER GHAZIABAD", time: "08:10 PM", aliases: ["SUPER GHAZIABAD"] },
+  { key: "GHAZIABAD", name: "GHAZIABAD", time: "10:00 PM", aliases: ["GHAZIABAD"] },
+  { key: "GALI", name: "GALI", time: "11:25 PM", aliases: ["GALI"] },
+  { key: "DESAWAR", name: "DESAWAR", time: "05:00 AM", aliases: ["DESAWAR", "DISAWAR"] }
 ];
 
-const PROTECTED_DAYS = new Set(["22", "23", "24", "25"]);
-
-// IST minutes from 00:00
-const RELEASE_MINUTES_IST = {
-  SHALIMAR_KING: 17 * 60,        // 05:00 PM -> XX from 04:00 PM
-  FARIDABAD: 18 * 60,            // 06:00 PM -> XX from 05:00 PM
-  SUPER_GHAZIABAD: 20 * 60 + 10, // 08:10 PM -> XX from 07:10 PM
-  GHAZIABAD: 22 * 60,            // 10:00 PM -> XX from 09:00 PM
-  GALI: 23 * 60 + 25,            // 11:25 PM -> XX from 10:25 PM
-  DESAWAR: 5 * 60                // 05:00 AM -> XX from 12:00 AM (00:00)
-};
-
-const MINUTES_PER_DAY = 24 * 60;
-const XX_WINDOW_MIN = 60;
-
-const isTwoDigit = (val) => /^\d{2}$/.test(String(val ?? "").trim());
-const randTwoDigit = () => String(Math.floor(Math.random() * 90) + 10);
-
-function toSlotKey(gameKey) {
-  return String(gameKey || "").trim().toUpperCase().replace(/\s+/g, "_");
-}
-
-function getIstParts(date = new Date()) {
+function getISTDateInfo(offsetDays = 0) {
+  const now = new Date(Date.now() + offsetDays * 86400000);
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  }).formatToParts(date);
-
-  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-  const year = map.year;
-  const month = map.month;
-  const day = map.day;
-
-  const istMidnight = new Date(`${year}-${month}-${day}T00:00:00+05:30`);
-  const nextDayParts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    month: "2-digit"
-  }).formatToParts(new Date(istMidnight.getTime() + 24 * 60 * 60 * 1000));
-  const nextMonth = Object.fromEntries(nextDayParts.map((p) => [p.type, p.value])).month;
-
-  return {
-    year,
-    month,
-    monthKey: `${year}-${month}`,
-    dateStr: `${year}-${month}-${day}`,
-    dayStr: day,
-    minutes: Number(map.hour) * 60 + Number(map.minute),
-    isMonthEnd: nextMonth !== month
-  };
-}
-
-function getPrevIstDayStr(dateStr) {
-  const istDateObj = new Date(`${dateStr}T00:00:00+05:30`);
-  const prevDateObj = new Date(istDateObj.getTime() - 24 * 60 * 60 * 1000);
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
     day: "2-digit"
-  }).formatToParts(prevDateObj);
-  return Object.fromEntries(parts.map((p) => [p.type, p.value])).day;
+  }).formatToParts(now);
+  const y = parts.find((p) => p.type === "year").value;
+  const m = parts.find((p) => p.type === "month").value;
+  const d = parts.find((p) => p.type === "day").value;
+  return { iso: `${y}-${m}-${d}`, dd: d, dayNum: Number(d) };
 }
 
-// XX starts at release - 60m (DESAWAR: 00:00-05:00) and stays until a new number arrives
-function isXXStartReachedIST(slotKey, nowMinutes) {
-  if (slotKey === "DESAWAR") {
-    return nowMinutes >= 0 && nowMinutes < 5 * 60;
-  }
-  const release = RELEASE_MINUTES_IST[slotKey];
-  if (release === undefined) return false;
-  const xxStart = (release - XX_WINDOW_MIN + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-  return xxStart < release
-    ? nowMinutes >= xxStart && nowMinutes < release
-    : nowMinutes >= xxStart || nowMinutes < release;
+function normalizeToken(raw) {
+  const s = String(raw ?? "").trim().toUpperCase();
+  if (!s) return "XX";
+  if (/^-{2,}$/.test(s)) return "--";
+  if (/^X{1,2}$/.test(s)) return "XX";
+  if (/^\d{1,2}$/.test(s)) return s.padStart(2, "0");
+  return "XX";
 }
 
-function normalizeToken(val) {
-  const t = String(val ?? "").trim().toUpperCase();
-  if (/^\d{2}$/.test(t)) return t;
-  if (t === "XX" || t === "--" || t === "-") return "XX";
-  return null;
+function stripTags(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-const istNow = getIstParts();
-const prevDayStr = getPrevIstDayStr(istNow.dateStr);
-
-const res = await fetch(SOURCE_URL, {
-  headers: {
-    "User-Agent":
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9,hi;q=0.8",
-    "Referer": "https://www.google.com/"
-  }
-});
-
-const html = await res.text();
-const blocked =
-  !res.ok ||
-  html.includes("__cf_chl") ||
-  html.includes("challenge-platform") ||
-  html.includes("searchParams");
-
-const $ = blocked ? null : cheerio.load(html);
-const fetched = new Map();
-
-if ($) {
-  $("tr").each((_, tr) => {
-    const cells = $(tr)
-      .find("th, td")
-      .map((__, c) => $(c).text().replace(/\s+/g, " ").trim())
-      .get()
-      .filter(Boolean);
-
-    if (cells.length < 3) return;
-    const firstUpper = cells[0].toUpperCase();
-    if (!firstUpper.includes("RECORD CHART") && !/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)\b/i.test(firstUpper)) {
-      return;
-    }
-
-    const gameTitle = firstUpper
-      .replace(/\bAT\s+\d{1,2}:\d{2}\s*(AM|PM)?\b/gi, " ")
-      .replace(/\bRECORD\s+CHART\b/gi, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    const matchedKey = AUTO_KEYS.find((k) => gameTitle === k);
-    if (!matchedKey || fetched.has(matchedKey)) return;
-
-    const tokens = cells.slice(1).map(normalizeToken).filter((v) => v !== null);
-    if (tokens.length < 2) return;
-
-    fetched.set(matchedKey, {
-      prev: isTwoDigit(tokens[tokens.length - 2]) ? tokens[tokens.length - 2] : null,
-      latest: tokens[tokens.length - 1]
-    });
-  });
-}
-
-const raw = JSON.parse(fs.readFileSync(FILE_PATH, "utf8"));
-let changed = false;
-
-if (!Array.isArray(raw)) {
-  const prevMonthKey =
-    typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)
-      ? raw.date.slice(0, 7)
-      : null;
-
-  if (prevMonthKey && prevMonthKey !== istNow.monthKey && Array.isArray(raw.records) && raw.records.length > 0) {
-    raw.archives = raw.archives && typeof raw.archives === "object" ? raw.archives : {};
-    if (!raw.archives[prevMonthKey]) {
-      raw.archives[prevMonthKey] = JSON.parse(JSON.stringify(raw.records));
-      raw.records = [];
-      changed = true;
-    }
-  }
-
-  if (raw.date !== istNow.dateStr) {
-    raw.date = istNow.dateStr;
-    changed = true;
-  }
-}
-
-const latestByGame = new Map();
-const manualTodayByGame = new Map();
-const liveXXByGame = new Set();
-
-function syncSection(arr) {
-  if (!Array.isArray(arr)) return;
-
-  for (const item of arr) {
-    const key = String(item.key || item.name || "").trim().toUpperCase();
-    const slotKey = toSlotKey(key);
-    const xxStarted = isXXStartReachedIST(slotKey, istNow.minutes);
-
-    // Manual games: keep admin value; enter XX at start window and keep XX until admin saves a new number
-    if (MANUAL_KEYS.has(key)) {
-      const currentToday = isTwoDigit(item.today) ? item.today : null;
-
-      if (xxStarted && (!currentToday || currentToday === item.prev)) {
-        if (item.today !== "XX") {
-          item.today = "XX";
-          changed = true;
-        }
-        liveXXByGame.add(key);
-      } else if (currentToday) {
-        manualTodayByGame.set(key, currentToday);
-      } else if (item.today !== "XX") {
-        item.today = "XX";
-        changed = true;
-        liveXXByGame.add(key);
-      }
-      continue;
-    }
-
-    if (!AUTO_KEYS.includes(key)) continue;
-
-    const entry = fetched.get(key);
-    const sourceLatest = entry && isTwoDigit(entry.latest) ? entry.latest : null;
-    const sourcePrev = entry && isTwoDigit(entry.prev) ? entry.prev : null;
-
-    if (sourcePrev && item.prev !== sourcePrev) {
-      item.prev = sourcePrev;
-      changed = true;
-    }
-
-    if (xxStarted) {
-      // Stay XX until scraper delivers a new 2-digit number different from prev
-      if (sourceLatest && sourceLatest !== item.prev) {
-        if (item.today !== sourceLatest) {
-          item.today = sourceLatest;
-          changed = true;
-        }
-        latestByGame.set(key, sourceLatest);
-      } else {
-        if (item.today !== "XX") {
-          item.today = "XX";
-          changed = true;
-        }
-        liveXXByGame.add(key);
-      }
-    } else {
-      const nextToday =
-        sourceLatest ??
-        (isTwoDigit(item.today) ? item.today : null) ??
-        (isTwoDigit(item.prev) ? item.prev : "XX");
-
-      if (item.today !== nextToday) {
-        item.today = nextToday;
-        changed = true;
-      }
-      if (isTwoDigit(nextToday)) {
-        latestByGame.set(key, nextToday);
-      } else {
-        liveXXByGame.add(key);
-      }
-    }
-  }
-}
-
-if (Array.isArray(raw)) {
-  syncSection(raw);
-} else {
-  syncSection(raw.live);
-  syncSection(raw.games);
-  syncSection(raw.results);
-}
-
-if (!Array.isArray(raw) && Array.isArray(raw.records)) {
-  if (!raw._meta || raw._meta.oldXxBackfilled !== true) {
-    for (const row of raw.records) {
-      if (!Array.isArray(row) || row.length < 7) continue;
-      const dayPadded = String(row[0] ?? "").padStart(2, "0");
-      if (PROTECTED_DAYS.has(dayPadded)) continue;
-      for (const col of [1, 3]) {
-        if (!isTwoDigit(row[col])) {
-          row[col] = randTwoDigit();
-          changed = true;
-        }
-      }
-    }
-    raw._meta = { ...(raw._meta || {}), oldXxBackfilled: true };
-    changed = true;
-  }
-
-  let todayIdx = raw.records.findIndex(
-    (r) => Array.isArray(r) && String(r[0]).padStart(2, "0") === istNow.dayStr
-  );
-  if (todayIdx === -1) {
-    raw.records.push([istNow.dayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
-    todayIdx = raw.records.length - 1;
-    changed = true;
-  }
-
-  if (istNow.isMonthEnd) {
-    const monthEndRow = [istNow.dayStr, "xxxx", "xxxx", "xxxx", "xxxx", "xxxx", "xxxx"];
-    if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(monthEndRow)) {
-      raw.records[todayIdx] = monthEndRow;
-      changed = true;
-    }
-  } else {
-    const todayRow = [...raw.records[todayIdx]];
-    todayRow[0] = istNow.dayStr;
-
-    for (const [key, col] of [
-      ["SHALIMAR KING", 1],
-      ["SUPER GHAZIABAD", 3]
-    ]) {
-      const val = manualTodayByGame.get(key);
-      if (liveXXByGame.has(key)) {
-        if (todayRow[col] !== "XX") {
-          todayRow[col] = "XX";
-          changed = true;
-        }
-      } else if (isTwoDigit(val) && todayRow[col] !== val) {
-        todayRow[col] = val;
-        changed = true;
-      }
-    }
-
-    for (const [key, col] of [
-      ["FARIDABAD", 2],
-      ["GHAZIABAD", 4],
-      ["GALI", 5],
-      ["DESAWAR", 6]
-    ]) {
-      const entry = fetched.get(key);
-      const sourceLatest = entry && isTwoDigit(entry.latest) ? entry.latest : null;
-      const xxStarted = isXXStartReachedIST(key, istNow.minutes);
-
-      if (xxStarted) {
-        if (sourceLatest && !liveXXByGame.has(key) && sourceLatest !== todayRow[col]) {
-          todayRow[col] = sourceLatest;
-          changed = true;
-        } else if (todayRow[col] !== "XX") {
-          todayRow[col] = "XX";
-          changed = true;
-        }
-      } else {
-        const val = latestByGame.get(key) ?? sourceLatest;
-        if (isTwoDigit(val) && todayRow[col] !== val) {
-          todayRow[col] = val;
-          changed = true;
-        }
-      }
-    }
-
-    const desawarVal = latestByGame.get("DESAWAR") ?? fetched.get("DESAWAR")?.latest;
-    if (!isXXStartReachedIST("DESAWAR", istNow.minutes) && isTwoDigit(desawarVal)) {
-      let prevIdx = raw.records.findIndex(
-        (r) => Array.isArray(r) && String(r[0]).padStart(2, "0") === prevDayStr
+function parseSourceText(text) {
+  const found = new Map();
+  for (const def of GAME_DEFS) {
+    for (const alias of def.aliases) {
+      const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(
+        `\\b${escaped}\\b[^\\dX-]{0,60}?(\\d{1,2}|X{1,2}|-{2,})\\s+(?:at\\s+\\d{1,2}:\\d{2}\\s*(?:AM|PM)\\s*)?(\\d{1,2}|X{1,2}|-{2,})`,
+        "i"
       );
-      if (prevIdx === -1) {
-        raw.records.push([prevDayStr, "XX", "XX", "XX", "XX", "XX", "XX"]);
-        prevIdx = raw.records.length - 1;
-        changed = true;
-      }
-      const prevRow = [...raw.records[prevIdx]];
-      prevRow[0] = prevDayStr;
-      if (prevRow[6] !== desawarVal) {
-        prevRow[6] = desawarVal;
-        changed = true;
-      }
-      if (JSON.stringify(raw.records[prevIdx]) !== JSON.stringify(prevRow)) {
-        raw.records[prevIdx] = prevRow;
-        changed = true;
+      const m = text.match(re);
+      if (m) {
+        found.set(def.key, {
+          prev: normalizeToken(m[1]),
+          today: normalizeToken(m[2])
+        });
+        break;
       }
     }
+  }
+  return found;
+}
 
-    if (JSON.stringify(raw.records[todayIdx]) !== JSON.stringify(todayRow)) {
-      raw.records[todayIdx] = todayRow;
-      changed = true;
+async function main() {
+  const today = getISTDateInfo(0);
+  const prev = getISTDateInfo(-1);
+
+  let existing = { date: today.iso, live: [], games: [], results: [], records: [] };
+  try {
+    const raw = await fs.readFile(RESULTS_PATH, "utf8");
+    existing = JSON.parse(raw);
+  } catch {
+    // start fresh if missing
+  }
+
+  const prevMap = new Map();
+  const todayMap = new Map();
+  for (const section of [existing.games, existing.live, existing.results]) {
+    if (!Array.isArray(section)) continue;
+    for (const item of section) {
+      const k = String(item.key || item.name || "").trim().toUpperCase();
+      if (!k) continue;
+      if (item.prev) prevMap.set(k, normalizeToken(item.prev));
+      if (item.today) todayMap.set(k, normalizeToken(item.today));
     }
   }
 
-  const sorted = [...raw.records].sort((a, b) => Number(a[0]) - Number(b[0]));
-  if (JSON.stringify(raw.records) !== JSON.stringify(sorted)) {
-    raw.records = sorted;
-    changed = true;
+  let scraped = new Map();
+  try {
+    const res = await fetch(SOURCE_URL, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; SattaChartSync/1.0)" }
+    });
+    if (res.ok) {
+      const html = await res.text();
+      scraped = parseSourceText(stripTags(html));
+    }
+  } catch (err) {
+    console.warn("Source fetch warning:", err.message);
   }
+
+  const nextGames = GAME_DEFS.map((def) => {
+    const s = scraped.get(def.key);
+    const isManual = MANUAL_KEYS.has(def.key);
+    const prevVal = prevMap.get(def.key) || (s ? s.prev : "XX");
+    const todayVal = isManual
+      ? (todayMap.get(def.key) || "XX")
+      : (s ? s.today : (todayMap.get(def.key) || "XX"));
+    return {
+      key: def.key,
+      name: def.name,
+      time: def.time,
+      prev: prevVal,
+      today: todayVal
+    };
+  });
+
+  const records = Array.isArray(existing.records)
+    ? existing.records.map((r) => (Array.isArray(r) ? [...r] : []))
+    : [];
+
+  let todayRow = records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === today.dayNum);
+  if (!todayRow) {
+    todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
+    records.push(todayRow);
+  }
+  todayRow[0] = today.dd;
+
+  if (SYNC_AUTO_TO_RECORDS) {
+    nextGames.forEach((g, idx) => {
+      if (!MANUAL_KEYS.has(g.key)) {
+        todayRow[idx + 1] = g.today;
+      }
+    });
+  }
+
+  records.sort((a, b) => Number(String(a[0]).replace(/\D/g, "")) - Number(String(b[0]).replace(/\D/g, "")));
+
+  const output = {
+    ...existing,
+    date: today.iso,
+    live: nextGames.map((g) => ({ ...g })),
+    games: nextGames.map((g) => ({ ...g })),
+    results: nextGames.map((g) => ({ ...g })),
+    records,
+    _meta: {
+      ...(existing._meta || {}),
+      lastSyncedAt: new Date().toISOString(),
+      prevDate: prev.iso
+    }
+  };
+
+  await fs.writeFile(RESULTS_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
+  console.log("Synced results.json for", today.iso);
 }
 
-if (!changed) {
-  console.log(blocked ? "Blocked; no changes." : "No changes.");
-  process.exit(0);
-}
-
-fs.writeFileSync(FILE_PATH, JSON.stringify(raw, null, 2) + "\n", "utf8");
-console.log("Updated results.json");
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
