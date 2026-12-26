@@ -6,7 +6,7 @@
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "34",
-      "today": "XX"
+      "today": "52"
     },
     {
       "key": "FARIDABAD",
@@ -19,7 +19,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "68",
+      "prev": "85",
       "today": "XX"
     },
     {
@@ -27,14 +27,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "16"
+      "today": "XX"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "70",
-      "today": "70"
+      "prev": "57",
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -63,22 +63,22 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "24",
-      "today": "85"
+      "prev": "85",
+      "today": "XX"
     },
     {
       "key": "GHAZIABAD",
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "16"
+      "today": "XX"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "70",
-      "today": "70"
+      "prev": "57",
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -94,7 +94,7 @@
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
       "prev": "34",
-      "today": "XX"
+      "today": "52"
     },
     {
       "key": "FARIDABAD",
@@ -107,7 +107,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "68",
+      "prev": "85",
       "today": "XX"
     },
     {
@@ -115,14 +115,14 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "16"
+      "today": "XX"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "70",
-      "today": "70"
+      "prev": "57",
+      "today": "XX"
     },
     {
       "key": "DESAWAR",
@@ -157,8 +157,8 @@
     ["22", "XX", "19", "XX", "96", "13", "10"],
     ["23", "42", "22", "68", "57", "56", "53"],
     ["24", "42", "42", "68", "53", "57", "81"],
-    ["25", "34", "71", "85", "16", "70", "76"],
-    ["26", "52", "65", "XX", "16", "70", "76"]
+    ["25", "34", "71", "85", "16", "57", "76"],
+    ["26", "52", "65", "XX", "XX", "XX", "76"]
   ],
   "_meta": {
     "oldXxBackfilled": true
