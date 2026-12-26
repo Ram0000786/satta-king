@@ -204,7 +204,7 @@
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
 
     const FALLBACK = {
-      updatedAt: '2026-12-26T21:26:00+05:30',
+      updatedAt: '2026-12-26T21:40:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'34', today:'52', manual:true },
         { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'65' },
@@ -228,8 +228,8 @@
     };
 
     let LIVE_DATA = null;
-    let ACTIVE_ARCHIVE_YM = null; // null = current live month chart
-    const isValidToken = v => /^(\d{2}|XX|--)$/.test(String(v ?? '').trim().toUpperCase());
+    let ACTIVE_ARCHIVE_YM = null;
+    const isValidToken = v => /^(100|\d{2}|XX|--)$/.test(String(v ?? '').trim().toUpperCase());
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
@@ -245,6 +245,7 @@
 
     function normalizeCell(val) {
       const s = String(val ?? '').trim().toUpperCase();
+      if (s === '100') return '100';
       if (s === '--') return '--';
       if (/^\d{2}$/.test(s)) return s;
       return 'XX';
