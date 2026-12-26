@@ -123,7 +123,8 @@ async function main() {
     console.warn("Source fetch warning:", err.message);
   }
 
-  const galiTimeReached = today.hour > 23 || (today.hour === 23 && today.minute >= 25);
+  const galiTimeReached =
+    today.hour > 23 || (today.hour === 23 && today.minute >= 25);
 
   const nextGames = GAME_DEFS.map((def) => {
     const isManual = MANUAL_KEYS.has(def.key);
@@ -140,14 +141,22 @@ async function main() {
       };
     }
 
-    let todayVal = scraped.has(def.key) ? scraped.get(def.key) : "XX";
+    if (def.key === "DESAWAR") {
+      // लाइव बोर्ड का DESAWAR: अभी XX (जब नया नंबर आएगा, तब वही दिखेगा)
+      return {
+        key: def.key,
+        name: def.name,
+        time: def.time,
+        prev: existingPrev,
+        today: "XX"
+      };
+    }
 
-    // Gali ka 11:25 PM se pehle XX rakho; uske baad mix-chart jo de (XX ya number) wahi
+    let todayVal = scraped.has(def.key) ? scraped.get(def.key) : "XX";
     if (def.key === "GALI" && !galiTimeReached) {
       todayVal = "XX";
     }
 
-    // Desawar: mix-chart mein jo 26 tarikh ka aaya hai (76 ya XX) wahi mirror karo
     return {
       key: def.key,
       name: def.name,
@@ -172,7 +181,11 @@ async function main() {
 
   if (SYNC_AUTO_TO_RECORDS) {
     nextGames.forEach((g, idx) => {
-      if (!MANUAL_KEYS.has(g.key)) {
+      if (MANUAL_KEYS.has(g.key)) return;
+      if (g.key === "DESAWAR") {
+        // 26 वाली रो का DESAWAR कॉलम सीधे लाइव बोर्ड के DESAWAR.today से लिंक
+        todayRow[idx + 1] = g.today;
+      } else {
         todayRow[idx + 1] = g.today;
       }
     });
