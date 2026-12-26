@@ -13,7 +13,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "65"
+      "today": "06"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -27,21 +27,21 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "XX"
+      "today": "24"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "70",
-      "today": "XX"
+      "today": "93"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "XX"
+      "today": "57"
     }
   ],
   "games": [
@@ -57,7 +57,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "65"
+      "today": "06"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -71,21 +71,21 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "XX"
+      "today": "24"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "70",
-      "today": "XX"
+      "today": "93"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "XX"
+      "today": "57"
     }
   ],
   "results": [
@@ -101,7 +101,7 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "71",
-      "today": "65"
+      "today": "06"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -115,21 +115,21 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "16",
-      "today": "XX"
+      "today": "24"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "70",
-      "today": "XX"
+      "today": "93"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "XX"
+      "today": "57"
     }
   ],
   "records": [
@@ -361,14 +361,16 @@
     [
       "26",
       "52",
-      "65",
+      "06",
       "69",
-      "XX",
-      "XX",
-      "XX"
+      "24",
+      "93",
+      "57"
     ]
   ],
   "_meta": {
-    "oldXxBackfilled": true
+    "oldXxBackfilled": true,
+    "lastSyncedAt": "2026-12-26T16:38:06.104Z",
+    "prevDate": "2026-12-25"
   }
 }
