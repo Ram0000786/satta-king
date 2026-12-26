@@ -227,12 +227,16 @@
       'DESAWAR': 5 * 60                // 05:00 AM
     };
 
-    function isXXWindowNow(key) {
-      const k = String(key || '').toUpperCase();
+    function getISTMinutesNow() {
       const now = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
       }).format(new Date()).split(':').map(Number);
-      const cur = now[0] * 60 + now[1];
+      return now[0] * 60 + now[1];
+    }
+
+    function isXXWindowNow(key) {
+      const k = String(key || '').toUpperCase();
+      const cur = getISTMinutesNow();
       if (k === 'DESAWAR') return cur < 5 * 60;
       const rel = RELEASE_MINUTES_IST[k];
       if (rel === undefined) return false;
@@ -315,6 +319,9 @@
           if (d === 22 && (name === 'SHALIMAR KING' || name === 'SUPER GHAZIABAD') && val === 'XX') {
             return randomTwoDigit(`${year}-${monthNum}-${dd}-${name}`);
           }
+          if (d === 25 && name === 'GALI' && val === 'XX') {
+            return randomTwoDigit(`${year}-${monthNum}-${dd}-${name}`);
+          }
           return val;
         });
         rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
@@ -327,27 +334,23 @@
       if (today.day === totalDays) {
         return GAME_ORDER.map(() => 'XX');
       }
-      const now = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
-      }).format(new Date()).split(':').map(Number);
-      const curMin = now[0] * 60 + now[1];
-
+      const curMin = getISTMinutesNow();
       const todayRec = (records || []).find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
+
       return GAME_ORDER.map((name, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         const recVal = normalizeCell(todayRec[idx + 1]);
         const rel = RELEASE_MINUTES_IST[name];
 
-        if (isManualGame(g)) {
-          if (name === 'DESAWAR') return isTwoDigit(g.today) ? g.today : 'XX';
-          if (rel !== undefined && curMin < rel) return 'XX';
-          return isTwoDigit(g.today) ? g.today : 'XX';
-        }
-        if (name === 'DESAWAR' && curMin >= 5 * 60) {
-          return 'XX';
+        if (name === 'DESAWAR') {
+          if (curMin >= 5 * 60) return 'XX';
+          return recVal;
         }
         if (rel !== undefined && curMin < rel) {
           return 'XX';
+        }
+        if (isManualGame(g)) {
+          return isTwoDigit(g.today) ? g.today : recVal;
         }
         return recVal;
       });
