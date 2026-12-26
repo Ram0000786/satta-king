@@ -72,16 +72,13 @@ function isDrawTimeReached(key, minutesNow) {
   const target = DRAW_TIME_MINUTES[key];
   if (typeof target !== "number") return false;
   if (key === "DESAWAR") {
-    // Allow Desawar after 05:00 AM IST (and late-night window if posted)
     return minutesNow >= target || minutesNow >= 23 * 60 + 30;
   }
   return minutesNow >= target;
 }
 
-function stripTags(html) {
+function cleanCell(html) {
   return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -89,23 +86,32 @@ function stripTags(html) {
     .trim();
 }
 
-function parseMixChartOnly(text, today) {
+function parseMixChartHtml(html, today) {
   const found = new Map();
-  const chartIdx = text.search(/DATE\s+DSWR\s+FRBD\s+GZBD\s+GALI/i);
-  if (chartIdx === -1) return found;
+  const trMatches = html.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
 
-  const chartSlice = text.slice(chartIdx);
-  const rowRe = new RegExp(
-    `\\b${today.dd}\\b\\s+(100|\\d{1,2}|X{1,2}|-{2,})\\s+(100|\\d{1,2}|X{1,2}|-{2,})\\s+(100|\\d{1,2}|X{1,2}|-{2,})\\s+(100|\\d{1,2}|X{1,2}|-{2,})`,
-    "i"
-  );
-  const m = chartSlice.match(rowRe);
-  if (!m) return found;
+  for (const tr of trMatches) {
+    const tdMatches = [...tr.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(
+      (m) => cleanCell(m[1])
+    );
+    if (tdMatches.length < 5) continue;
 
-  found.set("DESAWAR", normalizeToken(m[1]));
-  found.set("FARIDABAD", normalizeToken(m[2]));
-  found.set("GHAZIABAD", normalizeToken(m[3]));
-  found.set("GALI", normalizeToken(m[4]));
+    const dayCell = tdMatches[0].replace(/\D/g, "");
+    if (Number(dayCell) !== today.dayNum) continue;
+
+    // Expected order in mix-chart: DATE, DSWR, FRBD, GZBD, GALI
+    const dswr = normalizeToken(tdMatches[1]);
+    const frbd = normalizeToken(tdMatches[2]);
+    const gzbd = normalizeToken(tdMatches[3]);
+    const gali = normalizeToken(tdMatches[4]);
+
+    found.set("DESAWAR", dswr);
+    found.set("FARIDABAD", frbd);
+    found.set("GHAZIABAD", gzbd);
+    found.set("GALI", gali);
+    break;
+  }
+
   return found;
 }
 
@@ -140,7 +146,7 @@ async function main() {
     });
     if (res.ok) {
       const html = await res.text();
-      scraped = parseMixChartOnly(stripTags(html), today);
+      scraped = parseMixChartHtml(html, today);
     }
   } catch (err) {
     console.warn("Source fetch warning:", err.message);
@@ -219,7 +225,7 @@ async function main() {
   };
 
   await fs.writeFile(RESULTS_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
-  console.log("Synced results.json for", today.iso);
+  console.log("Synced results.json for", today.iso, Object.fromEntries(scraped));
 }
 
 main().catch((err) => {
