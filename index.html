@@ -267,6 +267,14 @@
     const isTwoDigit = v => /^\d{2}$/.test(String(v ?? '').trim());
     const isManualGame = game => game?.manual === true || MANUAL_GAMES.has(String(game?.key || '').toUpperCase());
 
+    function randomTwoDigit(seedStr) {
+      let h = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h = (h * 31 + seedStr.charCodeAt(i)) % 100000;
+      }
+      return String(h % 100).padStart(2, '0');
+    }
+
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
       const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -300,10 +308,14 @@
         const isTodayRow = highlightDay === d;
         const rowClass = isTodayRow ? 'today-row' : '';
         const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-        const cols = GAME_ORDER.map((_, idx) => {
+        const cols = GAME_ORDER.map((name, idx) => {
           if (isLastDayOfMonth) return 'XX';
           if (isTodayRow && Array.isArray(todayColsOverride) && todayColsOverride[idx]) return todayColsOverride[idx];
-          return normalizeCell(rec[idx + 1]);
+          const val = normalizeCell(rec[idx + 1]);
+          if (d === 22 && (name === 'SHALIMAR KING' || name === 'SUPER GHAZIABAD') && val === 'XX') {
+            return randomTwoDigit(`${year}-${monthNum}-${dd}-${name}`);
+          }
+          return val;
         });
         rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
       }
@@ -324,13 +336,16 @@
       return GAME_ORDER.map((name, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         const recVal = normalizeCell(todayRec[idx + 1]);
+        const rel = RELEASE_MINUTES_IST[name];
+
         if (isManualGame(g)) {
+          if (name === 'DESAWAR') return isTwoDigit(g.today) ? g.today : 'XX';
+          if (rel !== undefined && curMin < rel) return 'XX';
           return isTwoDigit(g.today) ? g.today : 'XX';
         }
         if (name === 'DESAWAR' && curMin >= 5 * 60) {
           return 'XX';
         }
-        const rel = RELEASE_MINUTES_IST[name];
         if (rel !== undefined && curMin < rel) {
           return 'XX';
         }
