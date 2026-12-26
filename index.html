@@ -218,53 +218,27 @@
     const MANUAL_GAMES = new Set(['SHALIMAR KING', 'SUPER GHAZIABAD']);
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
 
-    const RELEASE_MINUTES_IST = {
-      'SHALIMAR KING': 17 * 60,        // 05:00 PM
-      'FARIDABAD': 18 * 60,            // 06:00 PM
-      'SUPER GHAZIABAD': 20 * 60 + 10, // 08:10 PM
-      'GHAZIABAD': 22 * 60,            // 10:00 PM
-      'GALI': 23 * 60 + 25,            // 11:25 PM
-      'DESAWAR': 5 * 60                // 05:00 AM
-    };
-
-    function getISTMinutesNow() {
-      const now = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
-      }).format(new Date()).split(':').map(Number);
-      return now[0] * 60 + now[1];
-    }
-
-    function isXXWindowNow(key) {
-      const k = String(key || '').toUpperCase();
-      const cur = getISTMinutesNow();
-      if (k === 'DESAWAR') return cur < 5 * 60;
-      const rel = RELEASE_MINUTES_IST[k];
-      if (rel === undefined) return false;
-      const start = (rel - 60 + 1440) % 1440;
-      return start < rel ? (cur >= start && cur < rel) : (cur >= start || cur < rel);
-    }
-
     const FALLBACK = {
-      updatedAt: '2026-12-25T23:30:00+05:30',
+      updatedAt: '2026-12-26T19:56:00+05:30',
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'34', manual:true },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'71' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'85', today:'85', manual:true },
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'34', today:'52', manual:true },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'65' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'85', today:'XX', manual:true },
         { key:'GHAZIABAD', time:'10:00 PM', prev:'16', today:'16' },
         { key:'GALI', time:'11:25 PM', prev:'XX', today:'70' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'76', today:'76' }
+        { key:'DESAWAR', time:'05:00 AM', prev:'81', today:'76' }
       ],
       records: [
-        ['01','40','18','16','66','06','72'],['02','73','59','45','79','98','33'],['03','38','12','62','16','49','23'],
-        ['04','31','46','55','16','93','52'],['05','72','77','44','26','57','24'],['06','83','93','45','22','68','20'],
-        ['07','30','98','54','98','20','64'],['08','57','66','85','44','19','64'],['09','56','48','84','23','98','32'],
-        ['10','26','26','50','18','19','59'],['11','65','15','37','84','32','83'],['12','19','18','45','81','84','90'],
-        ['13','67','16','20','56','29','18'],['14','33','76','88','50','36','76'],['15','91','89','12','74','21','99'],
-        ['16','46','39','69','31','35','52'],['17','24','92','54','61','99','52'],['18','78','29','09','29','33','41'],
-        ['19','55','96','83','60','89','93'],['20','12','45','36','96','18','63'],['21','63','79','71','34','29','20'],
-        ['22','89','19','40','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
+        ['01','81','18','62','66','06','72'],['02','24','59','63','79','98','33'],['03','99','12','53','16','49','23'],
+        ['04','72','46','55','16','93','52'],['05','95','77','20','26','57','24'],['06','54','93','70','22','68','20'],
+        ['07','43','98','82','98','20','64'],['08','60','66','31','44','19','64'],['09','89','48','30','23','98','32'],
+        ['10','31','26','94','18','19','59'],['11','56','15','37','84','32','83'],['12','25','18','52','81','84','90'],
+        ['13','46','16','17','56','29','18'],['14','28','76','89','50','36','76'],['15','68','89','96','74','21','99'],
+        ['16','27','39','83','31','35','52'],['17','64','92','73','61','99','52'],['18','99','29','75','29','33','41'],
+        ['19','80','96','72','60','89','93'],['20','34','45','28','96','18','63'],['21','87','79','81','34','29','20'],
+        ['22','XX','19','XX','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
         ['25','34','71','85','16','70','76'],
-        ['26','XX','XX','XX','XX','XX','XX']
+        ['26','52','65','XX','16','70','76']
       ]
     };
 
@@ -310,12 +284,11 @@
         prevRow = [prev.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
         list.push(prevRow);
       }
+
       GAME_ORDER.forEach((name, idx) => {
         const g = gameMap.get(name);
         const cur = normalizeCell(prevRow[idx + 1]);
-        if (name === 'SHALIMAR KING' && g && isTwoDigit(g.today) && g.today !== '42') {
-          prevRow[idx + 1] = g.today;
-        } else if (name === 'GALI' && g && isTwoDigit(g.today) && cur === 'XX') {
+        if (name === 'GALI' && g && isTwoDigit(g.today) && cur === 'XX') {
           prevRow[idx + 1] = g.today;
         } else {
           prevRow[idx + 1] = cur;
@@ -363,21 +336,11 @@
       if (today.day === totalDays) {
         return GAME_ORDER.map(() => 'XX');
       }
-      const curMin = getISTMinutesNow();
       const todayRec = (records || []).find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day) || [];
 
       return GAME_ORDER.map((name, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === name) || { key: name };
         const recVal = normalizeCell(todayRec[idx + 1]);
-        const rel = RELEASE_MINUTES_IST[name];
-
-        if (name === 'DESAWAR') {
-          if (curMin >= 5 * 60) return 'XX';
-          return recVal;
-        }
-        if (rel !== undefined && curMin < rel) {
-          return 'XX';
-        }
         if (isManualGame(g)) {
           return isTwoDigit(g.today) ? g.today : recVal;
         }
@@ -398,11 +361,16 @@
       const GAMES = rawGames.map(g => {
         const keyUpper = String(g.key || '').toUpperCase();
         const idx = GAME_ORDER.indexOf(keyUpper);
-        const displayToday = isXXWindowNow(keyUpper)
-          ? 'XX'
-          : (isTwoDigit(g.today) ? g.today : (isTwoDigit(g.prev) ? g.prev : 'XX'));
+        const recTodayVal = (idx >= 0 && Array.isArray(RECORDS.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day)))
+          ? normalizeCell(RECORDS.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day)[idx + 1])
+          : 'XX';
+
+        const displayToday = isManualGame(g)
+          ? (isTwoDigit(g.today) ? g.today : recTodayVal)
+          : (isTwoDigit(g.today) ? g.today : recTodayVal);
+
         const prevColVal = idx >= 0 ? normalizeCell(prevRow[idx + 1]) : normalizeCell(g.prev);
-        const todayColVal = idx >= 0 ? todayColsOverride[idx] : (isTwoDigit(g.today) ? g.today : 'XX');
+        const todayColVal = idx >= 0 ? todayColsOverride[idx] : displayToday;
         return { ...g, displayToday, prevColVal, todayColVal };
       });
 
