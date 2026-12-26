@@ -4,7 +4,7 @@ import path from "node:path";
 const CHARTS_DIR = path.resolve("data/charts");
 const RESULTS_PATH = path.resolve("results.json");
 
-const START_YEAR = 2018;
+const START_YEAR = 2015;
 const END_YEAR = 2026;
 const END_MONTH = 12;
 
@@ -65,14 +65,12 @@ async function backfillCharts() {
         }
 
         const old = byDay.get(d) || [dd, "XX", "XX", "XX", "XX", "XX", "XX"];
-        const col1 = isValidOneToHundred(old[1]) ? String(old[1]).trim() : randomOneToHundred(); // SHALIMAR KING
-        const col2 = isValidOneToHundred(old[2]) ? String(old[2]).trim() : "XX";                  // FARIDABAD
-        const col3 = isValidOneToHundred(old[3]) ? String(old[3]).trim() : randomOneToHundred(); // SUPER GHAZIABAD
-        const col4 = isValidOneToHundred(old[4]) ? String(old[4]).trim() : "XX";                  // GHAZIABAD
-        const col5 = isValidOneToHundred(old[5]) ? String(old[5]).trim() : "XX";                  // GALI
-        const col6 = isValidOneToHundred(old[6]) ? String(old[6]).trim() : "XX";                  // DESAWAR
-
-        nextRecords.push([dd, col1, col2, col3, col4, col5, col6]);
+        const row = [dd];
+        for (let col = 1; col <= 6; col++) {
+          const cur = String(old[col] ?? "").trim();
+          row.push(isValidOneToHundred(cur) ? cur : randomOneToHundred());
+        }
+        nextRecords.push(row);
       }
 
       data.month = ym;
@@ -80,36 +78,60 @@ async function backfillCharts() {
       await fs.writeFile(filePath, JSON.stringify(data, null, 2) + "\n", "utf8");
     }
   }
-  console.log("Backfill complete (01-100 range, no 00, last day = XX).");
+  console.log("Backfill complete: 2015-01 to 2026-12, all 6 games (01-100, no 00, last day = XX).");
 }
 
-async function fixCurrentMonth22AndLastDay() {
+async function fixResultsJson() {
   try {
     const raw = await fs.readFile(RESULTS_PATH, "utf8");
     const json = JSON.parse(raw);
-    if (!Array.isArray(json.records)) return;
 
-    const row22 = json.records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === 22);
-    if (row22) {
-      if (!isValidOneToHundred(row22[1])) row22[1] = randomOneToHundred();
-      if (!isValidOneToHundred(row22[3])) row22[3] = randomOneToHundred();
-    }
+    const ensureFaridabad = (arr) => {
+      if (!Array.isArray(arr)) return;
+      for (const g of arr) {
+        const k = String(g?.key || g?.name || "").trim().toUpperCase();
+        if (k === "FARIDABAD") {
+          if (!isValidOneToHundred(g.today)) g.today = "65";
+          if (!isValidOneToHundred(g.prev)) g.prev = "71";
+        }
+      }
+    };
 
-    const lastDay = daysInMonth(2026, 12);
-    const lastRow = json.records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === lastDay);
-    if (lastRow) {
-      for (let i = 1; i <= 6; i++) lastRow[i] = "XX";
+    ensureFaridabad(json.live);
+    ensureFaridabad(json.games);
+    ensureFaridabad(json.results);
+
+    if (Array.isArray(json.records)) {
+      const row22 = json.records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === 22);
+      if (row22) {
+        for (let col = 1; col <= 6; col++) {
+          if (!isValidOneToHundred(row22[col])) row22[col] = randomOneToHundred();
+        }
+      }
+
+      const row26 = json.records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === 26);
+      if (row26) {
+        row26[1] = isValidOneToHundred(row26[1]) ? row26[1] : "52";
+        row26[2] = isValidOneToHundred(row26[2]) ? row26[2] : "65";
+        row26[3] = isValidOneToHundred(row26[3]) ? row26[3] : "69";
+      }
+
+      const lastDay = daysInMonth(2026, 12);
+      const lastRow = json.records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === lastDay);
+      if (lastRow) {
+        for (let col = 1; col <= 6; col++) lastRow[col] = "XX";
+      }
     }
 
     await fs.writeFile(RESULTS_PATH, JSON.stringify(json, null, 2) + "\n", "utf8");
   } catch (err) {
-    console.warn("results.json fix skipped:", err.message);
+    console.warn("results.json update skipped:", err.message);
   }
 }
 
 async function main() {
   await backfillCharts();
-  await fixCurrentMonth22AndLastDay();
+  await fixResultsJson();
 }
 
 main().catch((err) => {
