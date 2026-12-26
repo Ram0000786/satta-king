@@ -1,23 +1,29 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const SOURCE_URL = process.env.SOURCE_URL || "https://satta-king-fast.com/satta-king-online-result.php#mix-chart";
+const SOURCE_URL =
+  process.env.SOURCE_URL ||
+  "https://satta-king-fast.com/satta-king-online-result.php#mix-chart";
 const RESULTS_PATH = path.resolve("results.json");
 const SYNC_AUTO_TO_RECORDS = true;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-const GAME_DEFS = [
-  { key: "SHALIMAR KING", name: "SHALIMAR KING", time: "05:00 PM", aliases: ["SHALIMAR KING"] },
-  { key: "FARIDABAD", name: "FARIDABAD", time: "06:00 PM", aliases: ["FARIDABAD", "FRBD"] },
-  { key: "SUPER GHAZIABAD", name: "SUPER GHAZIABAD", time: "08:10 PM", aliases: ["SUPER GHAZIABAD"] },
-  { key: "GHAZIABAD", name: "GHAZIABAD", time: "10:00 PM", aliases: ["GHAZIABAD", "GZBD"] },
-  { key: "GALI", name: "GALI", time: "11:25 PM", aliases: ["GALI"] },
-  { key: "DESAWAR", name: "DESAWAR", time: "05:00 AM", aliases: ["DESAWAR", "DISAWAR", "DSWR"] }
-];
+// IST draw minutes since midnight for auto-sync gating
+const DRAW_TIME_MINUTES = {
+  FARIDABAD: 18 * 60,        // 06:00 PM
+  GHAZIABAD: 22 * 60,        // 10:00 PM
+  GALI: 23 * 60 + 25,        // 11:25 PM
+  DESAWAR: 5 * 60            // 05:00 AM
+};
 
-// इन शब्दों के साथ आने वाली दूसरी गेम्स को इग्नोर करने के लिए
-const EXCLUDE_PREFIX = "(?<!\\b(?:NEW|OLD|CHOTA|CHOTI|SUPER|MINI|GALI|DELHI|BOMBAY|PUNJAB|MATKA)\\s+)";
-const EXCLUDE_SUFFIX = "(?!\\s+(?:DIN|NIGHT|SUPER|BAZAR|BAZAAR|GOLD|SAAM|MIX|EXPRESS|KING|CITY|DAY)\\b)";
+const GAME_DEFS = [
+  { key: "SHALIMAR KING", name: "SHALIMAR KING", time: "05:00 PM" },
+  { key: "FARIDABAD", name: "FARIDABAD", time: "06:00 PM" },
+  { key: "SUPER GHAZIABAD", name: "SUPER GHAZIABAD", time: "08:10 PM" },
+  { key: "GHAZIABAD", name: "GHAZIABAD", time: "10:00 PM" },
+  { key: "GALI", name: "GALI", time: "11:25 PM" },
+  { key: "DESAWAR", name: "DESAWAR", time: "05:00 AM" }
+];
 
 function getISTDateInfo(offsetDays = 0) {
   const now = new Date(Date.now() + offsetDays * 86400000);
@@ -25,12 +31,24 @@ function getISTDateInfo(offsetDays = 0) {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
-    day: "2-digit"
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
   }).formatToParts(now);
-  const y = parts.find((p) => p.type === "year").value;
-  const m = parts.find((p) => p.type === "month").value;
-  const d = parts.find((p) => p.type === "day").value;
-  return { iso: `${y}-${m}-${d}`, dd: d, dayNum: Number(d) };
+
+  const get = (type) => parts.find((p) => p.type === type)?.value || "00";
+  const y = get("year");
+  const m = get("month");
+  const d = get("day");
+  const hh = Number(get("hour"));
+  const mm = Number(get("minute"));
+  return {
+    iso: `${y}-${m}-${d}`,
+    dd: d,
+    dayNum: Number(d),
+    minutesNow: hh * 60 + mm
+  };
 }
 
 function normalizeToken(raw) {
@@ -50,6 +68,16 @@ function isValidResultToken(tok) {
   return tok === "100" || /^\d{2}$/.test(tok);
 }
 
+function isDrawTimeReached(key, minutesNow) {
+  const target = DRAW_TIME_MINUTES[key];
+  if (typeof target !== "number") return false;
+  if (key === "DESAWAR") {
+    // Allow Desawar after 05:00 AM IST (and late-night window if posted)
+    return minutesNow >= target || minutesNow >= 23 * 60 + 30;
+  }
+  return minutesNow >= target;
+}
+
 function stripTags(html) {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -61,9 +89,8 @@ function stripTags(html) {
     .trim();
 }
 
-function parseMixChart(text, today) {
+function parseMixChartOnly(text, today) {
   const found = new Map();
-  // सिर्फ़ mix-chart हेडर के बाद वाला हिस्सा देखें ताकि ऊपर की लिस्ट से टकराव न हो
   const chartIdx = text.search(/DATE\s+DSWR\s+FRBD\s+GZBD\s+GALI/i);
   if (chartIdx === -1) return found;
 
@@ -73,39 +100,12 @@ function parseMixChart(text, today) {
     "i"
   );
   const m = chartSlice.match(rowRe);
-  if (m) {
-    found.set("DESAWAR", { today: normalizeToken(m[1]) });
-    found.set("FARIDABAD", { today: normalizeToken(m[2]) });
-    found.set("GHAZIABAD", { today: normalizeToken(m[3]) });
-    found.set("GALI", { today: normalizeToken(m[4]) });
-  }
-  return found;
-}
+  if (!m) return found;
 
-function parseSourceText(text, today) {
-  const found = parseMixChart(text, today);
-
-  for (const def of GAME_DEFS) {
-    if (MANUAL_KEYS.has(def.key)) continue;
-
-    for (const alias of def.aliases) {
-      const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      // exact game name + "at HH:MM AM/PM" पैटर्न से दूसरी मिलते-जुलते नाम वाली गेम्स को बाहर रखें
-      const re = new RegExp(
-        `${EXCLUDE_PREFIX}\\b${escaped}\\b${EXCLUDE_SUFFIX}[^\\dX-]{0,40}?at\\s+\\d{1,2}:\\d{2}\\s*(?:AM|PM)[^\\dX-]{0,40}?(100|\\d{1,2}|X{1,2}|-{2,})\\s+(100|\\d{1,2}|X{1,2}|-{2,})`,
-        "i"
-      );
-      const m = text.match(re);
-      if (m) {
-        const cur = found.get(def.key) || {};
-        found.set(def.key, {
-          prev: normalizeToken(m[1]),
-          today: isValidResultToken(cur.today) ? cur.today : normalizeToken(m[2])
-        });
-        break;
-      }
-    }
-  }
+  found.set("DESAWAR", normalizeToken(m[1]));
+  found.set("FARIDABAD", normalizeToken(m[2]));
+  found.set("GHAZIABAD", normalizeToken(m[3]));
+  found.set("GALI", normalizeToken(m[4]));
   return found;
 }
 
@@ -140,33 +140,39 @@ async function main() {
     });
     if (res.ok) {
       const html = await res.text();
-      scraped = parseSourceText(stripTags(html), today);
+      scraped = parseMixChartOnly(stripTags(html), today);
     }
   } catch (err) {
     console.warn("Source fetch warning:", err.message);
   }
 
   const nextGames = GAME_DEFS.map((def) => {
-    const s = scraped.get(def.key);
     const isManual = MANUAL_KEYS.has(def.key);
     const existingPrev = prevMap.get(def.key) || "XX";
     const existingToday = todayMap.get(def.key) || "XX";
-    const scrapedPrev = s?.prev ? normalizeToken(s.prev) : "XX";
-    const scrapedToday = s?.today ? normalizeToken(s.today) : "XX";
 
-    const prevVal = isValidResultToken(existingPrev)
-      ? existingPrev
-      : (isValidResultToken(scrapedPrev) ? scrapedPrev : existingPrev);
+    if (isManual) {
+      return {
+        key: def.key,
+        name: def.name,
+        time: def.time,
+        prev: existingPrev,
+        today: existingToday
+      };
+    }
 
-    const todayVal = isManual
-      ? existingToday
-      : (isValidResultToken(scrapedToday) ? scrapedToday : existingToday);
+    const scrapedToday = scraped.get(def.key) || "XX";
+    const timeOk = isDrawTimeReached(def.key, today.minutesNow);
+    const todayVal =
+      timeOk && isValidResultToken(scrapedToday)
+        ? scrapedToday
+        : existingToday;
 
     return {
       key: def.key,
       name: def.name,
       time: def.time,
-      prev: prevVal,
+      prev: existingPrev,
       today: todayVal
     };
   });
@@ -175,7 +181,9 @@ async function main() {
     ? existing.records.map((r) => (Array.isArray(r) ? [...r] : []))
     : [];
 
-  let todayRow = records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === today.dayNum);
+  let todayRow = records.find(
+    (r) => Number(String(r[0] || "").replace(/\D/g, "")) === today.dayNum
+  );
   if (!todayRow) {
     todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
     records.push(todayRow);
@@ -190,7 +198,11 @@ async function main() {
     });
   }
 
-  records.sort((a, b) => Number(String(a[0]).replace(/\D/g, "")) - Number(String(b[0]).replace(/\D/g, "")));
+  records.sort(
+    (a, b) =>
+      Number(String(a[0]).replace(/\D/g, "")) -
+      Number(String(b[0]).replace(/\D/g, ""))
+  );
 
   const output = {
     ...existing,
