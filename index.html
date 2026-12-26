@@ -218,18 +218,17 @@
     const MANUAL_GAMES = new Set(['SHALIMAR KING', 'SUPER GHAZIABAD']);
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
 
-    // Draw times in IST minutes from 00:00; XX starts 60m before (DESAWAR: 00:00-05:00)
     const RELEASE_MINUTES_IST = {
-      'SHALIMAR KING': 17 * 60,        // 05:00 PM -> XX from 04:00 PM
-      'FARIDABAD': 18 * 60,            // 06:00 PM -> XX from 05:00 PM
-      'SUPER GHAZIABAD': 20 * 60 + 10, // 08:10 PM -> XX from 07:10 PM
-      'GHAZIABAD': 22 * 60,            // 10:00 PM -> XX from 09:00 PM
-      'GALI': 23 * 60 + 25,            // 11:25 PM -> XX from 10:25 PM
-      'DESAWAR': 5 * 60                // 05:00 AM -> XX from 12:00 AM
+      'SHALIMAR KING': 17 * 60,        // 05:00 PM
+      'FARIDABAD': 18 * 60,            // 06:00 PM
+      'SUPER GHAZIABAD': 20 * 60 + 10, // 08:10 PM
+      'GHAZIABAD': 22 * 60,            // 10:00 PM
+      'GALI': 23 * 60 + 25,            // 11:25 PM
+      'DESAWAR': 5 * 60                // 05:00 AM
     };
 
     const FALLBACK = {
-      updatedAt: '2026-12-26T20:07:00+05:30',
+      updatedAt: '2026-12-26T20:13:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'34', today:'52', manual:true },
         { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'65' },
@@ -299,30 +298,20 @@
     }
 
     function resolveGameDisplayToday(keyUpper, game, prevRow, todayRow, nowMin) {
-      const prevVal = normalizeCell(prevRow ? prevRow[GAME_ORDER.indexOf(keyUpper) + 1] : game?.prev);
-      const recToday = normalizeCell(todayRow ? todayRow[GAME_ORDER.indexOf(keyUpper) + 1] : 'XX');
+      const idx = GAME_ORDER.indexOf(keyUpper);
+      const prevVal = normalizeCell(prevRow ? prevRow[idx + 1] : game?.prev);
+      const recToday = normalizeCell(todayRow ? todayRow[idx + 1] : 'XX');
       const gameToday = String(game?.today ?? '').trim().toUpperCase();
       const started = isXXWindowStarted(keyUpper, nowMin);
 
-      if (isManualGame(game)) {
-        if (gameToday === 'XX') return 'XX';
-        if (isTwoDigit(gameToday) && gameToday !== prevVal) return gameToday;
-        return started ? 'XX' : prevVal;
+      if (gameToday === 'XX') return 'XX';
+      if (isTwoDigit(gameToday)) {
+        if (keyUpper === 'DESAWAR' && nowMin < 5 * 60 && gameToday === prevVal) return 'XX';
+        return gameToday;
       }
-
-      if (keyUpper === 'DESAWAR') {
-        if (nowMin >= 5 * 60) return isTwoDigit(recToday) ? recToday : (isTwoDigit(gameToday) ? gameToday : prevVal);
-        if (isTwoDigit(gameToday) && gameToday !== prevVal) return gameToday;
-        return 'XX';
-      }
-
-      if (started) {
-        if (isTwoDigit(gameToday) && gameToday !== prevVal) return gameToday;
-        if (isTwoDigit(recToday) && recToday !== prevVal) return recToday;
-        return 'XX';
-      }
-
-      return prevVal;
+      if (isTwoDigit(recToday)) return recToday;
+      if (started) return 'XX';
+      return isManualGame(game) ? 'XX' : prevVal;
     }
 
     function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, todayColsOverride = null) {
