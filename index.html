@@ -245,14 +245,14 @@
     }
 
     const FALLBACK = {
-      updatedAt: '2026-12-24T23:30:00+05:30',
+      updatedAt: '2026-12-25T23:30:00+05:30',
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'42', manual:true },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'42', today:'71' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'68', today:'85', manual:true },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'53', today:'XX' },
-        { key:'GALI', time:'11:25 PM', prev:'57', today:'57' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'53', today:'81' }
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'42', today:'34', manual:true },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'71' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'85', today:'85', manual:true },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'16', today:'16' },
+        { key:'GALI', time:'11:25 PM', prev:'XX', today:'70' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'76', today:'76' }
       ],
       records: [
         ['01','40','18','16','66','06','72'],['02','73','59','45','79','98','33'],['03','38','12','62','16','49','23'],
@@ -263,7 +263,8 @@
         ['16','46','39','69','31','35','52'],['17','24','92','54','61','99','52'],['18','78','29','09','29','33','41'],
         ['19','55','96','83','60','89','93'],['20','12','45','36','96','18','63'],['21','63','79','71','34','29','20'],
         ['22','89','19','40','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
-        ['25','XX','XX','XX','XX','XX','XX']
+        ['25','42','71','85','16','70','76'],
+        ['26','XX','XX','XX','XX','XX','XX']
       ]
     };
 
@@ -317,9 +318,6 @@
           if (isTodayRow && Array.isArray(todayColsOverride) && todayColsOverride[idx]) return todayColsOverride[idx];
           const val = normalizeCell(rec[idx + 1]);
           if (d === 22 && (name === 'SHALIMAR KING' || name === 'SUPER GHAZIABAD') && val === 'XX') {
-            return randomTwoDigit(`${year}-${monthNum}-${dd}-${name}`);
-          }
-          if (d === 25 && name === 'GALI' && val === 'XX') {
             return randomTwoDigit(`${year}-${monthNum}-${dd}-${name}`);
           }
           return val;
