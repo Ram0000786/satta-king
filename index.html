@@ -22,12 +22,13 @@
     @keyframes run { 0%{transform:translateX(0)} 100%{transform:translateX(-100%)} }
     .wrap { width:100%; max-width:1140px; margin:14px auto; padding:0 8px 44px; }
     .disc { background:#ffffff; border:3px dashed #dc2626; border-left:9px solid #dc2626; padding:10px 12px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:700; margin-bottom:14px; overflow-wrap:anywhere; }
-    .ribbon { background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); text-align:center; padding:10px 8px; font-size:clamp(12px,3.5vw,15px); letter-spacing:0.8px; border:3px solid #0f172a; border-bottom:0; overflow-wrap:anywhere; }
+    .ribbon { background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); text-align:center; padding:10px 8px; font-size:clamp(12px,3.5vw,15px); letter-spacing:0.8px; border:3px solid #0f172a; border-bottom:0; overflow-wrap:anywhere; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; padding:10px; background:var(--cream); border:3px solid #0f172a; margin-bottom:16px; }
     .card { background:var(--white); border:3px solid #0f172a; border-radius:6px; padding:10px 6px; text-align:center; box-shadow:4px 4px 0 #eab308; min-width:0; }
     .cname { font-size:13px; color:#0f172a; overflow-wrap:anywhere; }
     .ctime { font-family:"Trebuchet MS",Arial,sans-serif; font-size:11px; font-weight:900; color:#475569; }
     .live { display:inline-block; margin-top:5px; background:var(--red); color:#fff; font-family:"Trebuchet MS",Arial,sans-serif; font-size:10px; font-weight:900; padding:2px 7px; border-radius:3px; animation:pulse 0.9s infinite; }
+    .ribbon .live { margin-top:0; }
     .live::before { content:"LIVE "; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
     .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:30px; line-height:1.15; padding:6px 0; letter-spacing:2px; }
@@ -92,7 +93,7 @@
   <div class="ticker"><div class="ticker-inner" id="tickerInner"></div></div>
   <div class="wrap">
     <div class="disc">DISCLAIMER: Independent informational &amp; chart-record board only. Not affiliated with any entity mentioned. Users are solely responsible for complying with applicable laws.</div>
-    <div class="ribbon">LIVE RESULT BOARD</div>
+    <div class="ribbon"><span class="live"></span> LIVE RESULT BOARD</div>
     <div class="grid" id="cards"></div>
 
     <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
@@ -121,11 +122,10 @@
         <tbody id="chart"></tbody>
       </table>
     </div>
-    <div class="archive-status" id="monthlyShortBar" style="margin:-8px 0 16px;">SK, FRBD, SGZB, GZBD, GALI, DSWR</div>
 
     <div class="ribbon" style="margin-top:16px;">FREQUENTLY ASKED QUESTIONS (FAQ)</div>
     <div class="faq-box" id="faqList">
-      <div class="faq-item open">
+      <div class="faq-item">
         <button class="faq-q" type="button">When are live results updated?</button>
         <div class="faq-a">
           Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.
@@ -203,17 +203,8 @@
 
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
 
-    const RELEASE_MINUTES_IST = {
-      'SHALIMAR KING': 17 * 60,        // 05:00 PM
-      'FARIDABAD': 18 * 60,            // 06:00 PM
-      'SUPER GHAZIABAD': 20 * 60 + 10, // 08:10 PM
-      'GHAZIABAD': 22 * 60,            // 10:00 PM
-      'GALI': 23 * 60 + 25,            // 11:25 PM
-      'DESAWAR': 5 * 60                // 05:00 AM
-    };
-
     const FALLBACK = {
-      updatedAt: '2026-12-26T20:51:00+05:30',
+      updatedAt: '2026-12-26T21:04:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'34', today:'52', manual:true },
         { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'65' },
@@ -237,15 +228,14 @@
     };
 
     let LIVE_DATA = null;
-    const isTwoDigit = v => /^\d{2}$/.test(String(v ?? '').trim());
+    const isValidToken = v => /^(\d{2}|XX|--)$/.test(String(v ?? '').trim().toUpperCase());
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
       const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
       const [y, m, day] = iso.split('-').map(Number);
-      const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).split(':').map(Number);
       const monthLong = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'long' }).format(d).toUpperCase();
-      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), minutes: hm[0] * 60 + hm[1], monthLong };
+      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong };
     }
 
     function daysInMonth(year, monthNum) {
@@ -254,22 +244,13 @@
 
     function normalizeCell(val) {
       const s = String(val ?? '').trim().toUpperCase();
-      return isTwoDigit(s) ? s : 'XX';
+      if (s === '--') return '--';
+      if (/^\d{2}$/.test(s)) return s;
+      return 'XX';
     }
 
-    function isXXWindowStarted(keyUpper, nowMin) {
-      if (keyUpper === 'DESAWAR') return nowMin >= 0 && nowMin < 5 * 60;
-      const rel = RELEASE_MINUTES_IST[keyUpper];
-      if (rel === undefined) return false;
-      const start = (rel - 60 + 1440) % 1440;
-      return start < rel ? (nowMin >= start && nowMin < rel) : (nowMin >= start || nowMin < rel);
-    }
-
-    function getSyncedRecords(records, today, prev) {
+    function getSyncedRecords(records, today) {
       const list = Array.isArray(records) ? records.map(r => Array.isArray(r) ? [...r] : []) : [];
-      if (!list.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === prev.day)) {
-        list.push([prev.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
-      }
       let todayRow = list.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day);
       if (!todayRow) {
         todayRow = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
@@ -278,17 +259,16 @@
       return { records: list, todayRow };
     }
 
-    function resolveGameDisplayToday(keyUpper, game, todayRow, nowMin) {
+    function resolveGameDisplayToday(keyUpper, game, todayRow) {
       const idx = GAME_ORDER.indexOf(keyUpper);
-      const recToday = normalizeCell(todayRow ? todayRow[idx + 1] : 'XX');
+      const recToday = todayRow ? String(todayRow[idx + 1] ?? '').trim().toUpperCase() : '';
       const gameToday = String(game?.today ?? '').trim().toUpperCase();
-      if (gameToday === 'XX') return 'XX';
-      if (isTwoDigit(gameToday)) return gameToday;
-      if (isTwoDigit(recToday)) return recToday;
-      return isXXWindowStarted(keyUpper, nowMin) ? 'XX' : 'XX';
+      if (isValidToken(gameToday)) return normalizeCell(gameToday);
+      if (isValidToken(recToday)) return normalizeCell(recToday);
+      return 'XX';
     }
 
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, todayColsOverride = null) {
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, todayColsOverride = null, isCurrentMonth = false) {
       const totalDays = daysInMonth(year, monthNum);
       const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
       const byDay = new Map();
@@ -299,13 +279,13 @@
       const rows = [];
       for (let d = 1; d <= limitDay; d++) {
         const dd = String(d).padStart(2, '0');
-        const isLastDayOfMonth = (d === totalDays);
+        const isLastDayOfCurrentMonth = isCurrentMonth && (d === totalDays);
         const isTodayRow = highlightDay === d;
         const rowClass = isTodayRow ? 'today-row' : '';
         const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
         const cols = GAME_ORDER.map((name, idx) => {
-          if (isLastDayOfMonth) return 'XX';
-          if (isTodayRow && Array.isArray(todayColsOverride) && todayColsOverride[idx]) return todayColsOverride[idx];
+          if (isLastDayOfCurrentMonth) return 'XX';
+          if (isTodayRow && Array.isArray(todayColsOverride) && todayColsOverride[idx]) return normalizeCell(todayColsOverride[idx]);
           return normalizeCell(rec[idx + 1]);
         });
         rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
@@ -318,7 +298,7 @@
       if (today.day === totalDays) return GAME_ORDER.map(() => 'XX');
       return GAME_ORDER.map((keyUpper) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper };
-        return resolveGameDisplayToday(keyUpper, g, todayRow, today.minutes);
+        return resolveGameDisplayToday(keyUpper, g, todayRow);
       });
     }
 
@@ -327,9 +307,8 @@
       const rawGames = (data && Array.isArray(data.games) && data.games.length) ? data.games : FALLBACK.games;
       const rawRecords = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
       const today = getISTParts(0);
-      const prev = getISTParts(-1);
       const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
-      const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today, prev);
+      const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today);
       const todayColsOverride = buildTodayColsOverride(rawGames, todayRow, today);
 
       const GAMES = GAME_ORDER.map((keyUpper, idx) => {
@@ -341,7 +320,7 @@
       document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
       document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
       document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
-      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, todayColsOverride);
+      renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, todayColsOverride, true);
       document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
     }
 
@@ -368,11 +347,10 @@
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
         const nowIST = getISTParts(0);
-        const prevIST = getISTParts(-1);
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : [];
-        const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST, prevIST);
+        const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST);
         const todayColsOverride = buildTodayColsOverride(rawGames, todayRow, nowIST);
-        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, todayColsOverride);
+        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, todayColsOverride, true);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
       }
@@ -380,15 +358,15 @@
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
         const data = await res.json();
-        renderChartRows(year, Number(month), data.records || [], null, null, null);
+        renderChartRows(year, Number(month), data.records || [], null, null, null, false);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
       } catch {
         if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
-          renderChartRows(year, Number(month), LIVE_DATA.archives[ym], null, null, null);
+          renderChartRows(year, Number(month), LIVE_DATA.archives[ym], null, null, null, false);
           statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
           return;
         }
-        renderChartRows(year, Number(month), [], null, null, null);
+        renderChartRows(year, Number(month), [], null, null, null, false);
         statusEl.textContent = `No archive file for ${mName} ${year}`;
       }
     }
