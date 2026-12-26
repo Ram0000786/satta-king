@@ -228,7 +228,7 @@
     };
 
     const FALLBACK = {
-      updatedAt: '2026-12-26T20:13:00+05:30',
+      updatedAt: '2026-12-26T20:17:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'34', today:'52', manual:true },
         { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'65' },
@@ -304,14 +304,13 @@
       const gameToday = String(game?.today ?? '').trim().toUpperCase();
       const started = isXXWindowStarted(keyUpper, nowMin);
 
-      if (gameToday === 'XX') return 'XX';
       if (isTwoDigit(gameToday)) {
         if (keyUpper === 'DESAWAR' && nowMin < 5 * 60 && gameToday === prevVal) return 'XX';
         return gameToday;
       }
       if (isTwoDigit(recToday)) return recToday;
       if (started) return 'XX';
-      return isManualGame(game) ? 'XX' : prevVal;
+      return prevVal;
     }
 
     function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, todayColsOverride = null) {
