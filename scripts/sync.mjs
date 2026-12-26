@@ -8,14 +8,6 @@ const RESULTS_PATH = path.resolve("results.json");
 const SYNC_AUTO_TO_RECORDS = true;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-// IST draw minutes since midnight for auto-sync gating
-const DRAW_TIME_MINUTES = {
-  FARIDABAD: 18 * 60,        // 06:00 PM
-  GHAZIABAD: 22 * 60,        // 10:00 PM
-  GALI: 23 * 60 + 25,        // 11:25 PM
-  DESAWAR: 5 * 60            // 05:00 AM
-};
-
 const GAME_DEFS = [
   { key: "SHALIMAR KING", name: "SHALIMAR KING", time: "05:00 PM" },
   { key: "FARIDABAD", name: "FARIDABAD", time: "06:00 PM" },
@@ -41,14 +33,9 @@ function getISTDateInfo(offsetDays = 0) {
   const y = get("year");
   const m = get("month");
   const d = get("day");
-  const hh = Number(get("hour"));
-  const mm = Number(get("minute"));
-  return {
-    iso: `${y}-${m}-${d}`,
-    dd: d,
-    dayNum: Number(d),
-    minutesNow: hh * 60 + mm
-  };
+  const hour = Number(get("hour")) % 24;
+  const minute = Number(get("minute"));
+  return { iso: `${y}-${m}-${d}`, dd: d, dayNum: Number(d), hour, minute };
 }
 
 function normalizeToken(raw) {
@@ -64,19 +51,6 @@ function normalizeToken(raw) {
   return "XX";
 }
 
-function isValidResultToken(tok) {
-  return tok === "100" || /^\d{2}$/.test(tok);
-}
-
-function isDrawTimeReached(key, minutesNow) {
-  const target = DRAW_TIME_MINUTES[key];
-  if (typeof target !== "number") return false;
-  if (key === "DESAWAR") {
-    return minutesNow >= target || minutesNow >= 23 * 60 + 30;
-  }
-  return minutesNow >= target;
-}
-
 function cleanCell(html) {
   return html
     .replace(/<[^>]+>/g, " ")
@@ -88,7 +62,9 @@ function cleanCell(html) {
 
 function parseMixChartHtml(html, today) {
   const found = new Map();
-  const trMatches = html.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
+  const idx = html.search(/id=["']?mix-chart["']?|DATE[\s\S]{0,120}?DSWR/i);
+  const slice = idx !== -1 ? html.slice(idx) : html;
+  const trMatches = slice.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
 
   for (const tr of trMatches) {
     const tdMatches = [...tr.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(
@@ -99,16 +75,11 @@ function parseMixChartHtml(html, today) {
     const dayCell = tdMatches[0].replace(/\D/g, "");
     if (Number(dayCell) !== today.dayNum) continue;
 
-    // Expected order in mix-chart: DATE, DSWR, FRBD, GZBD, GALI
-    const dswr = normalizeToken(tdMatches[1]);
-    const frbd = normalizeToken(tdMatches[2]);
-    const gzbd = normalizeToken(tdMatches[3]);
-    const gali = normalizeToken(tdMatches[4]);
-
-    found.set("DESAWAR", dswr);
-    found.set("FARIDABAD", frbd);
-    found.set("GHAZIABAD", gzbd);
-    found.set("GALI", gali);
+    // mix-chart order: DATE, DSWR, FRBD, GZBD, GALI
+    found.set("DESAWAR", normalizeToken(tdMatches[1]));
+    found.set("FARIDABAD", normalizeToken(tdMatches[2]));
+    found.set("GHAZIABAD", normalizeToken(tdMatches[3]));
+    found.set("GALI", normalizeToken(tdMatches[4]));
     break;
   }
 
@@ -152,6 +123,8 @@ async function main() {
     console.warn("Source fetch warning:", err.message);
   }
 
+  const galiTimeReached = today.hour > 23 || (today.hour === 23 && today.minute >= 25);
+
   const nextGames = GAME_DEFS.map((def) => {
     const isManual = MANUAL_KEYS.has(def.key);
     const existingPrev = prevMap.get(def.key) || "XX";
@@ -167,13 +140,14 @@ async function main() {
       };
     }
 
-    const scrapedToday = scraped.get(def.key) || "XX";
-    const timeOk = isDrawTimeReached(def.key, today.minutesNow);
-    const todayVal =
-      timeOk && isValidResultToken(scrapedToday)
-        ? scrapedToday
-        : existingToday;
+    let todayVal = scraped.has(def.key) ? scraped.get(def.key) : "XX";
 
+    // Gali ka 11:25 PM se pehle XX rakho; uske baad mix-chart jo de (XX ya number) wahi
+    if (def.key === "GALI" && !galiTimeReached) {
+      todayVal = "XX";
+    }
+
+    // Desawar: mix-chart mein jo 26 tarikh ka aaya hai (76 ya XX) wahi mirror karo
     return {
       key: def.key,
       name: def.name,
@@ -198,7 +172,7 @@ async function main() {
 
   if (SYNC_AUTO_TO_RECORDS) {
     nextGames.forEach((g, idx) => {
-      if (!MANUAL_KEYS.has(g.key) && isValidResultToken(g.today)) {
+      if (!MANUAL_KEYS.has(g.key)) {
         todayRow[idx + 1] = g.today;
       }
     });
