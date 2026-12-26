@@ -398,8 +398,7 @@
       const GAMES = rawGames.map(g => {
         const keyUpper = String(g.key || '').toUpperCase();
         const idx = GAME_ORDER.indexOf(keyUpper);
-        const hasActual = isTwoDigit(g.today) && g.today !== g.prev;
-        const displayToday = isXXWindowNow(keyUpper) && !hasActual
+        const displayToday = isXXWindowNow(keyUpper)
           ? 'XX'
           : (isTwoDigit(g.today) ? g.today : (isTwoDigit(g.prev) ? g.prev : 'XX'));
         const prevColVal = idx >= 0 ? normalizeCell(prevRow[idx + 1]) : normalizeCell(g.prev);
