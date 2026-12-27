@@ -1,165 +1,137 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - Update Protected Games</title>
+  <title>Admin Panel — All 6 Games (results.json Generator)</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #111; color: #fff; padding: 20px; }
-    .box { max-width: 420px; margin: 30px auto; background: #1e1e1e; padding: 20px; border-radius: 10px; border: 1px solid #333; }
-    h2 { margin-top: 0; color: #ffc107; text-align: center; }
-    label { display: block; margin-top: 12px; font-size: 14px; color: #ccc; }
-    input { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #444; background: #2a2a2a; color: #fff; box-sizing: border-box; font-size: 15px; }
-    button { width: 100%; padding: 12px; margin-top: 18px; background: #28a745; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #218838; }
-    #status { margin-top: 15px; font-size: 14px; text-align: center; word-break: break-word; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .wrap { max-width: 920px; margin: auto; background: #1e293b; padding: 20px; border-radius: 12px; }
+    h1 { margin: 0 0 16px; font-size: 20px; color: #f8fafc; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
+    .card h3 { margin: 0 0 8px; font-size: 14px; color: #fbbf24; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-top: 6px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600; background: #22c55e; color: #052e16; }
+    button.sec { background: #38bdf8; color: #082f49; }
+    textarea { width: 100%; height: 260px; margin-top: 14px; background: #020617; color: #86efac; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-family: monospace; font-size: 12px; box-sizing: border-box; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>1-Click Update</h2>
+  <div class="wrap">
+    <h1>Admin Panel — 6 Games (results.json)</h1>
+    <div class="row" style="margin-top:0; margin-bottom:14px;">
+      <label style="margin:0;">Date (YYYY-MM-DD): <input id="dateInput" type="text" value="2026-12-27" style="width:140px;display:inline-block;"></label>
+      <label style="margin:0;">Prev Date: <input id="prevDateInput" type="text" value="2026-12-26" style="width:140px;display:inline-block;"></label>
+      <label style="margin:0;">Chart Day (27): <input id="dayInput" type="text" value="27" style="width:70px;display:inline-block;"></label>
+    </div>
 
-    <label>GitHub Token (1 baar daalna hai, save ho jayega)</label>
-    <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxx" />
+    <div class="grid" id="gamesGrid"></div>
 
-    <label>Date (Day of Month, jaise 26)</label>
-    <input type="number" id="day" min="1" max="31" />
+    <div class="row">
+      <button onclick="generateJson()">Generate results.json</button>
+      <button class="sec" onclick="copyJson()">Copy JSON</button>
+      <button class="sec" onclick="downloadJson()">Download results.json</button>
+    </div>
 
-    <label>SHALIMAR KING</label>
-    <input type="text" id="shalimar" placeholder="e.g. 52 ya XX" />
-
-    <label>SUPER GHAZIABAD</label>
-    <input type="text" id="superGzb" placeholder="e.g. 69 ya XX" />
-
-    <button id="saveBtn" onclick="saveResults()">Save & Update Live Site</button>
-    <div id="status"></div>
+    <textarea id="output" placeholder="यहाँ तैयार results.json आएगा..."></textarea>
   </div>
 
   <script>
-    const OWNER = "Ram0000786";
-    const REPO = "satta-king";
-    const FILE_PATH = "results.json";
-    const BRANCH = "main";
+    const GAMES = [
+      { key: "SHALIMAR KING", time: "05:00 PM", prev: "52", today: "XX" },
+      { key: "FARIDABAD", time: "06:00 PM", prev: "65", today: "XX" },
+      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "69", today: "XX" },
+      { key: "GHAZIABAD", time: "10:00 PM", prev: "30", today: "XX" },
+      { key: "GALI", time: "11:25 PM", prev: "42", today: "XX" },
+      { key: "DESAWAR", time: "05:00 AM", prev: "91", today: "XX" }
+    ];
 
-    const istNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-    document.getElementById("day").value = istNow.getDate();
-    const savedToken = localStorage.getItem("gh_satta_token");
-    if (savedToken) document.getElementById("token").value = savedToken;
+    const BASE_RECORDS = [
+      ["01","XX","XX","XX","XX","XX","XX"],["02","XX","XX","XX","XX","XX","XX"],["03","XX","XX","XX","XX","XX","XX"],
+      ["04","XX","XX","XX","XX","XX","XX"],["05","XX","XX","XX","XX","XX","XX"],["06","XX","XX","XX","XX","XX","XX"],
+      ["07","XX","XX","XX","XX","XX","XX"],["08","XX","XX","XX","XX","XX","XX"],["09","XX","89","XX","48","30","23"],
+      ["10","XX","31","XX","26","94","18"],["11","XX","56","XX","15","37","81"],["12","XX","25","XX","18","52","56"],
+      ["13","XX","46","XX","16","89","50"],["14","XX","28","XX","76","96","74"],["15","XX","68","XX","89","96","31"],
+      ["16","XX","27","XX","39","83","35"],["17","XX","64","XX","92","73","61"],["18","XX","99","XX","29","75","29"],
+      ["19","XX","80","XX","96","72","60"],["20","XX","34","XX","45","28","96"],["21","XX","87","XX","79","81","34"],
+      ["22","XX","47","XX","19","83","96"],["23","XX","42","XX","22","68","57"],["24","XX","42","XX","42","68","53"],
+      ["25","XX","34","XX","71","85","16"],["26","52","65","69","30","42","91"]
+    ];
 
-    function normalizeVal(v) {
+    const grid = document.getElementById("gamesGrid");
+    GAMES.forEach((g, i) => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <h3>${g.key} (${g.time})</h3>
+        <label>Prev (26)</label>
+        <input id="prev_${i}" value="${g.prev}" maxlength="3" />
+        <label>Today (27 — खाली/XX रहने दें जब तक न आए)</label>
+        <input id="today_${i}" value="${g.today}" maxlength="3" />
+      `;
+      grid.appendChild(div);
+    });
+
+    function norm(v) {
       const s = String(v || "").trim().toUpperCase();
-      if (!s) return "";
+      if (!s || s === "X") return "XX";
+      if (s === "100") return "100";
       if (/^\d{1,2}$/.test(s)) return s.padStart(2, "0");
-      if (s === "XX" || s === "--" || s === "-") return "XX";
-      return null;
+      return "XX";
     }
 
-    function authHeader(token) {
-      return token.startsWith("github_pat_") ? `Bearer ${token}` : `token ${token}`;
-    }
+    function buildData() {
+      const items = GAMES.map((g, i) => ({
+        key: g.key,
+        name: g.key,
+        time: g.time,
+        prev: norm(document.getElementById(`prev_${i}`).value),
+        today: norm(document.getElementById(`today_${i}`).value)
+      }));
 
-    async function saveResults() {
-      const btn = document.getElementById("saveBtn");
-      const statusEl = document.getElementById("status");
-      const token = document.getElementById("token").value.trim();
-      const dayNum = Number(document.getElementById("day").value.trim());
-      const shalimar = normalizeVal(document.getElementById("shalimar").value);
-      const superGzb = normalizeVal(document.getElementById("superGzb").value);
+      const day = String(document.getElementById("dayInput").value || "27").padStart(2, "0");
+      const todayRow = [day, ...items.map(x => x.today)];
+      const records = [...BASE_RECORDS.filter(r => r[0] !== day), todayRow];
 
-      if (!token) {
-        statusEl.style.color = "#ff6b6b";
-        statusEl.innerText = "Pehle GitHub Token daalo.";
-        return;
-      }
-      if (!Number.isInteger(dayNum) || dayNum < 1 || dayNum > 31) {
-        statusEl.style.color = "#ff6b6b";
-        statusEl.innerText = "Sahi Date (1 se 31) daalo.";
-        return;
-      }
-      if (shalimar === null || superGzb === null) {
-        statusEl.style.color = "#ff6b6b";
-        statusEl.innerText = "Sirf 2-digit number ya XX daalo.";
-        return;
-      }
-      if (!shalimar && !superGzb) {
-        statusEl.style.color = "#ff6b6b";
-        statusEl.innerText = "Kam se kam ek game ka number ya XX daalo.";
-        return;
-      }
-
-      localStorage.setItem("gh_satta_token", token);
-      btn.disabled = true;
-      statusEl.style.color = "#ffc107";
-      statusEl.innerText = "Updating results.json...";
-
-      try {
-        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}?ref=${encodeURIComponent(BRANCH)}`;
-        const getRes = await fetch(apiUrl, {
-          headers: { Authorization: authHeader(token), Accept: "application/vnd.github.v3+json" }
-        });
-
-        if (!getRes.ok) throw new Error("Token galat hai ya repo access nahi mila (" + getRes.status + ")");
-        const fileData = await getRes.json();
-        const sha = fileData.sha;
-        const json = JSON.parse(atob(fileData.content.replace(/\n/g, "")));
-
-        const updateSection = (arr) => {
-          if (!Array.isArray(arr)) return;
-          arr.forEach(g => {
-            const key = String(g.key || g.name || "").trim().toUpperCase();
-            if (key === "SHALIMAR KING" && shalimar) g.today = shalimar;
-            if (key === "SUPER GHAZIABAD" && superGzb) g.today = superGzb;
-          });
-        };
-
-        updateSection(json.live);
-        updateSection(json.games);
-        updateSection(json.results);
-
-        const dd = String(dayNum).padStart(2, "0");
-        if (!Array.isArray(json.records)) json.records = [];
-        let row = json.records.find(r => Number(String(r[0]).replace(/\D/g, "")) === dayNum);
-        if (!row) {
-          row = [dd, "XX", "XX", "XX", "XX", "XX", "XX"];
-          json.records.push(row);
+      return {
+        date: document.getElementById("dateInput").value.trim() || "2026-12-27",
+        live: items,
+        games: items,
+        results: items,
+        records,
+        _meta: {
+          lastSyncedAt: new Date().toISOString(),
+          prevDate: document.getElementById("prevDateInput").value.trim() || "2026-12-26",
+          resetBeforeMinutes: 60,
+          recordsLinkedToLive: true
         }
-        row[0] = dd;
-        if (shalimar) row[1] = shalimar;
-        if (superGzb) row[3] = superGzb;
-
-        json.records.sort((a, b) => Number(a[0]) - Number(b[0]));
-
-        const updatedContent = btoa(unescape(encodeURIComponent(JSON.stringify(json, null, 2) + "\n")));
-
-        const putRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
-          method: "PUT",
-          headers: {
-            Authorization: authHeader(token),
-            Accept: "application/vnd.github.v3+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: `Admin update for day ${dd}`,
-            content: updatedContent,
-            sha: sha,
-            branch: BRANCH
-          })
-        });
-
-        if (!putRes.ok) {
-          const errText = await putRes.text();
-          throw new Error("Save failed (" + putRes.status + "): " + errText.slice(0, 120));
-        }
-
-        statusEl.style.color = "#4ade80";
-        statusEl.innerText = "Done! Teeno jagah + records update ho gaya. 30-60 sec baad Ctrl+F5 karo.";
-      } catch (err) {
-        statusEl.style.color = "#ff6b6b";
-        statusEl.innerText = "Error: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
+      };
     }
+
+    function generateJson() {
+      document.getElementById("output").value = JSON.stringify(buildData(), null, 2);
+    }
+
+    function copyJson() {
+      const ta = document.getElementById("output");
+      if (!ta.value) generateJson();
+      ta.select();
+      document.execCommand("copy");
+    }
+
+    function downloadJson() {
+      const data = JSON.stringify(buildData(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "results.json";
+      a.click();
+    }
+
+    generateJson();
   </script>
 </body>
 </html>
