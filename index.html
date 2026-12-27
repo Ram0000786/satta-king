@@ -269,50 +269,29 @@
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    // Har game ke liye: agle din ka XX-lock kab shuru hota hai
     function getResetMinsForGame(keyUpper) {
-      if (keyUpper === 'DESAWAR') return 0; // Aaj raat 12:00 AM ke baad XX
+      if (keyUpper === 'DESAWAR') return 0;
       const hm = DRAW_TIMES_IST[keyUpper];
       if (!hm) return null;
-      return (hm[0] * 60 + hm[1]) - 60; // Draw time se 1 ghanta pehle
+      return (hm[0] * 60 + hm[1]) - 60;
     }
 
     function resolveLiveDisplay(game, istNow, dataDate) {
       const keyUpper = String(game?.key || '').toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
       const t = String(game?.today ?? '').trim().toUpperCase();
-      const p = String(game?.prev ?? '').trim().toUpperCase();
+      const totalDays = daysInMonth(istNow.year, istNow.monthIdx + 1);
 
-      // 1. Agar aaj ki date ka valid `today` number admin/JSON mein aa chuka hai, to wahi dikhao
+      if (istNow.day === totalDays) return 'XX';
       if (rawDate === istNow.dateKey && isValidResultToken(t)) {
         return normalizeCell(t);
       }
+      if (keyUpper === 'DESAWAR') return 'XX';
 
-      // 2. Desawar: aaj subah ka result (today ya prev) raat 12:00 AM tak dikhega; 12:00 AM ke baad XX
-      if (keyUpper === 'DESAWAR') {
-        if (istNow.minutesOfDay < 0) return 'XX';
-        if (rawDate === istNow.dateKey && isValidResultToken(p)) return normalizeCell(p);
+      const resetMins = getResetMinsForGame(keyUpper);
+      if (resetMins !== null && istNow.minutesOfDay >= resetMins) {
         return 'XX';
       }
-
-      // 3. Baaki games: agle din apne reset time (draw - 60 min) ke baad XX lock
-      const resetMins = getResetMinsForGame(keyUpper);
-      const yesterday = getISTParts(-1);
-      if (rawDate === yesterday.dateKey && isValidResultToken(p)) {
-        if (resetMins !== null && istNow.minutesOfDay >= resetMins) {
-          return 'XX';
-        }
-        return normalizeCell(p);
-      }
-
-      // Agar data aaj ki date ka hai aur `today` XX hai, to reset time ke baad XX
-      if (rawDate === istNow.dateKey) {
-        if (resetMins !== null && istNow.minutesOfDay >= resetMins) {
-          return 'XX';
-        }
-        if (isValidResultToken(p)) return normalizeCell(p);
-      }
-
       return 'XX';
     }
 
