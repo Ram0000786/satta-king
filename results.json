@@ -366,19 +366,10 @@
       "30",
       "42",
       "91"
-    ],
-    [
-      "27",
-      "52",
-      "65",
-      "69",
-      "30",
-      "42",
-      "91"
     ]
   ],
   "_meta": {
-    "lastSyncedAt": "2026-12-27T05:59:48.955Z",
+    "lastSyncedAt": "2026-12-27T06:08:53.520Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
