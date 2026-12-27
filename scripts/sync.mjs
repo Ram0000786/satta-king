@@ -159,7 +159,7 @@ async function main() {
       rawToday = "XX";
     }
 
-    // Jab tak aaj ka naya number na aaye, live board par kal wala (prev) dikhao
+    // Live board: jab tak aaj ka number na aaye, kal wala (prev) dikhao
     const displayToday = isValidResultToken(rawToday) ? rawToday : finalPrev;
 
     return {
@@ -172,18 +172,18 @@ async function main() {
     };
   });
 
+  // Duplicate/stale today rows hata kar fresh row banao (26 ka data 27 mein copy nahi hoga)
   const records = Array.isArray(existing.records)
-    ? existing.records.map((r) => (Array.isArray(r) ? [...r] : []))
+    ? existing.records
+        .filter(
+          (r) =>
+            Array.isArray(r) &&
+            Number(String(r[0] || "").replace(/\D/g, "")) !== today.dayNum
+        )
+        .map((r) => [...r])
     : [];
 
-  let todayRow = records.find(
-    (r) => Number(String(r[0] || "").replace(/\D/g, "")) === today.dayNum
-  );
-  if (!todayRow) {
-    todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
-    records.push(todayRow);
-  }
-  todayRow[0] = today.dd;
+  const todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
 
   if (SYNC_AUTO_TO_RECORDS) {
     nextGames.forEach((g, idx) => {
@@ -192,6 +192,8 @@ async function main() {
       }
     });
   }
+
+  records.push(todayRow);
 
   records.sort(
     (a, b) =>
