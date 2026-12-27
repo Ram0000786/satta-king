@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SHALIMARKINGSATTA.COM</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=29" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=29" />
-  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=29" />
-  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=29" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=31" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=31" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=31" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=31" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
@@ -86,7 +86,7 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=29" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=29';}else{this.style.display='none';}" />
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=31" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=31';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
@@ -117,7 +117,7 @@
             <th>SUPER GHAZIABAD</th>
             <th>GHAZIABAD</th>
             <th>GALI</th>
-            <th>DESAWER</th>
+            <th>DESAWAR</th>
           </tr>
         </thead>
         <tbody id="chart"></tbody>
@@ -213,52 +213,15 @@
     };
 
     const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
-    const XX_LOCK_KEY = 'rk_xx_lock_v1';
-
-    const FALLBACK = {
-      updatedAt: '2026-12-27T17:20:00+05:30',
-      games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'52', today:'05', manual:true },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'XX' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'69', today:'XX', manual:true },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'XX' },
-        { key:'GALI', time:'11:25 PM', prev:'42', today:'XX' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'XX' }
-      ],
-      records: [
-        ['01','47','18','19','66','06','72'],
-        ['02','15','59','88','79','98','33'],
-        ['03','73','12','51','16','49','23'],
-        ['04','39','46','26','93','57','52'],
-        ['05','85','77','62','22','68','24'],
-        ['06','22','93','79','98','20','70'],
-        ['07','61','96','14','44','19','64'],
-        ['08','94','66','45','23','58','72'],
-        ['09','41','48','73','18','37','59'],
-        ['10','19','26','64','84','19','83'],
-        ['11','83','15','27','81','64','50'],
-        ['12','58','18','90','56','36','59'],
-        ['13','12','16','35','50','29','76'],
-        ['14','77','76','61','74','21','99'],
-        ['15','39','89','84','31','09','52'],
-        ['16','24','39','55','61','37','52'],
-        ['17','92','82','18','29','89','11'],
-        ['18','67','29','43','60','92','93'],
-        ['19','14','96','78','29','72','20'],
-        ['20','86','45','21','13','28','10'],
-        ['21','53','79','66','96','81','53'],
-        ['22','09','19','38','57','83','81'],
-        ['23','74','22','82','57','68','75'],
-        ['24','33','53','17','56','68','81'],
-        ['25','60','71','49','70','85','75'],
-        ['26','52','65','69','30','42','91'],
-        ['27','05','XX','XX','XX','XX','XX']
-      ]
-    };
-
-    let LIVE_DATA = null;
-    let ACTIVE_ARCHIVE_YM = null;
     const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
+
+    function normalizeCell(val) {
+      const s = String(val ?? '').trim().toUpperCase();
+      if (s === '100') return '100';
+      if (s === '--') return '--';
+      if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0');
+      return 'XX';
+    }
 
     function readLocalArchives() {
       try {
@@ -277,24 +240,6 @@
       } catch {}
     }
 
-    function readXXLocks() {
-      try {
-        return JSON.parse(localStorage.getItem(XX_LOCK_KEY) || '{}') || {};
-      } catch {
-        return {};
-      }
-    }
-
-    function setXXLock(dateKey, gameKey, locked) {
-      try {
-        const locks = readXXLocks();
-        locks[dateKey] = locks[dateKey] || {};
-        if (locked) locks[dateKey][gameKey] = true;
-        else delete locks[dateKey][gameKey];
-        localStorage.setItem(XX_LOCK_KEY, JSON.stringify(locks));
-      } catch {}
-    }
-
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
       const parts = new Intl.DateTimeFormat('en-GB', {
@@ -309,28 +254,66 @@
       const hour = Number(map.hour);
       const minute = Number(map.minute);
       const monthLong = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'long' }).format(d).toUpperCase();
-      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, minutesOfDay: hour * 60 + minute };
+      return {
+        year: y,
+        monthIdx: m - 1,
+        day,
+        dd: String(day).padStart(2, '0'),
+        dateKey: `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+        monthLong,
+        minutesOfDay: hour * 60 + minute
+      };
     }
 
     function daysInMonth(year, monthNum) {
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function normalizeCell(val) {
-      const s = String(val ?? '').trim().toUpperCase();
-      if (s === '100') return '100';
-      if (s === '--') return '--';
-      if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0');
-      return 'XX';
+    // Har game ke liye: agle din ka XX-lock kab shuru hota hai
+    function getResetMinsForGame(keyUpper) {
+      if (keyUpper === 'DESAWAR') return 0; // Aaj raat 12:00 AM ke baad XX
+      const hm = DRAW_TIMES_IST[keyUpper];
+      if (!hm) return null;
+      return (hm[0] * 60 + hm[1]) - 60; // Draw time se 1 ghanta pehle
     }
 
-    function isInResetWindow(keyUpper, istNow) {
-      if (keyUpper === 'DESAWAR') return false;
-      const hm = DRAW_TIMES_IST[keyUpper];
-      if (!hm) return false;
-      const drawMins = hm[0] * 60 + hm[1];
-      const resetMins = drawMins - 60;
-      return istNow.minutesOfDay >= resetMins && istNow.minutesOfDay < drawMins;
+    function resolveLiveDisplay(game, istNow, dataDate) {
+      const keyUpper = String(game?.key || '').toUpperCase();
+      const rawDate = String(game?.date || dataDate || '').slice(0, 10);
+      const t = String(game?.today ?? '').trim().toUpperCase();
+      const p = String(game?.prev ?? '').trim().toUpperCase();
+
+      // 1. Agar aaj ki date ka valid `today` number admin/JSON mein aa chuka hai, to wahi dikhao
+      if (rawDate === istNow.dateKey && isValidResultToken(t)) {
+        return normalizeCell(t);
+      }
+
+      // 2. Desawar: aaj subah ka result (today ya prev) raat 12:00 AM tak dikhega; 12:00 AM ke baad XX
+      if (keyUpper === 'DESAWAR') {
+        if (istNow.minutesOfDay < 0) return 'XX';
+        if (rawDate === istNow.dateKey && isValidResultToken(p)) return normalizeCell(p);
+        return 'XX';
+      }
+
+      // 3. Baaki games: agle din apne reset time (draw - 60 min) ke baad XX lock
+      const resetMins = getResetMinsForGame(keyUpper);
+      const yesterday = getISTParts(-1);
+      if (rawDate === yesterday.dateKey && isValidResultToken(p)) {
+        if (resetMins !== null && istNow.minutesOfDay >= resetMins) {
+          return 'XX';
+        }
+        return normalizeCell(p);
+      }
+
+      // Agar data aaj ki date ka hai aur `today` XX hai, to reset time ke baad XX
+      if (rawDate === istNow.dateKey) {
+        if (resetMins !== null && istNow.minutesOfDay >= resetMins) {
+          return 'XX';
+        }
+        if (isValidResultToken(p)) return normalizeCell(p);
+      }
+
+      return 'XX';
     }
 
     function getSyncedRecords(records, today) {
@@ -343,44 +326,16 @@
       return { records: list, todayRow };
     }
 
-    function resolveLiveDisplay(game, istNow, dataDate) {
-      const keyUpper = String(game?.key || '').toUpperCase();
-      const dateKey = `${istNow.year}-${String(istNow.monthIdx + 1).padStart(2, '0')}-${istNow.dd}`;
-      const isDataToday = !dataDate || String(dataDate).slice(0, 10) === dateKey;
-      const t = String(game?.today ?? '').trim().toUpperCase();
-
-      if (isDataToday && isValidResultToken(t)) {
-        setXXLock(dateKey, keyUpper, false);
-        return normalizeCell(t);
-      }
-
-      if (isInResetWindow(keyUpper, istNow)) {
-        setXXLock(dateKey, keyUpper, true);
-        return 'XX';
-      }
-
-      const locks = readXXLocks();
-      if (locks[dateKey] && locks[dateKey][keyUpper]) {
-        return 'XX';
-      }
-
-      const p = String(game?.prev ?? '').trim().toUpperCase();
-      if (isValidResultToken(p)) return normalizeCell(p);
-      return 'XX';
-    }
-
     function buildLinkedTodayRow(rawGames, todayRow, today, dataDate) {
       const totalDays = daysInMonth(today.year, today.monthIdx + 1);
       const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
       if (today.day === totalDays) return row;
 
-      const dateKey = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}-${today.dd}`;
-      const isDataToday = !dataDate || String(dataDate).slice(0, 10) === dateKey;
-
       GAME_ORDER.forEach((keyUpper, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper);
+        const rawDate = String(g?.date || dataDate || '').slice(0, 10);
         const t = String(g?.today ?? '').trim().toUpperCase();
-        if (isDataToday && isValidResultToken(t)) {
+        if (rawDate === today.dateKey && isValidResultToken(t)) {
           row[idx + 1] = normalizeCell(t);
         } else {
           row[idx + 1] = 'XX';
@@ -415,6 +370,22 @@
       }
       document.getElementById('chart').innerHTML = rows.join('');
     }
+
+    const FALLBACK = {
+      date: '2026-12-27',
+      games: [
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'05' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'14' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'69', today:'XX' },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'XX' },
+        { key:'GALI', time:'11:25 PM', prev:'42', today:'XX' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'XX' }
+      ],
+      records: []
+    };
+
+    let LIVE_DATA = null;
+    let ACTIVE_ARCHIVE_YM = null;
 
     function renderBoard(data, updateChart = true) {
       LIVE_DATA = data;
@@ -464,7 +435,7 @@
     const refreshBtn = document.getElementById('rk-refresh');
     const statusEl = document.getElementById('rk-archive-status');
     const istNow = getISTParts(0);
-    for (let y = Math.max(2026, istNow.year); y >= 2015; y--) {
+    for (let y = Math.max(2027, istNow.year + 1); y >= 2015; y--) {
       const opt = document.createElement('option');
       opt.value = String(y);
       opt.textContent = String(y);
