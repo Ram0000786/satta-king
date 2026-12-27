@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SHALIMARKINGSATTA.COM</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=1" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=1" />
-  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=1" />
-  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=27" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=27" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=27" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=27" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
@@ -86,7 +86,7 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=25" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=25';}else{this.style.display='none';}" />
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=27" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=27';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
@@ -212,8 +212,11 @@
       'DESAWAR': [5, 0]
     };
 
+    const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
+    const XX_LOCK_KEY = 'rk_xx_lock_v1';
+
     const FALLBACK = {
-      updatedAt: '2026-12-27T12:19:00+05:30',
+      updatedAt: '2026-12-27T17:09:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'52', today:'XX', manual:true },
         { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'XX' },
@@ -257,6 +260,41 @@
     let ACTIVE_ARCHIVE_YM = null;
     const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
 
+    function readLocalArchives() {
+      try {
+        return JSON.parse(localStorage.getItem(ARCHIVE_CACHE_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalArchive(ym, records) {
+      if (!ym || !Array.isArray(records) || !records.length) return;
+      try {
+        const store = readLocalArchives();
+        store[ym] = records;
+        localStorage.setItem(ARCHIVE_CACHE_KEY, JSON.stringify(store));
+      } catch {}
+    }
+
+    function readXXLocks() {
+      try {
+        return JSON.parse(localStorage.getItem(XX_LOCK_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function setXXLock(dateKey, gameKey, locked) {
+      try {
+        const locks = readXXLocks();
+        locks[dateKey] = locks[dateKey] || {};
+        if (locked) locks[dateKey][gameKey] = true;
+        else delete locks[dateKey][gameKey];
+        localStorage.setItem(XX_LOCK_KEY, JSON.stringify(locks));
+      } catch {}
+    }
+
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
       const parts = new Intl.DateTimeFormat('en-GB', {
@@ -286,10 +324,8 @@
       return 'XX';
     }
 
-    function isExpiredForReset(keyUpper, istNow) {
-      if (keyUpper === 'DESAWAR') {
-        return false;
-      }
+    function isInResetWindow(keyUpper, istNow) {
+      if (keyUpper === 'DESAWAR') return false;
       const hm = DRAW_TIMES_IST[keyUpper];
       if (!hm) return false;
       const drawMins = hm[0] * 60 + hm[1];
@@ -307,29 +343,48 @@
       return { records: list, todayRow };
     }
 
-    function resolveLiveDisplay(game, istNow) {
+    function resolveLiveDisplay(game, istNow, dataDate) {
       const keyUpper = String(game?.key || '').toUpperCase();
+      const dateKey = `${istNow.year}-${String(istNow.monthIdx + 1).padStart(2, '0')}-${istNow.dd}`;
+      const isDataToday = !dataDate || String(dataDate).slice(0, 10) === dateKey;
       const t = String(game?.today ?? '').trim().toUpperCase();
-      if (isValidResultToken(t)) return normalizeCell(t);
-      if (isExpiredForReset(keyUpper, istNow)) return 'XX';
+
+      if (isDataToday && isValidResultToken(t)) {
+        setXXLock(dateKey, keyUpper, false);
+        return normalizeCell(t);
+      }
+
+      if (isInResetWindow(keyUpper, istNow)) {
+        setXXLock(dateKey, keyUpper, true);
+        return 'XX';
+      }
+
+      const locks = readXXLocks();
+      if (locks[dateKey] && locks[dateKey][keyUpper]) {
+        return 'XX';
+      }
+
+      if (isDataToday && t === 'XX') {
+        return 'XX';
+      }
+
       const p = String(game?.prev ?? '').trim().toUpperCase();
       if (isValidResultToken(p)) return normalizeCell(p);
       return 'XX';
     }
 
-    function buildLinkedTodayRow(rawGames, todayRow, today) {
+    function buildLinkedTodayRow(rawGames, todayRow, today, dataDate) {
       const totalDays = daysInMonth(today.year, today.monthIdx + 1);
       const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
       if (today.day === totalDays) return row;
 
       GAME_ORDER.forEach((keyUpper, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper);
-        const t = String(g?.today ?? '').trim().toUpperCase();
-        if (isValidResultToken(t)) {
-          row[idx + 1] = normalizeCell(t);
+        const displayVal = resolveLiveDisplay(g, today, dataDate);
+        if (isValidResultToken(displayVal)) {
+          row[idx + 1] = displayVal;
         } else {
-          const recVal = normalizeCell(todayRow?.[idx + 1]);
-          row[idx + 1] = isValidResultToken(recVal) ? recVal : 'XX';
+          row[idx + 1] = 'XX';
         }
       });
       return row;
@@ -372,17 +427,30 @@
       const rawRecords = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
       const today = getISTParts(0);
       const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
+      const dataDate = data?.date || data?.updatedAt || '';
       const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today);
-      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today);
+      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today, dataDate);
+
+      if (data && data.archives && typeof data.archives === 'object') {
+        Object.entries(data.archives).forEach(([k, v]) => {
+          if (Array.isArray(v) && v.length) saveLocalArchive(k, v);
+        });
+      }
 
       const GAMES = GAME_ORDER.map((keyUpper) => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
-        const displayToday = resolveLiveDisplay(g, today);
+        const displayToday = resolveLiveDisplay(g, today, dataDate);
         return { ...g, key: keyUpper, displayToday };
       });
 
       document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
       document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
+
+      const syncedForCache = RECORDS.map(r => {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        return dNum === today.day ? linkedTodayRow : r;
+      });
+      saveLocalArchive(ym, syncedForCache);
 
       if (updateChart && !ACTIVE_ARCHIVE_YM) {
         document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
@@ -418,8 +486,9 @@
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
         const nowIST = getISTParts(0);
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : (Array.isArray(LIVE_DATA.live) ? LIVE_DATA.live : []);
+        const dataDate = LIVE_DATA?.date || LIVE_DATA?.updatedAt || '';
         const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST);
-        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST);
+        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST, dataDate);
         renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, linkedTodayRow, true);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
@@ -434,6 +503,12 @@
         if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
           renderChartRows(year, Number(month), LIVE_DATA.archives[ym], null, null, null, false);
           statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
+          return;
+        }
+        const localStore = readLocalArchives();
+        if (Array.isArray(localStore[ym]) && localStore[ym].length) {
+          renderChartRows(year, Number(month), localStore[ym], null, null, null, false);
+          statusEl.textContent = `Showing ${mName} ${year} (browser saved archive)`;
           return;
         }
         renderChartRows(year, Number(month), [], null, null, null, false);
