@@ -204,14 +204,14 @@
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
 
     const FALLBACK = {
-      updatedAt: '2026-12-26T21:40:00+05:30',
+      updatedAt: '2026-12-27T09:59:00+05:30',
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'34', today:'52', manual:true },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'71', today:'65' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'85', today:'69', manual:true },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'16', today:'XX' },
-        { key:'GALI', time:'11:25 PM', prev:'70', today:'XX' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'76', today:'XX' }
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'52', today:'XX', manual:true },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'XX' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'69', today:'XX', manual:true },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'XX' },
+        { key:'GALI', time:'11:25 PM', prev:'42', today:'XX' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'XX' }
       ],
       records: [
         ['01','81','18','62','66','06','72'],['02','24','59','63','79','98','33'],['03','99','12','53','16','49','23'],
@@ -223,13 +223,14 @@
         ['19','80','96','72','60','89','93'],['20','34','45','28','96','18','63'],['21','87','79','81','34','29','20'],
         ['22','47','19','83','96','13','10'],['23','42','22','68','57','56','53'],['24','42','42','68','53','57','81'],
         ['25','34','71','85','16','70','76'],
-        ['26','52','65','69','XX','XX','XX']
+        ['26','52','65','69','30','42','91'],
+        ['27','XX','XX','XX','XX','XX','XX']
       ]
     };
 
     let LIVE_DATA = null;
     let ACTIVE_ARCHIVE_YM = null;
-    const isValidToken = v => /^(100|\d{2}|XX|--)$/.test(String(v ?? '').trim().toUpperCase());
+    const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
 
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
@@ -261,16 +262,33 @@
       return { records: list, todayRow };
     }
 
-    function resolveGameDisplayToday(keyUpper, game, todayRow) {
-      const idx = GAME_ORDER.indexOf(keyUpper);
-      const recToday = todayRow ? String(todayRow[idx + 1] ?? '').trim().toUpperCase() : '';
-      const gameToday = String(game?.today ?? '').trim().toUpperCase();
-      if (isValidToken(gameToday)) return normalizeCell(gameToday);
-      if (isValidToken(recToday)) return normalizeCell(recToday);
-      return 'XX';
+    // Live board display: naya valid result ho to wahi, warna XX (prev se kabhi overwrite nahi)
+    function resolveLiveDisplay(game) {
+      const t = String(game?.today ?? '').trim().toUpperCase();
+      return isValidResultToken(t) ? normalizeCell(t) : 'XX';
     }
 
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, todayColsOverride = null, isCurrentMonth = false) {
+    // Monthly chart ki aaj ki row ko live board se link rakho:
+    // agar live mein naya valid result hai to wahi, warna XX (prev kabhi copy nahi hoga)
+    function buildLinkedTodayRow(rawGames, todayRow, today) {
+      const totalDays = daysInMonth(today.year, today.monthIdx + 1);
+      const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
+      if (today.day === totalDays) return row;
+
+      GAME_ORDER.forEach((keyUpper, idx) => {
+        const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper);
+        const liveVal = resolveLiveDisplay(g);
+        if (isValidResultToken(liveVal)) {
+          row[idx + 1] = liveVal;
+        } else {
+          const recVal = normalizeCell(todayRow?.[idx + 1]);
+          row[idx + 1] = isValidResultToken(recVal) ? recVal : 'XX';
+        }
+      });
+      return row;
+    }
+
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, linkedTodayRow = null, isCurrentMonth = false) {
       const totalDays = daysInMonth(year, monthNum);
       const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
       const byDay = new Map();
@@ -284,24 +302,17 @@
         const isLastDayOfCurrentMonth = isCurrentMonth && (d === totalDays);
         const isTodayRow = highlightDay === d;
         const rowClass = isTodayRow ? 'today-row' : '';
-        const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-        const cols = GAME_ORDER.map((name, idx) => {
+        const rec = (isTodayRow && Array.isArray(linkedTodayRow))
+          ? linkedTodayRow
+          : (byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
+
+        const cols = GAME_ORDER.map((_, idx) => {
           if (isLastDayOfCurrentMonth) return 'XX';
-          if (isTodayRow && Array.isArray(todayColsOverride) && todayColsOverride[idx]) return normalizeCell(todayColsOverride[idx]);
           return normalizeCell(rec[idx + 1]);
         });
         rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
       }
       document.getElementById('chart').innerHTML = rows.join('');
-    }
-
-    function buildTodayColsOverride(rawGames, todayRow, today) {
-      const totalDays = daysInMonth(today.year, today.monthIdx + 1);
-      if (today.day === totalDays) return GAME_ORDER.map(() => 'XX');
-      return GAME_ORDER.map((keyUpper) => {
-        const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper };
-        return resolveGameDisplayToday(keyUpper, g, todayRow);
-      });
     }
 
     function renderBoard(data, updateChart = true) {
@@ -311,11 +322,11 @@
       const today = getISTParts(0);
       const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
       const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today);
-      const todayColsOverride = buildTodayColsOverride(rawGames, todayRow, today);
+      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today);
 
-      const GAMES = GAME_ORDER.map((keyUpper, idx) => {
+      const GAMES = GAME_ORDER.map((keyUpper) => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
-        const displayToday = todayColsOverride[idx];
+        const displayToday = resolveLiveDisplay(g);
         return { ...g, key: keyUpper, displayToday };
       });
 
@@ -324,7 +335,7 @@
 
       if (updateChart && !ACTIVE_ARCHIVE_YM) {
         document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
-        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, todayColsOverride, true);
+        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, linkedTodayRow, true);
         document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
       }
     }
@@ -357,8 +368,8 @@
         const nowIST = getISTParts(0);
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : [];
         const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST);
-        const todayColsOverride = buildTodayColsOverride(rawGames, todayRow, nowIST);
-        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, todayColsOverride, true);
+        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST);
+        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, linkedTodayRow, true);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
       }
