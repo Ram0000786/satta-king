@@ -6,9 +6,9 @@
   <title>SHALIMARKINGSATTA.COM — Live Result Board &amp; Monthly Chart</title>
 
   <!-- Favicon / Tab Logo -->
-  <link rel="icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=1" />
-  <link rel="shortcut icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=1" />
-  <link rel="apple-touch-icon" href="./Gemini_Generated_Image_afedefdef849036c.png?v=1" />
+  <link rel="icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=2" />
+  <link rel="shortcut icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=2" />
+  <link rel="apple-touch-icon" href="./Gemini_Generated_Image_afedefdef849036c.png?v=2" />
 
   <style>
     :root {
@@ -29,11 +29,11 @@
       color: var(--text);
     }
 
-    /* Header Banner */
+    /* Header Banner - no box around logo */
     .site-header {
       background: linear-gradient(90deg, #eab308, #facc15, #eab308);
       border-bottom: 3px solid var(--navy);
-      padding: 10px 16px;
+      padding: 8px 14px;
     }
     .site-brand {
       max-width: 1120px;
@@ -41,17 +41,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
     }
     .site-logo {
-      height: 54px;
-      width: 54px;
+      height: 58px;
+      width: auto;
+      max-width: 68px;
       object-fit: contain;
       flex-shrink: 0;
-      border-radius: 8px;
-      background: #0b2c63;
-      padding: 2px;
-      border: 2px solid var(--navy);
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      mix-blend-mode: multiply;
+      transform: scale(1.22);
+      transform-origin: center;
     }
     .site-title {
       margin: 0;
@@ -246,6 +250,14 @@
       border-top: 2px solid var(--border);
       border-bottom: 2px solid var(--border);
     }
+
+    @media (max-width: 600px) {
+      .site-logo {
+        height: 46px;
+        max-width: 56px;
+        transform: scale(1.18);
+      }
+    }
   </style>
 </head>
 <body>
@@ -254,7 +266,7 @@
     <div class="site-brand">
       <img
         class="site-logo"
-        src="./Gemini_Generated_Image_afedefdef849036c.png?v=1"
+        src="./Gemini_Generated_Image_afedefdef849036c.png?v=2"
         alt="SKS Logo"
       />
       <h1 class="site-title">SHALIMARKINGSATTA.COM</h1>
@@ -340,7 +352,6 @@
     function isWithinResetWindow(game, istDate, resetMinutes = 60) {
       const nowMins = istDate.getHours() * 60 + istDate.getMinutes();
       if (game.key === "DESAWAR") {
-        // Midnight 12:00 AM reset window for Desawar
         return nowMins >= 0 && nowMins < 60;
       }
       const drawMins = game.drawHour * 60 + game.drawMin;
