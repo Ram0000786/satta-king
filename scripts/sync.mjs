@@ -51,6 +51,10 @@ function normalizeToken(raw) {
   return "XX";
 }
 
+function isValidResultToken(tok) {
+  return tok === "100" || /^\d{2}$/.test(tok);
+}
+
 function cleanCell(html) {
   return html
     .replace(/<[^>]+>/g, " ")
@@ -60,8 +64,9 @@ function cleanCell(html) {
     .trim();
 }
 
-function parseMixChartHtml(html, today) {
-  const found = new Map();
+function parseMixChartHtml(html, todayDayNum, prevDayNum) {
+  const todayFound = new Map();
+  const prevFound = new Map();
   const idx = html.search(/id=["']?mix-chart["']?|DATE[\s\S]{0,120}?DSWR/i);
   const slice = idx !== -1 ? html.slice(idx) : html;
   const trMatches = slice.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
@@ -72,18 +77,21 @@ function parseMixChartHtml(html, today) {
     );
     if (tdMatches.length < 5) continue;
 
-    const dayCell = tdMatches[0].replace(/\D/g, "");
-    if (Number(dayCell) !== today.dayNum) continue;
-
-    // mix-chart order: DATE, DSWR, FRBD, GZBD, GALI
-    found.set("DESAWAR", normalizeToken(tdMatches[1]));
-    found.set("FARIDABAD", normalizeToken(tdMatches[2]));
-    found.set("GHAZIABAD", normalizeToken(tdMatches[3]));
-    found.set("GALI", normalizeToken(tdMatches[4]));
-    break;
+    const dayNum = Number(tdMatches[0].replace(/\D/g, ""));
+    if (dayNum === todayDayNum) {
+      todayFound.set("DESAWAR", normalizeToken(tdMatches[1]));
+      todayFound.set("FARIDABAD", normalizeToken(tdMatches[2]));
+      todayFound.set("GHAZIABAD", normalizeToken(tdMatches[3]));
+      todayFound.set("GALI", normalizeToken(tdMatches[4]));
+    } else if (dayNum === prevDayNum) {
+      prevFound.set("DESAWAR", normalizeToken(tdMatches[1]));
+      prevFound.set("FARIDABAD", normalizeToken(tdMatches[2]));
+      prevFound.set("GHAZIABAD", normalizeToken(tdMatches[3]));
+      prevFound.set("GALI", normalizeToken(tdMatches[4]));
+    }
   }
 
-  return found;
+  return { todayFound, prevFound };
 }
 
 async function main() {
@@ -110,14 +118,17 @@ async function main() {
     }
   }
 
-  let scraped = new Map();
+  let todayFound = new Map();
+  let prevFound = new Map();
   try {
     const res = await fetch(SOURCE_URL, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; SattaChartSync/1.0)" }
     });
     if (res.ok) {
       const html = await res.text();
-      scraped = parseMixChartHtml(html, today);
+      const parsed = parseMixChartHtml(html, today.dayNum, prev.dayNum);
+      todayFound = parsed.todayFound;
+      prevFound = parsed.prevFound;
     }
   } catch (err) {
     console.warn("Source fetch warning:", err.message);
@@ -140,17 +151,24 @@ async function main() {
       };
     }
 
-    let todayVal = scraped.has(def.key) ? scraped.get(def.key) : "XX";
+    const scrapedPrev = prevFound.get(def.key) || "XX";
+    const finalPrev = isValidResultToken(scrapedPrev) ? scrapedPrev : existingPrev;
+
+    let rawToday = todayFound.has(def.key) ? todayFound.get(def.key) : "XX";
     if (def.key === "GALI" && !galiTimeReached) {
-      todayVal = "XX";
+      rawToday = "XX";
     }
+
+    // Jab tak aaj ka naya number na aaye, live board par kal wala (prev) dikhao
+    const displayToday = isValidResultToken(rawToday) ? rawToday : finalPrev;
 
     return {
       key: def.key,
       name: def.name,
       time: def.time,
-      prev: existingPrev,
-      today: todayVal
+      prev: finalPrev,
+      today: displayToday,
+      _chartToday: rawToday
     };
   });
 
@@ -170,7 +188,7 @@ async function main() {
   if (SYNC_AUTO_TO_RECORDS) {
     nextGames.forEach((g, idx) => {
       if (!MANUAL_KEYS.has(g.key)) {
-        todayRow[idx + 1] = g.today;
+        todayRow[idx + 1] = g._chartToday;
       }
     });
   }
@@ -181,12 +199,14 @@ async function main() {
       Number(String(b[0]).replace(/\D/g, ""))
   );
 
+  const cleanGames = nextGames.map(({ _chartToday, ...rest }) => rest);
+
   const output = {
     ...existing,
     date: today.iso,
-    live: nextGames.map((g) => ({ ...g })),
-    games: nextGames.map((g) => ({ ...g })),
-    results: nextGames.map((g) => ({ ...g })),
+    live: cleanGames.map((g) => ({ ...g })),
+    games: cleanGames.map((g) => ({ ...g })),
+    results: cleanGames.map((g) => ({ ...g })),
     records,
     _meta: {
       ...(existing._meta || {}),
@@ -196,7 +216,7 @@ async function main() {
   };
 
   await fs.writeFile(RESULTS_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
-  console.log("Synced results.json for", today.iso, Object.fromEntries(scraped));
+  console.log("Synced results.json for", today.iso, Object.fromEntries(todayFound));
 }
 
 main().catch((err) => {
