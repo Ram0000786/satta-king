@@ -7,25 +7,25 @@ const SOURCE_URL =
 const RESULTS_PATH = path.resolve("results.json");
 const SYNC_AUTO_TO_RECORDS = true;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
-
-// Only keep 26 Dec fallback if mix-chart has XX
-const DATE_OVERRIDES = {
-  "2026-12-26": {
-    FARIDABAD: "65",
-    GHAZIABAD: "30",
-    GALI: "42",
-    DESAWAR: "76"
-  }
-};
+const RESET_BEFORE_MINUTES = 60; // गेम टाइम से 1 घंटा पहले लाइव बोर्ड XX
 
 const GAME_DEFS = [
-  { key: "SHALIMAR KING", name: "SHALIMAR KING", time: "05:00 PM" },
-  { key: "FARIDABAD", name: "FARIDABAD", time: "06:00 PM" },
-  { key: "SUPER GHAZIABAD", name: "SUPER GHAZIABAD", time: "08:10 PM" },
-  { key: "GHAZIABAD", name: "GHAZIABAD", time: "10:00 PM" },
-  { key: "GALI", name: "GALI", time: "11:25 PM" },
-  { key: "DESAWAR", name: "DESAWAR", time: "05:00 AM" }
+  { key: "SHALIMAR KING", name: "SHALIMAR KING", minutes: 17 * 60 },      // 05:00 PM
+  { key: "FARIDABAD", name: "FARIDABAD", minutes: 18 * 60 },            // 06:00 PM
+  { key: "SUPER GHAZIABAD", name: "SUPER GHAZIABAD", minutes: 20 * 60 + 10 }, // 08:10 PM
+  { key: "GHAZIABAD", name: "GHAZIABAD", minutes: 22 * 60 },            // 10:00 PM
+  { key: "GALI", name: "GALI", minutes: 23 * 60 + 25 },                 // 11:25 PM
+  { key: "DESAWAR", name: "DESAWAR", minutes: 5 * 60 }                  // 05:00 AM
 ];
+
+function formatTime(mins) {
+  const m = ((mins % 1440) + 1440) % 1440;
+  const h24 = Math.floor(m / 60);
+  const mm = String(m % 60).padStart(2, "0");
+  const ampm = h24 >= 12 ? "PM" : "AM";
+  const h12 = String(h24 % 12 || 12).padStart(2, "0");
+  return `${h12}:${mm} ${ampm}`;
+}
 
 function getISTDateInfo(offsetDays = 0) {
   const now = new Date(Date.now() + offsetDays * 86400000);
@@ -45,7 +45,12 @@ function getISTDateInfo(offsetDays = 0) {
   const d = get("day");
   const hour = Number(get("hour")) % 24;
   const minute = Number(get("minute"));
-  return { iso: `${y}-${m}-${d}`, dd: d, dayNum: Number(d), hour, minute };
+  return {
+    iso: `${y}-${m}-${d}`,
+    dd: d,
+    dayNum: Number(d),
+    minsNow: hour * 60 + minute
+  };
 }
 
 function normalizeToken(raw) {
@@ -100,16 +105,16 @@ function parseMixChartHtml(html, todayDayNum, prevDayNum) {
       prevFound.set("GALI", normalizeToken(tdMatches[4]));
     }
   }
-
   return { todayFound, prevFound };
 }
 
-function pickAutoValue(key, scrapedMap, overridesMap, fallback = "XX") {
-  const scraped = scrapedMap.get(key);
-  if (isValidResultToken(scraped)) return scraped;
-  const override = overridesMap[key];
-  if (isValidResultToken(override)) return override;
-  return fallback;
+function isInResetWindow(minsNow, gameMinutes) {
+  // गेम टाइम से RESET_BEFORE_MINUTES पहले से गेम टाइम तक (अगले दिन के 05:00 AM वाले के लिए handle)
+  const resetStart = (gameMinutes - RESET_BEFORE_MINUTES + 1440) % 1440;
+  if (resetStart <= gameMinutes) {
+    return minsNow >= resetStart && minsNow < gameMinutes;
+  }
+  return minsNow >= resetStart || minsNow < gameMinutes;
 }
 
 async function main() {
@@ -120,9 +125,7 @@ async function main() {
   try {
     const raw = await fs.readFile(RESULTS_PATH, "utf8");
     existing = JSON.parse(raw);
-  } catch {
-    // start fresh if missing
-  }
+  } catch {}
 
   const prevMap = new Map();
   const todayMap = new Map();
@@ -152,94 +155,69 @@ async function main() {
     console.warn("Source fetch warning:", err.message);
   }
 
-  const prevOverrides = DATE_OVERRIDES[prev.iso] || {};
-  const todayOverrides = DATE_OVERRIDES[today.iso] || {};
+  const records = Array.isArray(existing.records)
+    ? existing.records.filter((r) => Array.isArray(r)).map((r) => [...r])
+    : [];
 
-  const prevExistingRow = Array.isArray(existing.records)
-    ? existing.records.find(
-        (r) =>
-          Array.isArray(r) &&
-          Number(String(r[0] || "").replace(/\D/g, "")) === prev.dayNum
-      )
-    : null;
+  const prevRow =
+    records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === prev.dayNum) || [
+      prev.dd, "XX", "XX", "XX", "XX", "XX", "XX"
+    ];
 
-  const todayExistingRow = Array.isArray(existing.records)
-    ? existing.records.find(
-        (r) =>
-          Array.isArray(r) &&
-          Number(String(r[0] || "").replace(/\D/g, "")) === today.dayNum
-      )
-    : null;
-
-  const prevRow = [
-    prev.dd,
-    prevExistingRow?.[1] || "52",
-    pickAutoValue("FARIDABAD", prevFound, prevOverrides, prevExistingRow?.[2] || "XX"),
-    prevExistingRow?.[3] || "69",
-    pickAutoValue("GHAZIABAD", prevFound, prevOverrides, prevExistingRow?.[4] || "XX"),
-    pickAutoValue("GALI", prevFound, prevOverrides, prevExistingRow?.[5] || "XX"),
-    pickAutoValue("DESAWAR", prevFound, prevOverrides, prevExistingRow?.[6] || "XX")
-  ];
-
-  // Today row: never reuse stale auto values from existing.records
-  const todayRow = [
-    today.dd,
-    todayExistingRow?.[1] || todayMap.get("SHALIMAR KING") || "57",
-    pickAutoValue("FARIDABAD", todayFound, todayOverrides, "XX"),
-    todayExistingRow?.[3] || todayMap.get("SUPER GHAZIABAD") || "69",
-    pickAutoValue("GHAZIABAD", todayFound, todayOverrides, "XX"),
-    pickAutoValue("GALI", todayFound, todayOverrides, "XX"),
-    pickAutoValue("DESAWAR", todayFound, todayOverrides, "XX")
-  ];
+  const todayRow =
+    records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === today.dayNum) || [
+      today.dd, "XX", "XX", "XX", "XX", "XX", "XX"
+    ];
+  todayRow[0] = today.dd;
 
   const nextGames = GAME_DEFS.map((def, idx) => {
+    const col = idx + 1;
     const isManual = MANUAL_KEYS.has(def.key);
-    const prevVal =
-      def.key === "SHALIMAR KING"
-        ? prevRow[1]
-        : def.key === "SUPER GHAZIABAD"
-        ? prevRow[3]
-        : prevRow[idx + 1] || prevMap.get(def.key) || "XX";
+    const prevVal = prevRow[col] && isValidResultToken(prevRow[col])
+      ? prevRow[col]
+      : prevMap.get(def.key) || "XX";
 
     if (isManual) {
+      const manualToday = todayMap.get(def.key) || todayRow[col] || "XX";
       return {
         key: def.key,
         name: def.name,
-        time: def.time,
+        time: formatTime(def.minutes),
         prev: prevVal,
-        today: todayMap.get(def.key) || todayRow[idx + 1] || "XX"
+        today: isValidResultToken(manualToday) ? manualToday : prevVal
       };
     }
 
-    const chartToday = todayRow[idx + 1] || "XX";
-    const displayToday = isValidResultToken(chartToday) ? chartToday : prevVal;
+    const scrapedToday = todayFound.get(def.key) || "XX";
+    const hasNewToday = isValidResultToken(scrapedToday);
+
+    // Monthly chart (आज की रो): नया नंबर आए तो वही, वरना XX (पुराना नंबर कभी कॉपी नहीं)
+    if (SYNC_AUTO_TO_RECORDS) {
+      todayRow[col] = hasNewToday ? scrapedToday : "XX";
+    }
+
+    // Live board: नया नंबर आ गया तो वही, वरना reset window में XX, वरना कल वाला नंबर
+    let liveToday = prevVal;
+    if (hasNewToday) {
+      liveToday = scrapedToday;
+    } else if (isInResetWindow(today.minsNow, def.minutes)) {
+      liveToday = "XX";
+    }
 
     return {
       key: def.key,
       name: def.name,
-      time: def.time,
+      time: formatTime(def.minutes),
       prev: prevVal,
-      today: displayToday
+      today: liveToday
     };
   });
 
-  const records = Array.isArray(existing.records)
-    ? existing.records
-        .filter(
-          (r) =>
-            Array.isArray(r) &&
-            ![today.dayNum, prev.dayNum].includes(
-              Number(String(r[0] || "").replace(/\D/g, ""))
-            )
-        )
-        .map((r) => [...r])
-    : [];
-
-  if (SYNC_AUTO_TO_RECORDS) {
-    records.push(prevRow, todayRow);
-  }
-
-  records.sort(
+  const filteredRecords = records.filter(
+    (r) => Number(String(r[0] || "").replace(/\D/g, "")) !== today.dayNum
+  );
+  filteredRecords.push(todayRow);
+  filteredRecords.sort(
     (a, b) =>
       Number(String(a[0]).replace(/\D/g, "")) -
       Number(String(b[0]).replace(/\D/g, ""))
@@ -251,20 +229,17 @@ async function main() {
     live: nextGames.map((g) => ({ ...g })),
     games: nextGames.map((g) => ({ ...g })),
     results: nextGames.map((g) => ({ ...g })),
-    records,
+    records: filteredRecords,
     _meta: {
       ...(existing._meta || {}),
       lastSyncedAt: new Date().toISOString(),
-      prevDate: prev.iso
+      prevDate: prev.iso,
+      resetBeforeMinutes: RESET_BEFORE_MINUTES
     }
   };
 
   await fs.writeFile(RESULTS_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
-  console.log("Synced results.json for", today.iso, {
-    prevRow,
-    todayRow,
-    scrapedToday: Object.fromEntries(todayFound)
-  });
+  console.log("Synced", today.iso, "todayRow:", todayRow);
 }
 
 main().catch((err) => {
