@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SHALIMARKINGSATTA.COM</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=28" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=28" />
-  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=28" />
-  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=28" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=29" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=29" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=29" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=29" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
@@ -86,7 +86,7 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=28" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=28';}else{this.style.display='none';}" />
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=29" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=29';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
@@ -216,7 +216,7 @@
     const XX_LOCK_KEY = 'rk_xx_lock_v1';
 
     const FALLBACK = {
-      updatedAt: '2026-12-27T17:16:00+05:30',
+      updatedAt: '2026-12-27T17:20:00+05:30',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'52', today:'05', manual:true },
         { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'XX' },
@@ -374,11 +374,14 @@
       const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
       if (today.day === totalDays) return row;
 
+      const dateKey = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}-${today.dd}`;
+      const isDataToday = !dataDate || String(dataDate).slice(0, 10) === dateKey;
+
       GAME_ORDER.forEach((keyUpper, idx) => {
         const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper);
-        const displayVal = resolveLiveDisplay(g, today, dataDate);
-        if (isValidResultToken(displayVal)) {
-          row[idx + 1] = displayVal;
+        const t = String(g?.today ?? '').trim().toUpperCase();
+        if (isDataToday && isValidResultToken(t)) {
+          row[idx + 1] = normalizeCell(t);
         } else {
           row[idx + 1] = 'XX';
         }
