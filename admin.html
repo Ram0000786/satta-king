@@ -15,6 +15,7 @@
     input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
     button { padding: 11px 18px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; background: #22c55e; color: #052e16; }
+    button.secondary { background: #38bdf8; color: #082f49; }
     #status { margin-top: 12px; font-size: 14px; color: #38bdf8; min-height: 20px; }
   </style>
 </head>
@@ -42,7 +43,8 @@
     <div class="grid" id="gamesGrid"></div>
 
     <div class="row">
-      <button id="saveBtn" onclick="publishToGitHub()">Save & Publish</button>
+      <button id="loadBtn" class="secondary" type="button" onclick="loadExistingFromGitHub()">Load Current results.json</button>
+      <button id="saveBtn" type="button" onclick="publishToGitHub()">Save &amp; Publish</button>
     </div>
     <div id="status"></div>
   </div>
@@ -86,6 +88,9 @@
       ["26","52","65","69","30","42","91"]
     ];
 
+    let existingRecords = BASE_RECORDS.map(r => [...r]);
+    let existingArchives = {};
+
     const grid = document.getElementById("gamesGrid");
     GAMES.forEach((g, i) => {
       const div = document.createElement("div");
@@ -113,6 +118,62 @@
       return "XX";
     }
 
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    async function loadExistingFromGitHub() {
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const branch = document.getElementById("ghBranch").value.trim() || "main";
+      const token = document.getElementById("ghToken").value.trim();
+      const status = document.getElementById("status");
+
+      status.textContent = "Loading results.json...";
+      try {
+        const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json?ref=${encodeURIComponent(branch)}`;
+        const headers = { Accept: "application/vnd.github+json" };
+        if (token) headers.Authorization = `Bearer ${token}`;
+
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const file = await res.json();
+        const data = JSON.parse(decodeBase64Utf8(file.content || ""));
+
+        if (data.date) document.getElementById("dateInput").value = data.date;
+        if (data._meta?.prevDate) document.getElementById("prevDateInput").value = data._meta.prevDate;
+
+        const sourceGames = Array.isArray(data.games) ? data.games : (Array.isArray(data.live) ? data.live : []);
+        GAMES.forEach((g, i) => {
+          const found = sourceGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
+          if (found) {
+            document.getElementById(`prev_${i}`).value = norm(found.prev || g.prev);
+            document.getElementById(`today_${i}`).value = norm(found.today || "XX");
+          }
+        });
+
+        if (Array.isArray(data.records) && data.records.length) {
+          existingRecords = data.records.map(r => [...r]);
+        }
+        if (data.archives && typeof data.archives === "object") {
+          existingArchives = { ...data.archives };
+        }
+        status.textContent = "Loaded current results.json.";
+      } catch (e) {
+        status.textContent = "Load failed: " + e.message;
+      }
+    }
+
     function buildJson() {
       const items = GAMES.map((g, i) => ({
         key: g.key,
@@ -122,22 +183,28 @@
         today: norm(document.getElementById(`today_${i}`).value)
       }));
 
-      const day = String(document.getElementById("dayInput").value || "27").padStart(2, "0");
-      const records = BASE_RECORDS.map(r => [...r]);
+      const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-27";
+      const day = String(document.getElementById("dayInput").value || dateStr.slice(-2) || "27").padStart(2, "0");
+      const ym = dateStr.slice(0, 7) || "2026-12";
+
+      const records = existingRecords.map(r => [...r]);
       const dayRow = [
         day,
-        ...items.map(x => (x.today && x.today !== "XX") ? x.today : "XX")
+        ...items.map(x => (/^(100|\d{2})$/.test(x.today) ? x.today : "XX"))
       ];
-      const existingIdx = records.findIndex(r => r[0] === day);
+      const existingIdx = records.findIndex(r => String(r[0]).padStart(2, "0") === day);
       if (existingIdx >= 0) records[existingIdx] = dayRow;
       else records.push(dayRow);
 
+      const archives = { ...existingArchives, [ym]: records };
+
       return JSON.stringify({
-        date: document.getElementById("dateInput").value.trim() || "2026-12-27",
+        date: dateStr,
         live: items,
         games: items,
         results: items,
         records,
+        archives,
         _meta: {
           lastSyncedAt: new Date().toISOString(),
           prevDate: document.getElementById("prevDateInput").value.trim() || "2026-12-26",
@@ -145,13 +212,6 @@
           recordsLinkedToLive: true
         }
       }, null, 2);
-    }
-
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      bytes.forEach(b => bin += String.fromCharCode(b));
-      return btoa(bin);
     }
 
     async function publishToGitHub() {
