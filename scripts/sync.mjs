@@ -8,9 +8,14 @@ const RESULTS_PATH = path.resolve("results.json");
 const SYNC_AUTO_TO_RECORDS = true;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-// Known fallback for 26 Dec Gali if mix-chart has XX
-const PREV_DAY_OVERRIDES = {
-  "2026-12-26": { GALI: "42" }
+// Known fallbacks for specific dates if mix-chart still has XX
+const DATE_OVERRIDES = {
+  "2026-12-26": {
+    FARIDABAD: "65",
+    GHAZIABAD: "30",
+    GALI: "42",
+    DESAWAR: "76"
+  }
 };
 
 const GAME_DEFS = [
@@ -99,6 +104,14 @@ function parseMixChartHtml(html, todayDayNum, prevDayNum) {
   return { todayFound, prevFound };
 }
 
+function pickAutoValue(key, scrapedMap, overridesMap, fallback = "XX") {
+  const scraped = scrapedMap.get(key);
+  if (isValidResultToken(scraped)) return scraped;
+  const override = overridesMap[key];
+  if (isValidResultToken(override)) return override;
+  return fallback;
+}
+
 async function main() {
   const today = getISTDateInfo(0);
   const prev = getISTDateInfo(-1);
@@ -139,45 +152,77 @@ async function main() {
     console.warn("Source fetch warning:", err.message);
   }
 
-  const prevOverrides = PREV_DAY_OVERRIDES[prev.iso] || {};
+  const prevOverrides = DATE_OVERRIDES[prev.iso] || {};
+  const todayOverrides = DATE_OVERRIDES[today.iso] || {};
 
-  const nextGames = GAME_DEFS.map((def) => {
+  const prevExistingRow = Array.isArray(existing.records)
+    ? existing.records.find(
+        (r) =>
+          Array.isArray(r) &&
+          Number(String(r[0] || "").replace(/\D/g, "")) === prev.dayNum
+      )
+    : null;
+
+  const todayExistingRow = Array.isArray(existing.records)
+    ? existing.records.find(
+        (r) =>
+          Array.isArray(r) &&
+          Number(String(r[0] || "").replace(/\D/g, "")) === today.dayNum
+      )
+    : null;
+
+  const prevRow = [
+    prev.dd,
+    prevExistingRow?.[1] || "52",
+    pickAutoValue("FARIDABAD", prevFound, prevOverrides, prevExistingRow?.[2] || "XX"),
+    prevExistingRow?.[3] || "69",
+    pickAutoValue("GHAZIABAD", prevFound, prevOverrides, prevExistingRow?.[4] || "XX"),
+    pickAutoValue("GALI", prevFound, prevOverrides, prevExistingRow?.[5] || "XX"),
+    pickAutoValue("DESAWAR", prevFound, prevOverrides, prevExistingRow?.[6] || "XX")
+  ];
+
+  // Today row: strictly use scraped/override if valid, otherwise XX (no stale prev copy)
+  const todayRow = [
+    today.dd,
+    todayExistingRow?.[1] || todayMap.get("SHALIMAR KING") || "52",
+    pickAutoValue("FARIDABAD", todayFound, todayOverrides, "XX"),
+    todayExistingRow?.[3] || todayMap.get("SUPER GHAZIABAD") || "69",
+    pickAutoValue("GHAZIABAD", todayFound, todayOverrides, "XX"),
+    pickAutoValue("GALI", todayFound, todayOverrides, "XX"),
+    pickAutoValue("DESAWAR", todayFound, todayOverrides, "XX")
+  ];
+
+  const nextGames = GAME_DEFS.map((def, idx) => {
     const isManual = MANUAL_KEYS.has(def.key);
-    const existingPrev = prevMap.get(def.key) || "XX";
+    const prevVal =
+      def.key === "SHALIMAR KING"
+        ? prevRow[1]
+        : def.key === "SUPER GHAZIABAD"
+        ? prevRow[3]
+        : prevRow[idx + 1] || prevMap.get(def.key) || "XX";
 
     if (isManual) {
       return {
         key: def.key,
         name: def.name,
         time: def.time,
-        prev: existingPrev,
-        today: todayMap.get(def.key) || "XX"
+        prev: prevVal,
+        today: todayMap.get(def.key) || todayRow[idx + 1] || "XX"
       };
     }
 
-    const scrapedPrev = prevFound.get(def.key) || "XX";
-    const overridePrev = prevOverrides[def.key];
-    const finalPrev = isValidResultToken(scrapedPrev)
-      ? scrapedPrev
-      : isValidResultToken(overridePrev)
-      ? overridePrev
-      : existingPrev;
-
-    const rawToday = todayFound.has(def.key) ? todayFound.get(def.key) : "XX";
-    const displayToday = isValidResultToken(rawToday) ? rawToday : finalPrev;
+    const chartToday = todayRow[idx + 1] || "XX";
+    const displayToday = isValidResultToken(chartToday) ? chartToday : prevVal;
 
     return {
       key: def.key,
       name: def.name,
       time: def.time,
-      prev: finalPrev,
-      today: displayToday,
-      _chartToday: rawToday,
-      _chartPrev: finalPrev
+      prev: prevVal,
+      today: displayToday
     };
   });
 
-  // Deduplicate records by day number
   const records = Array.isArray(existing.records)
     ? existing.records
         .filter(
@@ -190,33 +235,9 @@ async function main() {
         .map((r) => [...r])
     : [];
 
-  // Previous day row (e.g., 26 Dec): GALI = 42, DESAWAR = mix-chart prev or existing
-  const prevExistingRow = Array.isArray(existing.records)
-    ? existing.records.find(
-        (r) => Array.isArray(r) && Number(String(r[0] || "").replace(/\D/g, "")) === prev.dayNum
-      )
-    : null;
-  const prevRow = [
-    prev.dd,
-    prevExistingRow?.[1] || "XX",
-    prevFound.get("FARIDABAD") || prevExistingRow?.[2] || "XX",
-    prevExistingRow?.[3] || "XX",
-    prevFound.get("GHAZIABAD") || prevExistingRow?.[4] || "XX",
-    prevOverrides.GALI || (isValidResultToken(prevFound.get("GALI")) ? prevFound.get("GALI") : "XX"),
-    isValidResultToken(prevFound.get("DESAWAR")) ? prevFound.get("DESAWAR") : prevExistingRow?.[6] || "XX"
-  ];
-
-  // Today row (e.g., 27 Dec): auto games strictly use _chartToday (XX until published)
-  const todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
   if (SYNC_AUTO_TO_RECORDS) {
-    nextGames.forEach((g, idx) => {
-      if (!MANUAL_KEYS.has(g.key)) {
-        todayRow[idx + 1] = g._chartToday;
-      }
-    });
+    records.push(prevRow, todayRow);
   }
-
-  records.push(prevRow, todayRow);
 
   records.sort(
     (a, b) =>
@@ -224,14 +245,12 @@ async function main() {
       Number(String(b[0]).replace(/\D/g, ""))
   );
 
-  const cleanGames = nextGames.map(({ _chartToday, _chartPrev, ...rest }) => rest);
-
   const output = {
     ...existing,
     date: today.iso,
-    live: cleanGames.map((g) => ({ ...g })),
-    games: cleanGames.map((g) => ({ ...g })),
-    results: cleanGames.map((g) => ({ ...g })),
+    live: nextGames.map((g) => ({ ...g })),
+    games: nextGames.map((g) => ({ ...g })),
+    results: nextGames.map((g) => ({ ...g })),
     records,
     _meta: {
       ...(existing._meta || {}),
@@ -241,7 +260,11 @@ async function main() {
   };
 
   await fs.writeFile(RESULTS_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
-  console.log("Synced results.json for", today.iso, Object.fromEntries(todayFound));
+  console.log("Synced results.json for", today.iso, {
+    prevRow,
+    todayRow,
+    scrapedToday: Object.fromEntries(todayFound)
+  });
 }
 
 main().catch((err) => {
