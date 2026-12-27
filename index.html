@@ -3,111 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHALIMARKINGSATTA.COM</title>
-  <link rel="icon" type="image/png" href="icon.png?v=22" />
-  <link rel="shortcut icon" type="image/png" href="icon.png?v=22" />
-  <link rel="apple-touch-icon" href="icon.png?v=22" />
+  <title>SHALIMARKINGSATTA.COM — Live Result Board &amp; Monthly Chart</title>
+
+  <!-- Favicon / Tab Logo -->
+  <link rel="icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=1" />
+  <link rel="shortcut icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=1" />
+  <link rel="apple-touch-icon" href="./Gemini_Generated_Image_afedefdef849036c.png?v=1" />
+
   <style>
-    :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
+    :root {
+      --navy: #0b2c63;
+      --navy-dark: #071d42;
+      --gold: #facc15;
+      --gold-bg: #fef08a;
+      --red: #dc2626;
+      --cream: #fffbeb;
+      --border: #d97706;
+      --text: #0f172a;
+    }
     * { box-sizing: border-box; }
-    html, body { margin:0; max-width:100%; overflow-x:hidden; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; background:radial-gradient(circle at 20% 0%,#fef08a 0%,transparent 40%),linear-gradient(180deg,#fffbeb 0%,#f8fafc 100%); color:var(--ink); }
-    .mast { background:linear-gradient(180deg,#fef08a 0%,#ffcc00 65%,#eab308 100%); border-bottom:5px solid #0f172a; padding:16px 12px 14px; text-align:center; box-shadow:0 6px 0 #d97706; }
-    .brand-row { display:inline-flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:8px; max-width:100%; }
-    .logo-badge { width:44px; height:44px; flex:0 0 auto; border-radius:9px; background:transparent; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; }
-    .logo-badge img { width:100%; height:100%; object-fit:contain; display:block; }
-    .mast h1 { margin:0; font-size:clamp(15px,4.6vw,30px); letter-spacing:0.6px; color:#0f172a; text-shadow:2px 2px 0 #ffffff; white-space:nowrap; }
-    .tag-strip { display:inline; background:transparent; color:#0f172a; border:0; padding:0; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:inherit; font-weight:900; text-shadow:2px 2px 0 #ffffff; }
-    .ticker { background:#0f172a; color:var(--gold); border-top:2px solid #fef08a; border-bottom:4px solid var(--red); overflow:hidden; white-space:nowrap; padding:8px 0; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:900; }
-    .ticker-inner { display:inline-block; padding-left:100%; animation:run 18s linear infinite; }
-    @keyframes run { 0%{transform:translateX(0)} 100%{transform:translateX(-100%)} }
-    .wrap { width:100%; max-width:1140px; margin:14px auto; padding:0 8px 44px; }
-    .disc { background:#ffffff; border:3px dashed #dc2626; border-left:9px solid #dc2626; padding:10px 12px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:700; margin-bottom:14px; overflow-wrap:anywhere; }
-    .ribbon { background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); text-align:center; padding:10px 8px; font-size:clamp(12px,3.5vw,15px); letter-spacing:0.8px; border:3px solid #0f172a; border-bottom:0; overflow-wrap:anywhere; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; padding:10px; background:var(--cream); border:3px solid #0f172a; margin-bottom:16px; }
-    .card { background:var(--white); border:3px solid #0f172a; border-radius:6px; padding:10px 6px; text-align:center; box-shadow:4px 4px 0 #eab308; min-width:0; }
-    .cname { font-size:13px; color:#0f172a; overflow-wrap:anywhere; }
-    .ctime { font-family:"Trebuchet MS",Arial,sans-serif; font-size:11px; font-weight:900; color:#475569; }
-    .live { display:inline-block; margin-top:5px; background:var(--red); color:#fff; font-family:"Trebuchet MS",Arial,sans-serif; font-size:10px; font-weight:900; padding:2px 7px; border-radius:3px; animation:pulse 0.9s infinite; }
-    .ribbon .live { margin-top:0; }
-    .live::before { content:"LIVE "; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
-    .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:30px; line-height:1.15; padding:6px 0; letter-spacing:2px; }
-    .tbox { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
-    table { width:100%; border-collapse:collapse; table-layout:fixed; font-family:"Trebuchet MS",Arial,sans-serif; }
-    .chart-table { min-width:680px; }
-    th { background:#0f172a; color:var(--gold); padding:8px 4px; font-size:clamp(9px,2.5vw,12px); border:1px solid var(--gold2); overflow-wrap:anywhere; }
-    td { padding:7px 3px; text-align:center; font-size:clamp(10px,2.8vw,13px); font-weight:900; border:1px solid #94a3b8; color:#0f172a; overflow-wrap:anywhere; }
-    tbody tr:nth-child(even) td { background:#fefce8; }
-    tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
-    td.date-col { color:#dc2626; }
-    .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 10px; text-align:center; margin-top:16px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
-    .archive-title { font-size:14px; font-weight:900; color:#0f172a; margin-bottom:8px; }
-    .archive-controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
-    .archive-controls select { padding:8px 10px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; flex:1 1 130px; max-width:200px; }
-    .archive-controls button { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#0f172a; color:var(--gold); font-weight:900; font-size:14px; cursor:pointer; }
-    .archive-controls button.btn-refresh { background:var(--gold); color:#0f172a; }
-    .archive-status { margin-top:8px; font-size:12px; font-weight:800; color:#334155; overflow-wrap:anywhere; }
-    .faq-box { background:var(--white); border:3px solid #0f172a; box-shadow:4px 4px 0 #0f172a; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
-    .faq-item { border-top:2px solid #0f172a; }
-    .faq-item:first-child { border-top:0; }
-    .faq-q { width:100%; background:var(--cream); color:var(--ink); border:0; padding:12px 14px; text-align:left; font-family:"Trebuchet MS",Arial,sans-serif; font-size:14px; font-weight:900; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .faq-q:hover { background:var(--gold); }
-    .faq-q::after { content:"+"; flex:0 0 auto; font-size:18px; line-height:1; color:var(--red); }
-    .faq-item.open .faq-q::after { content:"−"; }
-    .faq-a { display:none; padding:12px 14px; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; background:#ffffff; overflow-wrap:anywhere; }
-    .faq-item.open .faq-a { display:block; }
-    .help-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 12px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:clamp(13px,3.6vw,15px); letter-spacing:0.8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
-    .help-toggle::after { content:"+"; flex:0 0 auto; font-size:20px; line-height:1; color:var(--gold); }
-    .help-toggle.open::after { content:"−"; }
-    .help-box { display:none; background:var(--cream); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #eab308; padding:12px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
-    .help-box.open { display:block; }
-    .help-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px; }
-    .help-card { background:#ffffff; border:2px solid #0f172a; border-radius:4px; padding:10px; font-size:13px; font-weight:700; color:#0f172a; overflow-wrap:anywhere; }
-    .help-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
-    .help-btn { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#0f172a; color:var(--gold); font-weight:900; font-size:13px; text-decoration:none; cursor:pointer; }
-    .help-btn.alt { background:var(--gold); color:#0f172a; }
-    .tos-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 12px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:clamp(13px,3.6vw,15px); letter-spacing:0.8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
-    .tos-toggle::after { content:"+"; flex:0 0 auto; font-size:20px; line-height:1; color:var(--gold); }
-    .tos-toggle.open::after { content:"−"; }
-    .tos-box { display:none; background:var(--white); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #0f172a; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; overflow-wrap:anywhere; }
-    .tos-box.open { display:block; }
-    .tos-box h3 { margin:10px 0 4px; font-size:14px; color:#0f172a; }
-    .tos-box p { margin:0 0 8px; }
-    .foot-note { margin-top:14px; text-align:center; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:900; color:#0f172a; }
-    @media (max-width:600px) {
-      .logo-badge { width:34px; height:34px; }
-      .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .led { font-size:26px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    /* Header Banner */
+    .site-header {
+      background: linear-gradient(90deg, #eab308, #facc15, #eab308);
+      border-bottom: 3px solid var(--navy);
+      padding: 10px 16px;
+    }
+    .site-brand {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .site-logo {
+      height: 54px;
+      width: 54px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: #0b2c63;
+      padding: 2px;
+      border: 2px solid var(--navy);
+    }
+    .site-title {
+      margin: 0;
+      font-size: clamp(22px, 4.2vw, 38px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--navy-dark);
+      line-height: 1.05;
+      word-break: break-word;
+    }
+
+    /* Ticker */
+    .ticker-wrap {
+      background: var(--navy-dark);
+      color: var(--gold);
+      border-bottom: 3px solid var(--red);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 8px 0;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerMove 28s linear infinite;
+    }
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 14px auto 32px;
+      padding: 0 12px;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      background: var(--cream);
+      border: 2px dashed var(--red);
+      border-left: 6px solid var(--red);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy-dark);
+      margin-bottom: 16px;
+    }
+
+    /* Section Title */
+    .section-bar {
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 6px 6px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-bar h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .meta-info {
+      font-size: 12px;
+      color: var(--gold-bg);
+    }
+
+    /* Live Cards */
+    .live-grid {
+      background: #fef9c3;
+      border: 2px solid var(--navy);
+      border-top: 0;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .game-card {
+      background: #fff;
+      border: 2.5px solid var(--navy);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 2px 0 var(--gold);
+    }
+    .game-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--navy-dark);
+    }
+    .game-time {
+      font-size: 12px;
+      color: #475569;
+      margin: 2px 0 6px;
+      font-weight: 700;
+    }
+    .game-pill {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .game-num {
+      background: var(--navy);
+      color: var(--gold);
+      font-size: 34px;
+      font-weight: 900;
+      padding: 8px 0;
+      border-radius: 6px;
+      border: 2px solid #eab308;
+      letter-spacing: 2px;
+    }
+
+    /* Monthly Chart */
+    .chart-controls {
+      background: #e2e8f0;
+      border-left: 2px solid var(--navy);
+      border-right: 2px solid var(--navy);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chart-controls select, .chart-controls button {
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--navy);
+      font-weight: 700;
+      background: #fff;
+      color: var(--navy-dark);
+      cursor: pointer;
+    }
+    .chart-controls button {
+      background: var(--navy);
+      color: var(--gold);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border: 2px solid var(--navy);
+      border-top: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 14px;
+    }
+    th {
+      background: var(--navy);
+      color: var(--gold);
+      padding: 10px 8px;
+      border: 1px solid #1e3a8a;
+      font-weight: 800;
+    }
+    td {
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      font-weight: 700;
+    }
+    td.date-col {
+      background: #fef08a;
+      color: var(--navy-dark);
+      font-weight: 900;
+    }
+    tr.today-row td {
+      background: #fef9c3;
+      border-top: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
     }
   </style>
 </head>
 <body>
-  <div class="mast">
-    <div class="brand-row">
-      <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="icon.png?v=22" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='Gemini_Generated_Image_d0ff834bf2e194fb_2.png?v=22';}else{this.style.display='none';}" />
-      </span>
-      <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
+
+  <header class="site-header">
+    <div class="site-brand">
+      <img
+        class="site-logo"
+        src="./Gemini_Generated_Image_afedefdef849036c.png?v=1"
+        alt="SKS Logo"
+      />
+      <h1 class="site-title">SHALIMARKINGSATTA.COM</h1>
+    </div>
+  </header>
+
+  <div class="ticker-wrap">
+    <div class="ticker-text" id="tickerText">
+      LOADING LIVE RESULTS...
     </div>
   </div>
-  <div class="ticker"><div class="ticker-inner" id="tickerInner"></div></div>
-  <div class="wrap">
-    <div class="disc">DISCLAIMER: Independent informational &amp; chart-record board only. Not affiliated with any entity mentioned. Users are solely responsible for complying with applicable laws.</div>
-    <div class="ribbon"><span class="live"></span> LIVE RESULT BOARD</div>
-    <div class="grid" id="cards"></div>
 
-    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
-    <div class="tbox">
-      <table class="chart-table">
-        <colgroup>
-          <col style="width:10%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-          <col style="width:16%;">
-          <col style="width:15%;">
-          <col style="width:14%;">
-          <col style="width:15%;">
-        </colgroup>
+  <main class="container">
+    <div class="disclaimer">
+      DISCLAIMER: Independent informational &amp; chart-record board only. Not affiliated with any entity mentioned. Users are solely responsible for complying with applicable laws.
+    </div>
+
+    <div class="section-bar">
+      <h2><span class="live-badge">LIVE</span> LIVE RESULT BOARD</h2>
+      <div class="meta-info" id="metaDate">Date: --</div>
+    </div>
+    <div class="live-grid" id="liveGrid"></div>
+
+    <div class="section-bar">
+      <h2 id="chartHeading">MONTHLY CHART</h2>
+      <div class="meta-info">SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR</div>
+    </div>
+    <div class="chart-controls">
+      <div>
+        <label for="monthSelect"><strong>Month:</strong></label>
+        <select id="monthSelect"></select>
+        <button type="button" onclick="loadBoard()">Refresh</button>
+      </div>
+      <div id="chartStatus" style="font-size:12px;font-weight:700;color:#334155;"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
         <thead>
           <tr>
             <th>DATE</th>
@@ -116,371 +300,152 @@
             <th>SUPER GHAZIABAD</th>
             <th>GHAZIABAD</th>
             <th>GALI</th>
-            <th>DESAWER</th>
+            <th>DESAWAR</th>
           </tr>
         </thead>
-        <tbody id="chart"></tbody>
+        <tbody id="chartBody"></tbody>
       </table>
     </div>
+  </main>
 
-    <div class="ribbon" style="margin-top:16px;">FREQUENTLY ASKED QUESTIONS (FAQ)</div>
-    <div class="faq-box" id="faqList">
-      <div class="faq-item">
-        <button class="faq-q" type="button">When are live results updated?</button>
-        <div class="faq-a">
-          Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.
-        </div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">How can I view monthly charts for previous years?</button>
-        <div class="faq-a">
-          Use the Month and Year selector below and click <strong>Go</strong> to load the chart for that period.
-        </div>
-      </div>
-    </div>
-
-    <button class="help-toggle" id="helpToggle" type="button" aria-expanded="false" aria-controls="helpBox">HELP &amp; SUPPORT</button>
-    <div class="help-box" id="helpBox">
-      <div class="archive-title">Need quick help with charts or live updates?</div>
-      <div class="help-grid">
-        <div class="help-card">1. Press <strong>Ctrl + F5</strong> or tap <strong>Refresh</strong> for latest sync.</div>
-        <div class="help-card">2. Select Month &amp; Year, then click <strong>Go</strong> for archive charts.</div>
-        <div class="help-card">3. Verify IST draw timings before reporting missing entries.</div>
-      </div>
-      <div class="help-actions">
-        <a class="help-btn" href="mailto:krishanram628@gmail.com?subject=Shalimarkingsatta.com%20Help">Email Support</a>
-        <button class="help-btn alt" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button>
-      </div>
-    </div>
-
-    <button class="tos-toggle" id="tosToggle" type="button" aria-expanded="false" aria-controls="tosBox">TERMS OF SERVICE</button>
-    <div class="tos-box" id="tosBox">
-      <h3>1. Agreement to Terms</h3>
-      <p>By accessing <strong>shalimarkingsatta.com</strong>, you agree to be bound by these Terms of Service. If you do not agree, please discontinue use immediately.</p>
-      <h3>2. Description of Services</h3>
-      <p>This website is an independent, free-to-use informational and historical chart archive. We do not facilitate any financial transactions, betting, or gambling exchanges. Data is provided for reference only without guarantees of absolute accuracy or timeliness.</p>
-      <h3>3. User Responsibility</h3>
-      <p>This site is intended for adults of legal age in their jurisdiction. Users are solely responsible for complying with all applicable local, state, and national laws.</p>
-      <h3>4. Intellectual Property &amp; Conduct</h3>
-      <p>All layout, design, and original content belong to shalimarkingsatta.com. Automated scraping, network interference, or unauthorized commercial reuse is prohibited.</p>
-      <h3>5. Disclaimer &amp; Limitation of Liability</h3>
-      <p>The services are provided "AS-IS" and "AS-AVAILABLE" at your sole risk. We disclaim liability for any indirect, incidental, or consequential damages arising from the use of this site.</p>
-      <h3>6. Revisions</h3>
-      <p>We may update these Terms from time to time. Continued use of the website constitutes acceptance of the revised Terms.</p>
-    </div>
-
-    <div class="archive-bar">
-      <div class="archive-title">Select a month and year to view the chart</div>
-      <div class="archive-controls">
-        <select id="rk-month" aria-label="Select Month">
-          <option value="01">January</option>
-          <option value="02">February</option>
-          <option value="03">March</option>
-          <option value="04">April</option>
-          <option value="05">May</option>
-          <option value="06">June</option>
-          <option value="07">July</option>
-          <option value="08">August</option>
-          <option value="09">September</option>
-          <option value="10">October</option>
-          <option value="11">November</option>
-          <option value="12">December</option>
-        </select>
-        <select id="rk-year" aria-label="Select Year"></select>
-        <button id="rk-go" type="button">Go</button>
-        <button id="rk-refresh" class="btn-refresh" type="button">Refresh</button>
-      </div>
-      <div class="archive-status" id="rk-archive-status"></div>
-    </div>
-
-    <div class="foot-note">SHALIMARKINGSATTA.COM — Fast Charts, Clean Records.</div>
-  </div>
   <script>
-    const MONTHS = [
+    const GAME_ORDER = [
+      { key: "SHALIMAR KING", time: "05:00 PM", drawHour: 17, drawMin: 0 },
+      { key: "FARIDABAD", time: "06:00 PM", drawHour: 18, drawMin: 0 },
+      { key: "SUPER GHAZIABAD", time: "08:10 PM", drawHour: 20, drawMin: 10 },
+      { key: "GHAZIABAD", time: "10:00 PM", drawHour: 22, drawMin: 0 },
+      { key: "GALI", time: "11:25 PM", drawHour: 23, drawMin: 25 },
+      { key: "DESAWAR", time: "05:00 AM", drawHour: 5, drawMin: 0 }
+    ];
+
+    const MONTH_NAMES = [
       "JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
       "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
     ];
 
-    const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-    const DRAW_TIMES_IST = {
-      'SHALIMAR KING': [17, 0],
-      'FARIDABAD': [18, 0],
-      'SUPER GHAZIABAD': [20, 10],
-      'GHAZIABAD': [22, 0],
-      'GALI': [23, 25],
-      'DESAWAR': [5, 0]
-    };
-
-    const FALLBACK = {
-      updatedAt: '2026-12-27T12:19:00+05:30',
-      games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'52', today:'XX', manual:true },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'XX' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'69', today:'XX', manual:true },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'XX' },
-        { key:'GALI', time:'11:25 PM', prev:'42', today:'XX' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'XX' }
-      ],
-      records: [
-        ['01','47','18','19','66','06','72'],
-        ['02','15','59','88','79','98','33'],
-        ['03','73','12','51','16','49','23'],
-        ['04','39','46','26','93','57','52'],
-        ['05','85','77','62','22','68','24'],
-        ['06','22','93','79','98','20','70'],
-        ['07','61','96','14','44','19','64'],
-        ['08','94','66','45','23','58','72'],
-        ['09','41','48','73','18','37','59'],
-        ['10','19','26','64','84','19','83'],
-        ['11','83','15','27','81','64','50'],
-        ['12','58','18','90','56','36','59'],
-        ['13','12','16','35','50','29','76'],
-        ['14','77','76','61','74','21','99'],
-        ['15','39','89','84','31','09','52'],
-        ['16','24','39','55','61','37','52'],
-        ['17','92','82','18','29','89','11'],
-        ['18','67','29','43','60','92','93'],
-        ['19','14','96','78','29','72','20'],
-        ['20','86','45','21','13','28','10'],
-        ['21','53','79','66','96','81','53'],
-        ['22','09','19','38','57','83','81'],
-        ['23','74','22','82','57','68','75'],
-        ['24','33','53','17','56','68','81'],
-        ['25','60','71','49','70','85','75'],
-        ['26','52','65','69','30','42','91'],
-        ['27','XX','XX','XX','XX','XX','XX']
-      ]
-    };
-
-    let LIVE_DATA = null;
-    let ACTIVE_ARCHIVE_YM = null;
-    const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
-
-    function getISTParts(offsetDays = 0) {
-      const d = new Date(Date.now() + offsetDays * 86400000);
-      const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hour12: false
-      }).formatToParts(d);
-      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-      const y = Number(map.year);
-      const m = Number(map.month);
-      const day = Number(map.day);
-      const hour = Number(map.hour);
-      const minute = Number(map.minute);
-      const monthLong = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'long' }).format(d).toUpperCase();
-      return { year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'), monthLong, minutesOfDay: hour * 60 + minute };
+    function getISTNow() {
+      const now = new Date();
+      const istMs = now.getTime() + (now.getTimezoneOffset() + 330) * 60000;
+      return new Date(istMs);
     }
 
-    function daysInMonth(year, monthNum) {
-      return new Date(Number(year), Number(monthNum), 0).getDate();
+    function fmtNum(v) {
+      const s = String(v ?? "XX").trim().toUpperCase();
+      if (!s || s === "X") return "XX";
+      if (s === "100") return "100";
+      if (/^\d{1,2}$/.test(s)) return s.padStart(2, "0");
+      return "XX";
     }
 
-    function normalizeCell(val) {
-      const s = String(val ?? '').trim().toUpperCase();
-      if (s === '100') return '100';
-      if (s === '--') return '--';
-      if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0');
-      return 'XX';
-    }
-
-    function isExpiredForReset(keyUpper, istNow) {
-      if (keyUpper === 'DESAWAR') {
-        // Desawar stays visible until midnight (23:59), resets at 00:00
-        return false;
+    function isWithinResetWindow(game, istDate, resetMinutes = 60) {
+      const nowMins = istDate.getHours() * 60 + istDate.getMinutes();
+      if (game.key === "DESAWAR") {
+        // Midnight 12:00 AM reset window for Desawar
+        return nowMins >= 0 && nowMins < 60;
       }
-      const hm = DRAW_TIMES_IST[keyUpper];
-      if (!hm) return false;
-      const drawMins = hm[0] * 60 + hm[1];
-      const resetMins = drawMins - 60;
-      return istNow.minutesOfDay >= resetMins && istNow.minutesOfDay < drawMins;
+      const drawMins = game.drawHour * 60 + game.drawMin;
+      const resetStart = drawMins - resetMinutes;
+      return nowMins >= resetStart && nowMins < drawMins;
     }
 
-    function getSyncedRecords(records, today) {
-      const list = Array.isArray(records) ? records.map(r => Array.isArray(r) ? [...r] : []) : [];
-      let todayRow = list.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day);
-      if (!todayRow) {
-        todayRow = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-        list.push(todayRow);
-      }
-      return { records: list, todayRow };
-    }
+    function renderLive(data) {
+      const ist = getISTNow();
+      const resetMins = Number(data._meta?.resetBeforeMinutes ?? 60);
+      const dateStr = data.date || ist.toISOString().slice(0, 10);
+      document.getElementById("metaDate").textContent = "Date: " + dateStr;
 
-    function resolveLiveDisplay(game, istNow) {
-      const keyUpper = String(game?.key || '').toUpperCase();
-      const t = String(game?.today ?? '').trim().toUpperCase();
-      if (isValidResultToken(t)) return normalizeCell(t);
-      if (isExpiredForReset(keyUpper, istNow)) return 'XX';
-      const p = String(game?.prev ?? '').trim().toUpperCase();
-      if (isValidResultToken(p)) return normalizeCell(p);
-      return 'XX';
-    }
+      const list = Array.isArray(data.live) ? data.live : (Array.isArray(data.games) ? data.games : []);
+      const grid = document.getElementById("liveGrid");
+      grid.innerHTML = "";
 
-    function buildLinkedTodayRow(rawGames, todayRow, today) {
-      const totalDays = daysInMonth(today.year, today.monthIdx + 1);
-      const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-      if (today.day === totalDays) return row;
-
-      GAME_ORDER.forEach((keyUpper, idx) => {
-        const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper);
-        const t = String(g?.today ?? '').trim().toUpperCase();
-        if (isValidResultToken(t)) {
-          row[idx + 1] = normalizeCell(t);
-        } else {
-          const recVal = normalizeCell(todayRow?.[idx + 1]);
-          row[idx + 1] = isValidResultToken(recVal) ? recVal : 'XX';
+      const tickerParts = [];
+      GAME_ORDER.forEach(meta => {
+        const found = list.find(x => String(x.key || x.name || "").toUpperCase() === meta.key) || {};
+        let val = fmtNum(found.today ?? "XX");
+        if (val === "XX" && found.prev) {
+          val = fmtNum(found.prev);
         }
-      });
-      return row;
-    }
+        if (isWithinResetWindow(meta, ist, resetMins)) {
+          val = "XX";
+        }
+        tickerParts.push(`${meta.key} (${meta.time}): [ ${val} ]`);
 
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, linkedTodayRow = null, isCurrentMonth = false) {
-      const totalDays = daysInMonth(year, monthNum);
-      const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
-      const byDay = new Map();
-      for (const r of (records || [])) {
-        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
-        if (dNum) byDay.set(dNum, r);
-      }
-      const rows = [];
-      for (let d = 1; d <= limitDay; d++) {
-        const dd = String(d).padStart(2, '0');
-        const isLastDayOfCurrentMonth = isCurrentMonth && (d === totalDays);
-        const isTodayRow = highlightDay === d;
-        const rowClass = isTodayRow ? 'today-row' : '';
-        const rec = (isTodayRow && Array.isArray(linkedTodayRow))
-          ? linkedTodayRow
-          : (byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
-
-        const cols = GAME_ORDER.map((_, idx) => {
-          if (isLastDayOfCurrentMonth) return 'XX';
-          return normalizeCell(rec[idx + 1]);
-        });
-        rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
-      }
-      document.getElementById('chart').innerHTML = rows.join('');
-    }
-
-    function renderBoard(data, updateChart = true) {
-      LIVE_DATA = data;
-      const rawGames = (data && Array.isArray(data.games) && data.games.length)
-        ? data.games
-        : (data && Array.isArray(data.live) && data.live.length)
-          ? data.live
-          : FALLBACK.games;
-      const rawRecords = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
-      const today = getISTParts(0);
-      const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
-      const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today);
-      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today);
-
-      const GAMES = GAME_ORDER.map((keyUpper) => {
-        const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
-        const displayToday = resolveLiveDisplay(g, today);
-        return { ...g, key: keyUpper, displayToday };
+        const card = document.createElement("div");
+        card.className = "game-card";
+        card.innerHTML = `
+          <div class="game-name">${meta.key}</div>
+          <div class="game-time">${meta.time}</div>
+          <div class="game-pill">LIVE</div>
+          <div class="game-num">${val}</div>
+        `;
+        grid.appendChild(card);
       });
 
-      document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
-      document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
-
-      if (updateChart && !ACTIVE_ARCHIVE_YM) {
-        document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
-        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, linkedTodayRow, true);
-        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
-      }
+      document.getElementById("tickerText").textContent = tickerParts.join("  |  ");
     }
 
-    const monthSel = document.getElementById('rk-month');
-    const yearSel = document.getElementById('rk-year');
-    const goBtn = document.getElementById('rk-go');
-    const refreshBtn = document.getElementById('rk-refresh');
-    const statusEl = document.getElementById('rk-archive-status');
-    const istNow = getISTParts(0);
-    for (let y = Math.max(2026, istNow.year); y >= 2015; y--) {
-      const opt = document.createElement('option');
-      opt.value = String(y);
-      opt.textContent = String(y);
-      yearSel.appendChild(opt);
+    function renderChart(ym, rows, activeDay) {
+      const [y, m] = ym.split("-");
+      const mName = MONTH_NAMES[Number(m) - 1] || m;
+      document.getElementById("chartHeading").textContent = `MONTHLY CHART (${mName} ${y})`;
+
+      const tbody = document.getElementById("chartBody");
+      tbody.innerHTML = "";
+
+      (rows || []).forEach(r => {
+        const day = String(r[0] || "").padStart(2, "0");
+        const tr = document.createElement("tr");
+        if (day === activeDay) tr.className = "today-row";
+        const cells = [day, ...[1,2,3,4,5,6].map(idx => fmtNum(r[idx]))];
+        tr.innerHTML = cells.map((c, idx) =>
+          idx === 0 ? `<td class="date-col">${c}</td>` : `<td>${c}</td>`
+        ).join("");
+        tbody.appendChild(tr);
+      });
     }
-    yearSel.value = String(istNow.year);
-    monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
 
-    async function loadArchive(year, month) {
-      const ym = `${year}-${month}`;
-      const mName = MONTHS[Number(month) - 1] || month;
-      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
-      ACTIVE_ARCHIVE_YM = isCurrentMonth ? null : ym;
-
-      document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
-      statusEl.textContent = `Loading ${ym}...`;
-
-      if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
-        const nowIST = getISTParts(0);
-        const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : (Array.isArray(LIVE_DATA.live) ? LIVE_DATA.live : []);
-        const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST);
-        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST);
-        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, linkedTodayRow, true);
-        statusEl.textContent = `Showing live ${mName} ${year} chart`;
-        return;
-      }
+    async function loadBoard() {
+      const status = document.getElementById("chartStatus");
+      status.textContent = "Syncing...";
       try {
-        const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Missing');
+        const res = await fetch(`./results.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        renderChartRows(year, Number(month), data.records || [], null, null, null, false);
-        statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
-      } catch {
-        if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
-          renderChartRows(year, Number(month), LIVE_DATA.archives[ym], null, null, null, false);
-          statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
-          return;
+        renderLive(data);
+
+        const dateStr = data.date || "2026-12-27";
+        const defaultYm = dateStr.slice(0, 7);
+        const activeDay = dateStr.slice(-2).padStart(2, "0");
+
+        const archives = data.archives && typeof data.archives === "object" ? data.archives : {};
+        const months = Array.from(new Set([defaultYm, ...Object.keys(archives)])).sort().reverse();
+
+        const sel = document.getElementById("monthSelect");
+        const currentSelected = sel.value || defaultYm;
+        sel.innerHTML = months.map(ym => `<option value="${ym}">${ym}</option>`).join("");
+        sel.value = months.includes(currentSelected) ? currentSelected : defaultYm;
+
+        const chosenYm = sel.value;
+        let rows = archives[chosenYm] || data.records || [];
+
+        if (!archives[chosenYm] && chosenYm !== defaultYm) {
+          try {
+            const archRes = await fetch(`./data/charts/${chosenYm}.json?t=${Date.now()}`, { cache: "no-store" });
+            if (archRes.ok) {
+              const archData = await archRes.json();
+              rows = Array.isArray(archData) ? archData : (archData.records || []);
+            }
+          } catch (_) {}
         }
-        renderChartRows(year, Number(month), [], null, null, null, false);
-        statusEl.textContent = `No archive file for ${mName} ${year}`;
+
+        renderChart(chosenYm, rows, chosenYm === defaultYm ? activeDay : "");
+        status.textContent = "Synced";
+      } catch (err) {
+        status.textContent = "Error loading results.json";
       }
     }
 
-    function fetchLiveResults(updateChart = true) {
-      return fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
-        .then(data => {
-          try { renderBoard(data, updateChart); } catch (err) { console.error('Render error:', err); renderBoard(FALLBACK, updateChart); }
-        });
-    }
-
-    goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
-    refreshBtn.addEventListener('click', () => {
-      ACTIVE_ARCHIVE_YM = null;
-      yearSel.value = String(istNow.year);
-      monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
-      fetchLiveResults(true).catch(() => loadArchive(yearSel.value, monthSel.value));
-    });
-
-    document.getElementById('faqList').addEventListener('click', (e) => {
-      const btn = e.target.closest('.faq-q');
-      if (!btn) return;
-      btn.parentElement.classList.toggle('open');
-    });
-
-    const helpToggle = document.getElementById('helpToggle');
-    const helpBox = document.getElementById('helpBox');
-    helpToggle.addEventListener('click', () => {
-      const isOpen = helpBox.classList.toggle('open');
-      helpToggle.classList.toggle('open', isOpen);
-      helpToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    const tosToggle = document.getElementById('tosToggle');
-    const tosBox = document.getElementById('tosBox');
-    tosToggle.addEventListener('click', () => {
-      const isOpen = tosBox.classList.toggle('open');
-      tosToggle.classList.toggle('open', isOpen);
-      tosToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    fetchLiveResults(true).catch(() => renderBoard(FALLBACK, true));
-    setInterval(() => { fetchLiveResults(false).catch(() => {}); }, 15000);
+    document.getElementById("monthSelect").addEventListener("change", loadBoard);
+    loadBoard();
   </script>
 </body>
 </html>
