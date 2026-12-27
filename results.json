@@ -5,7 +5,7 @@
       "key": "SHALIMAR KING",
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
-      "prev": "47",
+      "prev": "52",
       "today": "05"
     },
     {
@@ -19,7 +19,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "19",
+      "prev": "69",
       "today": "XX"
     },
     {
@@ -40,8 +40,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "91",
-      "today": "XX"
+      "prev": "76",
+      "today": "91"
     }
   ],
   "games": [
@@ -49,7 +49,7 @@
       "key": "SHALIMAR KING",
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
-      "prev": "47",
+      "prev": "52",
       "today": "05"
     },
     {
@@ -63,7 +63,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "19",
+      "prev": "69",
       "today": "XX"
     },
     {
@@ -84,8 +84,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "91",
-      "today": "XX"
+      "prev": "76",
+      "today": "91"
     }
   ],
   "results": [
@@ -93,7 +93,7 @@
       "key": "SHALIMAR KING",
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
-      "prev": "47",
+      "prev": "52",
       "today": "05"
     },
     {
@@ -107,7 +107,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "19",
+      "prev": "69",
       "today": "XX"
     },
     {
@@ -128,8 +128,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "91",
-      "today": "XX"
+      "prev": "76",
+      "today": "91"
     }
   ],
   "records": [
@@ -365,7 +365,7 @@
       "69",
       "30",
       "42",
-      "91"
+      "76"
     ],
     [
       "27",
@@ -374,7 +374,7 @@
       "XX",
       "XX",
       "XX",
-      "XX"
+      "91"
     ]
   ],
   "archives": {
@@ -625,7 +625,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-27T11:35:17.718Z",
+    "lastSyncedAt": "2026-12-27T12:03:12.229Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
