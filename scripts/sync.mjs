@@ -211,7 +211,6 @@ async function main() {
 
     if (isManual) {
       const existingManualToday = normalizeToken(todayMap.get(def.key));
-      // अगर आज की तारीख़ का नया मैनुअल नंबर है और कल वाले (prev) जैसा नहीं है, तभी नया मानें
       const hasNewManualToday =
         isValidResultToken(existingManualToday) && existingManualToday !== prevVal;
 
@@ -230,7 +229,6 @@ async function main() {
     const scrapedToday = pickAutoValue(def.key, todayFound, todayOverrides, "XX");
     const hasNewToday = isValidResultToken(scrapedToday);
 
-    // लाइव बोर्ड और 27 वाली रो दोनों सीधे लिंक: नया नंबर आया तो वही, वरना "XX"
     const liveToday = hasNewToday ? scrapedToday : "XX";
     if (SYNC_AUTO_TO_RECORDS) {
       todayRow[col] = hasNewToday ? scrapedToday : "XX";
