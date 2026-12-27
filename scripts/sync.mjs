@@ -8,6 +8,11 @@ const RESULTS_PATH = path.resolve("results.json");
 const SYNC_AUTO_TO_RECORDS = true;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
+// Known fallback for 26 Dec Gali if mix-chart has XX
+const PREV_DAY_OVERRIDES = {
+  "2026-12-26": { GALI: "42" }
+};
+
 const GAME_DEFS = [
   { key: "SHALIMAR KING", name: "SHALIMAR KING", time: "05:00 PM" },
   { key: "FARIDABAD", name: "FARIDABAD", time: "06:00 PM" },
@@ -134,8 +139,7 @@ async function main() {
     console.warn("Source fetch warning:", err.message);
   }
 
-  const galiTimeReached =
-    today.hour > 23 || (today.hour === 23 && today.minute >= 25);
+  const prevOverrides = PREV_DAY_OVERRIDES[prev.iso] || {};
 
   const nextGames = GAME_DEFS.map((def) => {
     const isManual = MANUAL_KEYS.has(def.key);
@@ -152,14 +156,14 @@ async function main() {
     }
 
     const scrapedPrev = prevFound.get(def.key) || "XX";
-    const finalPrev = isValidResultToken(scrapedPrev) ? scrapedPrev : existingPrev;
+    const overridePrev = prevOverrides[def.key];
+    const finalPrev = isValidResultToken(scrapedPrev)
+      ? scrapedPrev
+      : isValidResultToken(overridePrev)
+      ? overridePrev
+      : existingPrev;
 
-    let rawToday = todayFound.has(def.key) ? todayFound.get(def.key) : "XX";
-    if (def.key === "GALI" && !galiTimeReached) {
-      rawToday = "XX";
-    }
-
-    // Live board: jab tak aaj ka number na aaye, kal wala (prev) dikhao
+    const rawToday = todayFound.has(def.key) ? todayFound.get(def.key) : "XX";
     const displayToday = isValidResultToken(rawToday) ? rawToday : finalPrev;
 
     return {
@@ -168,23 +172,42 @@ async function main() {
       time: def.time,
       prev: finalPrev,
       today: displayToday,
-      _chartToday: rawToday
+      _chartToday: rawToday,
+      _chartPrev: finalPrev
     };
   });
 
-  // Duplicate/stale today rows hata kar fresh row banao (26 ka data 27 mein copy nahi hoga)
+  // Deduplicate records by day number
   const records = Array.isArray(existing.records)
     ? existing.records
         .filter(
           (r) =>
             Array.isArray(r) &&
-            Number(String(r[0] || "").replace(/\D/g, "")) !== today.dayNum
+            ![today.dayNum, prev.dayNum].includes(
+              Number(String(r[0] || "").replace(/\D/g, ""))
+            )
         )
         .map((r) => [...r])
     : [];
 
-  const todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
+  // Previous day row (e.g., 26 Dec): GALI = 42, DESAWAR = mix-chart prev or existing
+  const prevExistingRow = Array.isArray(existing.records)
+    ? existing.records.find(
+        (r) => Array.isArray(r) && Number(String(r[0] || "").replace(/\D/g, "")) === prev.dayNum
+      )
+    : null;
+  const prevRow = [
+    prev.dd,
+    prevExistingRow?.[1] || "XX",
+    prevFound.get("FARIDABAD") || prevExistingRow?.[2] || "XX",
+    prevExistingRow?.[3] || "XX",
+    prevFound.get("GHAZIABAD") || prevExistingRow?.[4] || "XX",
+    prevOverrides.GALI || (isValidResultToken(prevFound.get("GALI")) ? prevFound.get("GALI") : "XX"),
+    isValidResultToken(prevFound.get("DESAWAR")) ? prevFound.get("DESAWAR") : prevExistingRow?.[6] || "XX"
+  ];
 
+  // Today row (e.g., 27 Dec): auto games strictly use _chartToday (XX until published)
+  const todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
   if (SYNC_AUTO_TO_RECORDS) {
     nextGames.forEach((g, idx) => {
       if (!MANUAL_KEYS.has(g.key)) {
@@ -193,7 +216,7 @@ async function main() {
     });
   }
 
-  records.push(todayRow);
+  records.push(prevRow, todayRow);
 
   records.sort(
     (a, b) =>
@@ -201,7 +224,7 @@ async function main() {
       Number(String(b[0]).replace(/\D/g, ""))
   );
 
-  const cleanGames = nextGames.map(({ _chartToday, ...rest }) => rest);
+  const cleanGames = nextGames.map(({ _chartToday, _chartPrev, ...rest }) => rest);
 
   const output = {
     ...existing,
