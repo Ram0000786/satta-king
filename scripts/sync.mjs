@@ -129,7 +129,6 @@ async function main() {
   const nextGames = GAME_DEFS.map((def) => {
     const isManual = MANUAL_KEYS.has(def.key);
     const existingPrev = prevMap.get(def.key) || "XX";
-    const existingToday = todayMap.get(def.key) || "XX";
 
     if (isManual) {
       return {
@@ -137,18 +136,7 @@ async function main() {
         name: def.name,
         time: def.time,
         prev: existingPrev,
-        today: existingToday
-      };
-    }
-
-    if (def.key === "DESAWAR") {
-      // लाइव बोर्ड का DESAWAR: अभी XX (जब नया नंबर आएगा, तब वही दिखेगा)
-      return {
-        key: def.key,
-        name: def.name,
-        time: def.time,
-        prev: existingPrev,
-        today: "XX"
+        today: todayMap.get(def.key) || "XX"
       };
     }
 
@@ -181,11 +169,7 @@ async function main() {
 
   if (SYNC_AUTO_TO_RECORDS) {
     nextGames.forEach((g, idx) => {
-      if (MANUAL_KEYS.has(g.key)) return;
-      if (g.key === "DESAWAR") {
-        // 26 वाली रो का DESAWAR कॉलम सीधे लाइव बोर्ड के DESAWAR.today से लिंक
-        todayRow[idx + 1] = g.today;
-      } else {
+      if (!MANUAL_KEYS.has(g.key)) {
         todayRow[idx + 1] = g.today;
       }
     });
