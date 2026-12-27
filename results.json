@@ -5,8 +5,8 @@
       "key": "SHALIMAR KING",
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
-      "prev": "52",
-      "today": "XX"
+      "prev": "47",
+      "today": "05"
     },
     {
       "key": "FARIDABAD",
@@ -19,7 +19,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "69",
+      "prev": "19",
       "today": "XX"
     },
     {
@@ -40,8 +40,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "76",
-      "today": "91"
+      "prev": "91",
+      "today": "XX"
     }
   ],
   "games": [
@@ -49,8 +49,8 @@
       "key": "SHALIMAR KING",
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
-      "prev": "52",
-      "today": "XX"
+      "prev": "47",
+      "today": "05"
     },
     {
       "key": "FARIDABAD",
@@ -63,7 +63,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "69",
+      "prev": "19",
       "today": "XX"
     },
     {
@@ -84,8 +84,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "76",
-      "today": "91"
+      "prev": "91",
+      "today": "XX"
     }
   ],
   "results": [
@@ -93,8 +93,8 @@
       "key": "SHALIMAR KING",
       "name": "SHALIMAR KING",
       "time": "05:00 PM",
-      "prev": "52",
-      "today": "XX"
+      "prev": "47",
+      "today": "05"
     },
     {
       "key": "FARIDABAD",
@@ -107,7 +107,7 @@
       "key": "SUPER GHAZIABAD",
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
-      "prev": "69",
+      "prev": "19",
       "today": "XX"
     },
     {
@@ -128,8 +128,8 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "76",
-      "today": "91"
+      "prev": "91",
+      "today": "XX"
     }
   ],
   "records": [
@@ -365,16 +365,16 @@
       "69",
       "30",
       "42",
-      "76"
+      "91"
     ],
     [
       "27",
+      "05",
       "XX",
       "XX",
       "XX",
       "XX",
-      "XX",
-      "91"
+      "XX"
     ]
   ],
   "archives": {
@@ -615,7 +615,7 @@
       ],
       [
         "27",
-        "XX",
+        "05",
         "XX",
         "XX",
         "XX",
@@ -625,7 +625,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-27T11:03:11.165Z",
+    "lastSyncedAt": "2026-12-27T11:35:17.718Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
