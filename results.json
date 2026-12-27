@@ -12,8 +12,8 @@
       "key": "FARIDABAD",
       "name": "FARIDABAD",
       "time": "06:00 PM",
-      "prev": "71",
-      "today": "XX"
+      "prev": "65",
+      "today": "65"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -26,15 +26,15 @@
       "key": "GHAZIABAD",
       "name": "GHAZIABAD",
       "time": "10:00 PM",
-      "prev": "16",
-      "today": "XX"
+      "prev": "30",
+      "today": "30"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "70",
-      "today": "XX"
+      "prev": "42",
+      "today": "42"
     },
     {
       "key": "DESAWAR",
@@ -56,8 +56,8 @@
       "key": "FARIDABAD",
       "name": "FARIDABAD",
       "time": "06:00 PM",
-      "prev": "71",
-      "today": "XX"
+      "prev": "65",
+      "today": "65"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -70,15 +70,15 @@
       "key": "GHAZIABAD",
       "name": "GHAZIABAD",
       "time": "10:00 PM",
-      "prev": "16",
-      "today": "XX"
+      "prev": "30",
+      "today": "30"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "70",
-      "today": "XX"
+      "prev": "42",
+      "today": "42"
     },
     {
       "key": "DESAWAR",
@@ -100,8 +100,8 @@
       "key": "FARIDABAD",
       "name": "FARIDABAD",
       "time": "06:00 PM",
-      "prev": "71",
-      "today": "XX"
+      "prev": "65",
+      "today": "65"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -114,15 +114,15 @@
       "key": "GHAZIABAD",
       "name": "GHAZIABAD",
       "time": "10:00 PM",
-      "prev": "16",
-      "today": "XX"
+      "prev": "30",
+      "today": "30"
     },
     {
       "key": "GALI",
       "name": "GALI",
       "time": "11:25 PM",
-      "prev": "70",
-      "today": "XX"
+      "prev": "42",
+      "today": "42"
     },
     {
       "key": "DESAWAR",
@@ -379,7 +379,7 @@
   ],
   "_meta": {
     "oldXxBackfilled": true,
-    "lastSyncedAt": "2026-12-27T03:12:19.211Z",
+    "lastSyncedAt": "2026-12-27T03:17:56.655Z",
     "prevDate": "2026-12-26"
   }
 }
