@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SHALIMARKINGSATTA.COM — Live Result Board &amp; Monthly Chart</title>
 
-  <!-- Favicon / Tab Logo -->
-  <link rel="icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=2" />
-  <link rel="shortcut icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=2" />
-  <link rel="apple-touch-icon" href="./Gemini_Generated_Image_afedefdef849036c.png?v=2" />
+  <!-- Zoomed / Crisp Favicon (Tab Icon) -->
+  <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="%23eab308"/><polygon points="32,5 22,22 10,16 16,32 32,26 48,32 54,16 42,22" fill="%23facc15" stroke="%23071d42" stroke-width="3"/><polygon points="32,22 37,34 50,34 40,42 44,54 32,46 20,54 24,42 14,34 27,34" fill="%23facc15" stroke="%23071d42" stroke-width="2.5"/><text x="32" y="61" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="%23071d42">SKS</text></svg>' />
+  <link rel="alternate icon" type="image/png" href="./Gemini_Generated_Image_afedefdef849036c.png?v=3" />
+  <link rel="apple-touch-icon" href="./Gemini_Generated_Image_afedefdef849036c.png?v=3" />
 
   <style>
     :root {
@@ -29,7 +29,7 @@
       color: var(--text);
     }
 
-    /* Header Banner - no box around logo */
+    /* Header Banner - SKS logo untouched */
     .site-header {
       background: linear-gradient(90deg, #eab308, #facc15, #eab308);
       border-bottom: 3px solid var(--navy);
@@ -139,16 +139,22 @@
       color: var(--gold-bg);
     }
 
-    /* Live Cards */
+    /* Live Cards - Classic 4-column desktop layout */
     .live-grid {
       background: #fef9c3;
       border: 2px solid var(--navy);
       border-top: 0;
       padding: 14px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .live-grid { grid-template-columns: 1fr; }
     }
     .game-card {
       background: #fff;
