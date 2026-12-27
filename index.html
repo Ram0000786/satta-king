@@ -280,19 +280,27 @@
       const keyUpper = String(game?.key || '').toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
       const t = String(game?.today ?? '').trim().toUpperCase();
+      const p = String(game?.prev ?? '').trim().toUpperCase();
       const totalDays = daysInMonth(istNow.year, istNow.monthIdx + 1);
 
       if (istNow.day === totalDays) return 'XX';
+
       if (rawDate === istNow.dateKey && isValidResultToken(t)) {
         return normalizeCell(t);
       }
-      if (keyUpper === 'DESAWAR') return 'XX';
+
+      if (keyUpper === 'DESAWAR') {
+        if (istNow.minutesOfDay >= 0 && istNow.minutesOfDay < 300) {
+          return 'XX';
+        }
+        return isValidResultToken(p) ? normalizeCell(p) : 'XX';
+      }
 
       const resetMins = getResetMinsForGame(keyUpper);
       if (resetMins !== null && istNow.minutesOfDay >= resetMins) {
         return 'XX';
       }
-      return 'XX';
+      return isValidResultToken(p) ? normalizeCell(p) : 'XX';
     }
 
     function getSyncedRecords(records, today) {
