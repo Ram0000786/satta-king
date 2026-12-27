@@ -12,7 +12,9 @@ const RESET_BEFORE_MINUTES = 60; // रिज़ल्ट टाइम से 1 
 // 26 Dec fallback (satta-king-fast.com chart alignment)
 const DATE_OVERRIDES = {
   "2026-12-26": {
+    SHALIMAR_KING: "52",
     FARIDABAD: "65",
+    SUPER_GHAZIABAD: "69",
     GHAZIABAD: "30",
     GALI: "42",
     DESAWAR: "91"
@@ -121,14 +123,14 @@ function parseMixChartHtml(html, todayDayNum, prevDayNum) {
 function pickAutoValue(key, scrapedMap, overridesMap, fallback = "XX") {
   const scraped = scrapedMap.get(key);
   if (isValidResultToken(scraped)) return scraped;
-  const override = overridesMap[key];
+  const overrideKey = key.replace(/\s+/g, "_");
+  const override = overridesMap[key] || overridesMap[overrideKey];
   if (isValidResultToken(override)) return override;
   return fallback;
 }
 
 function isPastResetOrDrawTime(minsNow, gameMinutes) {
   const resetStart = (gameMinutes - RESET_BEFORE_MINUTES + 1440) % 1440;
-  // 05:00 AM (Desawar) wraps across midnight
   if (gameMinutes < resetStart) {
     return minsNow >= resetStart || minsNow < gameMinutes;
   }
@@ -145,6 +147,7 @@ async function main() {
     existing = JSON.parse(raw);
   } catch {}
 
+  const isSameDate = existing.date === today.iso;
   const prevMap = new Map();
   const todayMap = new Map();
   for (const section of [existing.games, existing.live, existing.results]) {
@@ -153,7 +156,7 @@ async function main() {
       const k = String(item.key || item.name || "").trim().toUpperCase();
       if (!k) continue;
       if (item.prev) prevMap.set(k, normalizeToken(item.prev));
-      if (item.today) todayMap.set(k, normalizeToken(item.today));
+      if (isSameDate && item.today) todayMap.set(k, normalizeToken(item.today));
     }
   }
 
@@ -182,20 +185,20 @@ async function main() {
 
   const prevExisting =
     records.find((r) => Number(String(r[0] || "").replace(/\D/g, "")) === prev.dayNum) || [
-      prev.dd, "52", "XX", "69", "XX", "XX", "XX"
+      prev.dd, "52", "65", "69", "30", "42", "91"
     ];
 
   const prevRow = [
     prev.dd,
-    prevExisting[1] || "52",
+    prevOverrides.SHALIMAR_KING || prevExisting[1] || "52",
     pickAutoValue("FARIDABAD", prevFound, prevOverrides, prevExisting[2] || "XX"),
-    prevExisting[3] || "69",
+    prevOverrides.SUPER_GHAZIABAD || prevExisting[3] || "69",
     pickAutoValue("GHAZIABAD", prevFound, prevOverrides, prevExisting[4] || "XX"),
     pickAutoValue("GALI", prevFound, prevOverrides, prevExisting[5] || "XX"),
     pickAutoValue("DESAWAR", prevFound, prevOverrides, prevExisting[6] || "XX")
   ];
 
-  // आज की रो शुरुआत में सभी गेम्स में "XX" — लाइव बोर्ड में नया नंबर आने पर ही अपडेट होगी
+  // आज की रो शुरुआत में सभी गेम्स में "XX" — सिर्फ़ नया वैध नंबर आने पर ही अपडेट होगी
   const todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
 
   const nextGames = GAME_DEFS.map((def, idx) => {
@@ -208,15 +211,12 @@ async function main() {
 
     if (isManual) {
       const existingManualToday = normalizeToken(todayMap.get(def.key));
-      const hasManualToday = isValidResultToken(existingManualToday);
-      const liveToday = hasManualToday
-        ? existingManualToday
-        : isPastResetOrDrawTime(today.minsNow, def.minutes)
-        ? "XX"
-        : prevVal;
+      // अगर आज की तारीख़ का नया मैनुअल नंबर है और कल वाले (prev) जैसा नहीं है, तभी नया मानें
+      const hasNewManualToday =
+        isValidResultToken(existingManualToday) && existingManualToday !== prevVal;
 
-      // 27 वाली रो में तभी नंबर आए जब लाइव बोर्ड पर नया मैनुअल नंबर सेट हो
-      todayRow[col] = hasManualToday ? existingManualToday : "XX";
+      const liveToday = hasNewManualToday ? existingManualToday : "XX";
+      todayRow[col] = hasNewManualToday ? existingManualToday : "XX";
 
       return {
         key: def.key,
@@ -230,18 +230,10 @@ async function main() {
     const scrapedToday = pickAutoValue(def.key, todayFound, todayOverrides, "XX");
     const hasNewToday = isValidResultToken(scrapedToday);
 
-    let liveToday;
-    if (hasNewToday) {
-      liveToday = scrapedToday;
-    } else if (isPastResetOrDrawTime(today.minsNow, def.minutes)) {
-      liveToday = "XX";
-    } else {
-      liveToday = prevVal;
-    }
-
-    // लाइव बोर्ड से सीधे लिंक: नया नंबर आया तो 27 वाली रो में भी वही, वरना "XX"
+    // लाइव बोर्ड और 27 वाली रो दोनों सीधे लिंक: नया नंबर आया तो वही, वरना "XX"
+    const liveToday = hasNewToday ? scrapedToday : "XX";
     if (SYNC_AUTO_TO_RECORDS) {
-      todayRow[col] = hasNewToday ? liveToday : "XX";
+      todayRow[col] = hasNewToday ? scrapedToday : "XX";
     }
 
     return {
