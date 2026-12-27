@@ -3,47 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel — Auto Publish</title>
+  <title>Admin Panel — Quick Publish</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
-    .wrap { max-width: 920px; margin: auto; background: #1e293b; padding: 20px; border-radius: 12px; }
-    h1 { margin: 0 0 14px; font-size: 20px; color: #f8fafc; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 18px; }
+    .wrap { max-width: 860px; margin: auto; background: #1e293b; padding: 18px; border-radius: 12px; }
+    h1 { margin: 0 0 12px; font-size: 20px; color: #f8fafc; }
+    .top-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 14px; }
+    .top-bar label { font-size: 12px; color: #94a3b8; display: flex; flex-direction: column; gap: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .card { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
     .card h3 { margin: 0 0 8px; font-size: 14px; color: #fbbf24; }
-    label { display: block; font-size: 12px; color: #94a3b8; margin-top: 6px; }
-    input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; }
+    .card label { display: block; font-size: 12px; color: #94a3b8; }
+    input { padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; }
+    .card input { width: 100%; box-sizing: border-box; margin-top: 4px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
-    button { padding: 11px 18px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; background: #22c55e; color: #052e16; }
+    button { padding: 11px 18px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; background: #22c55e; color: #052e16; font-size: 14px; }
     button.secondary { background: #38bdf8; color: #082f49; }
+    details { margin-bottom: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; }
+    summary { cursor: pointer; font-size: 13px; color: #cbd5e1; font-weight: 700; }
+    .gh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+    .gh-grid label { font-size: 12px; color: #94a3b8; display: flex; flex-direction: column; gap: 4px; }
     #status { margin-top: 12px; font-size: 14px; color: #38bdf8; min-height: 20px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Admin Panel — Auto Publish</h1>
+    <h1>Admin Panel — Today Result Publish</h1>
 
-    <div class="grid" style="margin-bottom:14px;">
-      <div class="card">
-        <label>GitHub Owner <input id="ghOwner" value="Ram0000786" /></label>
+    <details>
+      <summary>GitHub Settings (Token / Repo)</summary>
+      <div class="gh-grid">
+        <label>Owner <input id="ghOwner" value="Ram0000786" /></label>
         <label>Repo <input id="ghRepo" value="satta-king" /></label>
-      </div>
-      <div class="card">
         <label>Branch <input id="ghBranch" value="main" /></label>
-        <label>GitHub Token (Contents R/W) <input id="ghToken" type="password" placeholder="github_pat_..." /></label>
+        <label>Token <input id="ghToken" type="password" placeholder="github_pat_..." /></label>
       </div>
-    </div>
+    </details>
 
-    <div class="row" style="margin-top:0; margin-bottom:14px;">
-      <label style="margin:0;">Date: <input id="dateInput" value="2026-12-27" style="width:130px;display:inline-block;"></label>
-      <label style="margin:0;">Prev Date: <input id="prevDateInput" value="2026-12-26" style="width:130px;display:inline-block;"></label>
-      <label style="margin:0;">Chart Day: <input id="dayInput" value="27" style="width:65px;display:inline-block;"></label>
+    <div class="top-bar">
+      <label>
+        Date
+        <input id="dateInput" type="date" value="2026-12-27" />
+      </label>
+      <button id="loadBtn" class="secondary" type="button" onclick="loadExistingFromGitHub()">Load Current Data</button>
     </div>
 
     <div class="grid" id="gamesGrid"></div>
 
     <div class="row">
-      <button id="loadBtn" class="secondary" type="button" onclick="loadExistingFromGitHub()">Load Current results.json</button>
       <button id="saveBtn" type="button" onclick="publishToGitHub()">Save &amp; Publish</button>
     </div>
     <div id="status"></div>
@@ -51,9 +58,9 @@
 
   <script>
     const GAMES = [
-      { key: "SHALIMAR KING", time: "05:00 PM", prev: "52", today: "XX" },
+      { key: "SHALIMAR KING", time: "05:00 PM", prev: "47", today: "XX" },
       { key: "FARIDABAD", time: "06:00 PM", prev: "65", today: "XX" },
-      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "69", today: "XX" },
+      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "19", today: "XX" },
       { key: "GHAZIABAD", time: "10:00 PM", prev: "30", today: "XX" },
       { key: "GALI", time: "11:25 PM", prev: "42", today: "XX" },
       { key: "DESAWAR", time: "05:00 AM", prev: "91", today: "XX" }
@@ -63,31 +70,33 @@
       ["01","47","18","19","66","06","72"],
       ["02","15","59","88","79","98","33"],
       ["03","73","12","51","16","49","23"],
-      ["04","39","46","26","93","57","52"],
-      ["05","85","77","62","22","68","24"],
-      ["06","22","93","79","98","20","70"],
-      ["07","61","96","14","44","19","64"],
-      ["08","94","66","45","23","58","72"],
-      ["09","41","48","73","18","37","59"],
-      ["10","19","26","64","84","19","83"],
-      ["11","83","15","27","81","64","50"],
-      ["12","58","18","90","56","36","59"],
-      ["13","12","16","35","50","29","76"],
-      ["14","77","76","61","74","21","99"],
-      ["15","39","89","84","31","09","52"],
-      ["16","24","39","55","61","37","52"],
-      ["17","92","82","18","29","89","11"],
-      ["18","67","29","43","60","92","93"],
-      ["19","14","96","78","29","72","20"],
-      ["20","86","45","21","13","28","10"],
-      ["21","53","79","66","96","81","53"],
-      ["22","09","19","38","57","83","81"],
-      ["23","74","22","82","57","68","75"],
-      ["24","33","53","17","56","68","81"],
-      ["25","60","71","49","70","85","75"],
+      ["04","39","46","26","16","93","52"],
+      ["05","85","77","62","26","57","24"],
+      ["06","22","93","79","22","68","20"],
+      ["07","61","98","14","98","20","64"],
+      ["08","94","66","45","44","19","64"],
+      ["09","41","48","73","23","98","32"],
+      ["10","19","26","64","18","19","59"],
+      ["11","83","15","27","84","32","83"],
+      ["12","58","18","90","81","84","90"],
+      ["13","12","16","35","56","29","18"],
+      ["14","77","76","61","50","36","76"],
+      ["15","39","89","84","74","21","99"],
+      ["16","24","39","55","31","35","52"],
+      ["17","92","92","18","61","99","52"],
+      ["18","67","29","43","29","33","41"],
+      ["19","14","96","78","60","89","93"],
+      ["20","86","45","21","96","18","63"],
+      ["21","53","79","66","34","29","20"],
+      ["22","09","19","38","96","13","10"],
+      ["23","74","22","82","57","56","53"],
+      ["24","33","42","17","53","57","81"],
+      ["25","60","71","49","16","70","76"],
       ["26","52","65","69","30","42","91"]
     ];
 
+    let existingPrevMap = Object.fromEntries(GAMES.map(g => [g.key, g.prev]));
+    let existingPrevDate = "2026-12-26";
     let existingRecords = BASE_RECORDS.map(r => [...r]);
     let existingArchives = {};
 
@@ -97,8 +106,7 @@
       div.className = "card";
       div.innerHTML = `
         <h3>${g.key} (${g.time})</h3>
-        <label>Prev</label><input id="prev_${i}" value="${g.prev}" maxlength="3" />
-        <label>Today</label><input id="today_${i}" value="${g.today}" maxlength="3" />
+        <label>Today</label><input id="today_${i}" value="${g.today}" maxlength="3" placeholder="XX" />
       `;
       grid.appendChild(div);
     });
@@ -150,14 +158,16 @@
         const file = await res.json();
         const data = JSON.parse(decodeBase64Utf8(file.content || ""));
 
-        if (data.date) document.getElementById("dateInput").value = data.date;
-        if (data._meta?.prevDate) document.getElementById("prevDateInput").value = data._meta.prevDate;
+        if (data.date && /^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+          document.getElementById("dateInput").value = data.date;
+        }
+        if (data._meta?.prevDate) existingPrevDate = data._meta.prevDate;
 
         const sourceGames = Array.isArray(data.games) ? data.games : (Array.isArray(data.live) ? data.live : []);
         GAMES.forEach((g, i) => {
           const found = sourceGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
           if (found) {
-            document.getElementById(`prev_${i}`).value = norm(found.prev || g.prev);
+            existingPrevMap[g.key] = norm(found.prev || g.prev);
             document.getElementById(`today_${i}`).value = norm(found.today || "XX");
           }
         });
@@ -179,12 +189,12 @@
         key: g.key,
         name: g.key,
         time: g.time,
-        prev: norm(document.getElementById(`prev_${i}`).value),
+        prev: norm(existingPrevMap[g.key] || g.prev),
         today: norm(document.getElementById(`today_${i}`).value)
       }));
 
       const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-27";
-      const day = String(document.getElementById("dayInput").value || dateStr.slice(-2) || "27").padStart(2, "0");
+      const day = dateStr.slice(-2).padStart(2, "0");
       const ym = dateStr.slice(0, 7) || "2026-12";
 
       const records = existingRecords.map(r => [...r]);
@@ -207,7 +217,7 @@
         archives,
         _meta: {
           lastSyncedAt: new Date().toISOString(),
-          prevDate: document.getElementById("prevDateInput").value.trim() || "2026-12-26",
+          prevDate: existingPrevDate,
           resetBeforeMinutes: 60,
           recordsLinkedToLive: true
         }
@@ -222,7 +232,7 @@
       const status = document.getElementById("status");
       const btn = document.getElementById("saveBtn");
 
-      if (!token) { status.textContent = "Token डालो पहले।"; return; }
+      if (!token) { status.textContent = "GitHub Settings में Token डालो पहले।"; return; }
       localStorage.setItem("sk_ghOwner", owner);
       localStorage.setItem("sk_ghRepo", repo);
       localStorage.setItem("sk_ghBranch", branch);
