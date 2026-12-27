@@ -1,65 +1,138 @@
-name: Add Daily Chart Row (IST Midnight)
+name: Daily Row & Archive Sync
 
 on:
   schedule:
-    - cron: "30 18 * * *"
+    # 00:00 IST = 18:30 UTC previous day
+    - cron: '30 18 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  add-row:
+  sync-daily-row:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
-      - name: Append next day XX row to results.json
+      - name: Sync results.json and monthly archive
+        env:
+          TZ: Asia/Kolkata
         run: |
           node -e '
-            const fs = require("fs");
-            const path = "results.json";
-            const data = JSON.parse(fs.readFileSync(path, "utf8"));
+          const fs = require("fs");
+          const path = require("path");
 
-            const ist = new Date(Date.now() + 5.5 * 3600 * 1000);
-            const yyyy = ist.getUTCFullYear();
-            const mm = String(ist.getUTCMonth() + 1).padStart(2, "0");
-            const dd = String(ist.getUTCDate()).padStart(2, "0");
-            const todayStr = `${yyyy}-${mm}-${dd}`;
+          const now = new Date();
+          const fmt = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          });
+          const todayIso = fmt.format(now); // YYYY-MM-DD
+          const [yearStr, monthStr, dayStr] = todayIso.split("-");
+          const ym = `${yearStr}-${monthStr}`;
+          const todayDd = dayStr;
 
-            const prevDate = data.date || todayStr;
-            const prevLive = Array.isArray(data.live) ? data.live : [];
+          const prevDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+          const prevIso = fmt.format(prevDate);
 
-            const updatedLive = prevLive.map(item => ({
-              ...item,
-              prev: (item.today && item.today !== "XX") ? item.today : item.prev,
+          const filePath = "results.json";
+          const raw = fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, "utf8")) : {};
+
+          const GAME_ORDER = [
+            ["SHALIMAR KING", "05:00 PM"],
+            ["FARIDABAD", "06:00 PM"],
+            ["SUPER GHAZIABAD", "08:10 PM"],
+            ["GHAZIABAD", "10:00 PM"],
+            ["GALI", "11:25 PM"],
+            ["DESAWAR", "05:00 AM"]
+          ];
+
+          const isValid = v => /^(100|\d{2})$/.test(String(v ?? "").trim().toUpperCase());
+          const normVal = v => {
+            const s = String(v ?? "").trim().toUpperCase();
+            if (s === "100") return "100";
+            if (/^\d{1,2}$/.test(s)) return s.padStart(2, "0");
+            return "XX";
+          };
+
+          const prevGames = Array.isArray(raw.games) && raw.games.length
+            ? raw.games
+            : (Array.isArray(raw.live) ? raw.live : []);
+
+          const records = Array.isArray(raw.records) ? raw.records.map(r => [...r]) : [];
+
+          // Ensure previous day row exists if possible
+          const prevDayNum = Number(prevIso.slice(-2));
+          const prevDd = String(prevDayNum).padStart(2, "0");
+          const prevIdx = records.findIndex(r => String(r[0]).padStart(2, "0") === prevDd);
+          if (prevIdx >= 0 && raw.date && raw.date !== todayIso) {
+            const row = [...records[prevIdx]];
+            GAME_ORDER.forEach(([key], i) => {
+              const g = prevGames.find(x => String(x.key || x.name || "").toUpperCase() === key);
+              const t = normVal(g?.today);
+              if (isValid(t)) row[i + 1] = t;
+            });
+            records[prevIdx] = row;
+          }
+
+          // Carry forward prev & reset today to XX for new IST day (Desawar also resets at midnight)
+          const nextGames = GAME_ORDER.map(([key, time]) => {
+            const old = prevGames.find(x => String(x.key || x.name || "").toUpperCase() === key) || {};
+            const carriedPrev = isValid(old.today) ? normVal(old.today) : (isValid(old.prev) ? normVal(old.prev) : "XX");
+            return {
+              key,
+              name: key,
+              time,
+              prev: carriedPrev,
               today: "XX"
-            }));
-
-            const records = Array.isArray(data.records) ? data.records : [];
-            if (!records.some(r => r[0] === dd)) {
-              const cols = updatedLive.length || 6;
-              records.push([dd, ...Array(cols).fill("XX")]);
-            }
-
-            data.date = todayStr;
-            data.live = updatedLive;
-            data.games = updatedLive;
-            data.results = updatedLive;
-            data.records = records;
-            data._meta = {
-              ...(data._meta || {}),
-              lastSyncedAt: new Date().toISOString(),
-              prevDate
             };
+          });
 
-            fs.writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+          // Append today row as XX if not present
+          const todayIdx = records.findIndex(r => String(r[0]).padStart(2, "0") === todayDd);
+          const todayRow = [todayDd, "XX", "XX", "XX", "XX", "XX", "XX"];
+          if (todayIdx === -1) {
+            records.push(todayRow);
+          }
+
+          const archives = (raw.archives && typeof raw.archives === "object") ? { ...raw.archives } : {};
+          archives[ym] = records;
+
+          const out = {
+            date: todayIso,
+            live: nextGames,
+            games: nextGames,
+            results: nextGames,
+            records,
+            archives,
+            _meta: {
+              ...(raw._meta || {}),
+              lastSyncedAt: new Date().toISOString(),
+              prevDate: prevIso,
+              resetBeforeMinutes: 60,
+              recordsLinkedToLive: true
+            }
+          };
+
+          fs.writeFileSync(filePath, JSON.stringify(out, null, 2) + "\n", "utf8");
+
+          const chartDir = path.join("data", "charts");
+          fs.mkdirSync(chartDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(chartDir, `${ym}.json`),
+            JSON.stringify({ year: Number(yearStr), month: monthStr, records }, null, 2) + "\n",
+            "utf8"
+          );
           '
 
-      - name: Commit and push
+      - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results.json
-          git diff --staged --quiet || git commit -m "Auto-add daily XX row (IST midnight)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results.json data/charts
+          git diff --staged --quiet || git commit -m "chore: daily row and archive sync"
           git push
