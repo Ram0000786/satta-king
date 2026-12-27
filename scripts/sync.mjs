@@ -8,7 +8,7 @@ const RESULTS_PATH = path.resolve("results.json");
 const SYNC_AUTO_TO_RECORDS = true;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
 
-// Known fallbacks for specific dates if mix-chart still has XX
+// Only keep 26 Dec fallback if mix-chart has XX
 const DATE_OVERRIDES = {
   "2026-12-26": {
     FARIDABAD: "65",
@@ -181,10 +181,10 @@ async function main() {
     pickAutoValue("DESAWAR", prevFound, prevOverrides, prevExistingRow?.[6] || "XX")
   ];
 
-  // Today row: strictly use scraped/override if valid, otherwise XX (no stale prev copy)
+  // Today row: never reuse stale auto values from existing.records
   const todayRow = [
     today.dd,
-    todayExistingRow?.[1] || todayMap.get("SHALIMAR KING") || "52",
+    todayExistingRow?.[1] || todayMap.get("SHALIMAR KING") || "57",
     pickAutoValue("FARIDABAD", todayFound, todayOverrides, "XX"),
     todayExistingRow?.[3] || todayMap.get("SUPER GHAZIABAD") || "69",
     pickAutoValue("GHAZIABAD", todayFound, todayOverrides, "XX"),
