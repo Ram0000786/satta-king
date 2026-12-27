@@ -379,7 +379,8 @@
   ],
   "_meta": {
     "oldXxBackfilled": true,
-    "lastSyncedAt": "2026-12-27T03:52:07.785Z",
-    "prevDate": "2026-12-26"
+    "lastSyncedAt": "2026-12-27T04:03:02.922Z",
+    "prevDate": "2026-12-26",
+    "resetBeforeMinutes": 60
   }
 }
