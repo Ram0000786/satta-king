@@ -7,8 +7,9 @@ const SOURCE_URL =
 const RESULTS_PATH = path.resolve("results.json");
 const SYNC_AUTO_TO_RECORDS = true;
 const MANUAL_KEYS = new Set(["SHALIMAR KING", "SUPER GHAZIABAD"]);
+const RESET_BEFORE_MINUTES = 60; // रिज़ल्ट टाइम से 1 घंटा पहले लाइव बोर्ड XX
 
-// Match satta-king-fast.com 26 Dec chart if source omits/shifts any auto value
+// 26 Dec fallback (satta-king-fast.com chart alignment)
 const DATE_OVERRIDES = {
   "2026-12-26": {
     FARIDABAD: "65",
@@ -19,12 +20,12 @@ const DATE_OVERRIDES = {
 };
 
 const GAME_DEFS = [
-  { key: "SHALIMAR KING", name: "SHALIMAR KING", minutes: 17 * 60 },
-  { key: "FARIDABAD", name: "FARIDABAD", minutes: 18 * 60 },
-  { key: "SUPER GHAZIABAD", name: "SUPER GHAZIABAD", minutes: 20 * 60 + 10 },
-  { key: "GHAZIABAD", name: "GHAZIABAD", minutes: 22 * 60 },
-  { key: "GALI", name: "GALI", minutes: 23 * 60 + 25 },
-  { key: "DESAWAR", name: "DESAWAR", minutes: 5 * 60 }
+  { key: "SHALIMAR KING", name: "SHALIMAR KING", minutes: 17 * 60 },           // 05:00 PM
+  { key: "FARIDABAD", name: "FARIDABAD", minutes: 18 * 60 },                 // 06:00 PM
+  { key: "SUPER GHAZIABAD", name: "SUPER GHAZIABAD", minutes: 20 * 60 + 10 }, // 08:10 PM
+  { key: "GHAZIABAD", name: "GHAZIABAD", minutes: 22 * 60 },                 // 10:00 PM
+  { key: "GALI", name: "GALI", minutes: 23 * 60 + 25 },                      // 11:25 PM
+  { key: "DESAWAR", name: "DESAWAR", minutes: 5 * 60 }                       // 05:00 AM
 ];
 
 function formatTime(mins) {
@@ -125,6 +126,15 @@ function pickAutoValue(key, scrapedMap, overridesMap, fallback = "XX") {
   return fallback;
 }
 
+function isPastResetOrDrawTime(minsNow, gameMinutes) {
+  const resetStart = (gameMinutes - RESET_BEFORE_MINUTES + 1440) % 1440;
+  // 05:00 AM (Desawar) wraps across midnight
+  if (gameMinutes < resetStart) {
+    return minsNow >= resetStart || minsNow < gameMinutes;
+  }
+  return minsNow >= resetStart;
+}
+
 async function main() {
   const today = getISTDateInfo(0);
   const prev = getISTDateInfo(-1);
@@ -185,41 +195,61 @@ async function main() {
     pickAutoValue("DESAWAR", prevFound, prevOverrides, prevExisting[6] || "XX")
   ];
 
-  // Today row: strictly XX for auto games until mix-chart publishes valid numbers
-  const todayRow = [
-    today.dd,
-    "XX",
-    pickAutoValue("FARIDABAD", todayFound, todayOverrides, "XX"),
-    "XX",
-    pickAutoValue("GHAZIABAD", todayFound, todayOverrides, "XX"),
-    pickAutoValue("GALI", todayFound, todayOverrides, "XX"),
-    pickAutoValue("DESAWAR", todayFound, todayOverrides, "XX")
-  ];
+  // आज की रो शुरुआत में सभी गेम्स में "XX" — लाइव बोर्ड में नया नंबर आने पर ही अपडेट होगी
+  const todayRow = [today.dd, "XX", "XX", "XX", "XX", "XX", "XX"];
 
   const nextGames = GAME_DEFS.map((def, idx) => {
     const col = idx + 1;
     const isManual = MANUAL_KEYS.has(def.key);
-    const prevVal = prevRow[col] && isValidResultToken(prevRow[col])
-      ? prevRow[col]
-      : prevMap.get(def.key) || "XX";
+    const prevVal =
+      prevRow[col] && isValidResultToken(prevRow[col])
+        ? prevRow[col]
+        : prevMap.get(def.key) || "XX";
 
     if (isManual) {
+      const existingManualToday = normalizeToken(todayMap.get(def.key));
+      const hasManualToday = isValidResultToken(existingManualToday);
+      const liveToday = hasManualToday
+        ? existingManualToday
+        : isPastResetOrDrawTime(today.minsNow, def.minutes)
+        ? "XX"
+        : prevVal;
+
+      // 27 वाली रो में तभी नंबर आए जब लाइव बोर्ड पर नया मैनुअल नंबर सेट हो
+      todayRow[col] = hasManualToday ? existingManualToday : "XX";
+
       return {
         key: def.key,
         name: def.name,
         time: formatTime(def.minutes),
         prev: prevVal,
-        today: todayMap.get(def.key) || prevVal
+        today: liveToday
       };
     }
 
-    const scrapedToday = todayRow[col];
+    const scrapedToday = pickAutoValue(def.key, todayFound, todayOverrides, "XX");
+    const hasNewToday = isValidResultToken(scrapedToday);
+
+    let liveToday;
+    if (hasNewToday) {
+      liveToday = scrapedToday;
+    } else if (isPastResetOrDrawTime(today.minsNow, def.minutes)) {
+      liveToday = "XX";
+    } else {
+      liveToday = prevVal;
+    }
+
+    // लाइव बोर्ड से सीधे लिंक: नया नंबर आया तो 27 वाली रो में भी वही, वरना "XX"
+    if (SYNC_AUTO_TO_RECORDS) {
+      todayRow[col] = hasNewToday ? liveToday : "XX";
+    }
+
     return {
       key: def.key,
       name: def.name,
       time: formatTime(def.minutes),
       prev: prevVal,
-      today: isValidResultToken(scrapedToday) ? scrapedToday : prevVal
+      today: liveToday
     };
   });
 
@@ -250,7 +280,9 @@ async function main() {
     _meta: {
       ...(existing._meta || {}),
       lastSyncedAt: new Date().toISOString(),
-      prevDate: prev.iso
+      prevDate: prev.iso,
+      resetBeforeMinutes: RESET_BEFORE_MINUTES,
+      recordsLinkedToLive: true
     }
   };
 
