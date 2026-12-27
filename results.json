@@ -40,7 +40,7 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "76",
+      "prev": "91",
       "today": "91"
     }
   ],
@@ -84,7 +84,7 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "76",
+      "prev": "91",
       "today": "91"
     }
   ],
@@ -128,7 +128,7 @@
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
-      "prev": "76",
+      "prev": "91",
       "today": "91"
     }
   ],
@@ -365,7 +365,7 @@
       "69",
       "30",
       "42",
-      "76"
+      "91"
     ],
     [
       "27",
@@ -374,12 +374,12 @@
       "XX",
       "XX",
       "XX",
-      "91"
+      "XX"
     ]
   ],
   "_meta": {
     "oldXxBackfilled": true,
-    "lastSyncedAt": "2026-12-27T04:03:02.922Z",
+    "lastSyncedAt": "2026-12-27T04:13:38.181Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60
   }
