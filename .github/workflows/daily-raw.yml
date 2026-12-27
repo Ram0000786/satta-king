@@ -1,0 +1,65 @@
+name: Add Daily Chart Row (IST Midnight)
+
+on:
+  schedule:
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-row:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Append next day XX row to results.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "results.json";
+            const data = JSON.parse(fs.readFileSync(path, "utf8"));
+
+            const ist = new Date(Date.now() + 5.5 * 3600 * 1000);
+            const yyyy = ist.getUTCFullYear();
+            const mm = String(ist.getUTCMonth() + 1).padStart(2, "0");
+            const dd = String(ist.getUTCDate()).padStart(2, "0");
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+
+            const prevDate = data.date || todayStr;
+            const prevLive = Array.isArray(data.live) ? data.live : [];
+
+            const updatedLive = prevLive.map(item => ({
+              ...item,
+              prev: (item.today && item.today !== "XX") ? item.today : item.prev,
+              today: "XX"
+            }));
+
+            const records = Array.isArray(data.records) ? data.records : [];
+            if (!records.some(r => r[0] === dd)) {
+              const cols = updatedLive.length || 6;
+              records.push([dd, ...Array(cols).fill("XX")]);
+            }
+
+            data.date = todayStr;
+            data.live = updatedLive;
+            data.games = updatedLive;
+            data.results = updatedLive;
+            data.records = records;
+            data._meta = {
+              ...(data._meta || {}),
+              lastSyncedAt: new Date().toISOString(),
+              prevDate
+            };
+
+            fs.writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+          '
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add results.json
+          git diff --staged --quiet || git commit -m "Auto-add daily XX row (IST midnight)"
+          git push
