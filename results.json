@@ -27,7 +27,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "30",
-      "today": "XX"
+      "today": "36"
     },
     {
       "key": "GALI",
@@ -71,7 +71,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "30",
-      "today": "XX"
+      "today": "36"
     },
     {
       "key": "GALI",
@@ -115,7 +115,7 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "30",
-      "today": "XX"
+      "today": "36"
     },
     {
       "key": "GALI",
@@ -372,7 +372,7 @@
       "05",
       "14",
       "55",
-      "XX",
+      "36",
       "XX",
       "XX"
     ]
@@ -618,14 +618,14 @@
         "05",
         "14",
         "55",
-        "XX",
+        "36",
         "XX",
         "XX"
       ]
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-27T14:50:20.445Z",
+    "lastSyncedAt": "2026-12-27T17:00:11.301Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
