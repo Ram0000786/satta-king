@@ -41,7 +41,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "XX"
+      "today": "91"
     }
   ],
   "games": [
@@ -85,7 +85,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "XX"
+      "today": "91"
     }
   ],
   "results": [
@@ -129,7 +129,7 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "76",
-      "today": "XX"
+      "today": "91"
     }
   ],
   "records": [
@@ -374,12 +374,12 @@
       "XX",
       "XX",
       "XX",
-      "XX"
+      "91"
     ]
   ],
   "_meta": {
     "oldXxBackfilled": true,
-    "lastSyncedAt": "2026-12-27T00:39:23.357Z",
+    "lastSyncedAt": "2026-12-27T03:12:19.211Z",
     "prevDate": "2026-12-26"
   }
 }
