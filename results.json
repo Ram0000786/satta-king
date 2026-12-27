@@ -366,20 +366,11 @@
       "XX",
       "XX",
       "XX"
-    ],
-    [
-      "27",
-      "XX",
-      "XX",
-      "XX",
-      "XX",
-      "XX",
-      "XX"
     ]
   ],
   "_meta": {
-    "lastSyncedAt": "2026-12-27T06:23:05.750Z",
-    "prevDate": "2026-12-27",
+    "lastSyncedAt": "2026-12-27T06:25:12.355Z",
+    "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
   }
