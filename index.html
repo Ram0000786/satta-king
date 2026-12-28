@@ -278,13 +278,6 @@
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function getResetMinsForGame(keyUpper) {
-      if (keyUpper === 'DESAWAR') return 0;
-      const hm = DRAW_TIMES_IST[keyUpper];
-      if (!hm) return null;
-      return (hm[0] * 60 + hm[1]) - 60;
-    }
-
     function resolveLiveDisplay(game, istNow, dataDate) {
       const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
@@ -297,21 +290,21 @@
       const normT = normalizeCell(t);
       const lockMins = LOCK_TIMES_IST[keyUpper];
 
-      if (rawDate === istNow.dateKey) {
-        if (keyUpper === 'DESAWAR' && istNow.minutesOfDay === 0) return 'XX';
+      if (keyUpper === 'DESAWAR') {
+        // 12:00 AM (00:00) lock: jab tak admin se naya number na aaye, XX hi rahe
+        if (istNow.minutesOfDay === 0 && rawDate !== istNow.dateKey) return 'XX';
         return normT;
       }
+
+      if (rawDate === istNow.dateKey) return normT;
 
       const yesterday = getISTParts(-1);
       if (rawDate === yesterday.dateKey) {
-        if (keyUpper === 'DESAWAR') return 'XX';
-        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
-          return 'XX';
-        }
+        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) return 'XX';
         return normT;
       }
 
-      return 'XX';
+      return normT;
     }
 
     function getSyncedRecords(records, today) {
@@ -331,6 +324,11 @@
 
       const baseRow = Array.isArray(todayRow) ? todayRow : row;
       GAME_ORDER.forEach((keyUpper, idx) => {
+        if (keyUpper === 'DESAWAR') {
+          // Desawar ka result pichle din ki row mein jaata hai; aaj ki row mein XX
+          row[idx + 1] = 'XX';
+          return;
+        }
         const g = (rawGames || []).find(item => String(item?.key || item?.name || '').trim().toUpperCase() === keyUpper);
         const rawDate = String(g?.date || dataDate || '').slice(0, 10);
         const t = String(g?.today ?? '').trim().toUpperCase();
@@ -373,14 +371,14 @@
     }
 
     const FALLBACK = {
-      date: '2026-12-27',
+      date: '2026-12-28',
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'05' },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'14' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'69', today:'XX' },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'XX' },
-        { key:'GALI', time:'11:25 PM', prev:'42', today:'XX' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'XX' }
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'05', date:'2026-12-28' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'14', date:'2026-12-28' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'19', today:'55', date:'2026-12-28' },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'36', date:'2026-12-28' },
+        { key:'GALI', time:'11:25 PM', prev:'42', today:'74', date:'2026-12-28' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'21', date:'2026-12-28' }
       ],
       records: []
     };
