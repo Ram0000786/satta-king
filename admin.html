@@ -237,7 +237,11 @@
           todayVal = norm(found?.today ?? existingTodayMap[g.key] ?? "XX");
           gameDate = /^\d{4}-\d{2}-\d{2}$/.test(found?.date || "") ? found.date : (existingDateMap[g.key] || dateStr);
         }
-        return { key: g.key, name: g.key, time: g.time, prev: prevVal, today: todayVal, date: gameDate };
+        let updatedAt = found?.updatedAt || "";
+        if (targetIdx === null || i === targetIdx) {
+          updatedAt = new Date().toISOString();
+        }
+        return { key: g.key, name: g.key, time: g.time, prev: prevVal, today: todayVal, date: gameDate, updatedAt };
       });
 
       const day = dateStr.slice(-2).padStart(2, "0");
