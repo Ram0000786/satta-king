@@ -24,9 +24,9 @@
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
       "prev": "19",
-      "today": "55",
+      "today": "66",
       "date": "2026-12-28",
-      "updatedAt": ""
+      "updatedAt": "2026-12-28T14:50:43.696Z"
     },
     {
       "key": "GHAZIABAD",
@@ -80,9 +80,9 @@
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
       "prev": "19",
-      "today": "55",
+      "today": "66",
       "date": "2026-12-28",
-      "updatedAt": ""
+      "updatedAt": "2026-12-28T14:50:43.696Z"
     },
     {
       "key": "GHAZIABAD",
@@ -136,9 +136,9 @@
       "name": "SUPER GHAZIABAD",
       "time": "08:10 PM",
       "prev": "19",
-      "today": "55",
+      "today": "66",
       "date": "2026-12-28",
-      "updatedAt": ""
+      "updatedAt": "2026-12-28T14:50:43.696Z"
     },
     {
       "key": "GHAZIABAD",
@@ -416,7 +416,7 @@
       "28",
       "45",
       "99",
-      "XX",
+      "66",
       "XX",
       "XX",
       "XX"
@@ -671,7 +671,7 @@
         "28",
         "45",
         "99",
-        "XX",
+        "66",
         "XX",
         "XX",
         "XX"
@@ -679,7 +679,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-28T14:08:54.516Z",
+    "lastSyncedAt": "2026-12-28T14:50:43.703Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
