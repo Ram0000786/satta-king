@@ -5,32 +5,216 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Panel — Quick Publish</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 18px; }
-    .wrap { max-width: 860px; margin: auto; background: #1e293b; padding: 18px; border-radius: 12px; }
-    h1 { margin: 0 0 12px; font-size: 20px; color: #f8fafc; }
-    .top-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 14px; }
-    .top-bar label { font-size: 12px; color: #94a3b8; display: flex; flex-direction: column; gap: 4px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .card { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
-    .card h3 { margin: 0; font-size: 14px; color: #fbbf24; }
-    .card label { display: block; font-size: 12px; color: #94a3b8; }
-    input { padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; }
-    .card input { width: 100%; box-sizing: border-box; margin-top: 4px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
-    button { padding: 10px 16px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; background: #22c55e; color: #052e16; font-size: 13px; }
-    button.secondary { background: #38bdf8; color: #082f49; }
-    button.card-save { width: 100%; margin-top: auto; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    details { margin-bottom: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; }
-    summary { cursor: pointer; font-size: 13px; color: #cbd5e1; font-weight: 700; }
-    .gh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
-    .gh-grid label { font-size: 12px; color: #94a3b8; display: flex; flex-direction: column; gap: 4px; }
-    #status { margin-top: 12px; font-size: 14px; color: #38bdf8; min-height: 20px; }
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #fbbf24;
+      --green: #22c55e;
+      --blue: #38bdf8;
+      --red: #f87171;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: auto;
+      background: var(--panel);
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #f8fafc;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .top-bar label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      padding: 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--accent);
+    }
+    .tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      white-space: nowrap;
+    }
+    .card label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    input {
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 14px;
+    }
+    .card input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 4px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .btn-pair {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      align-items: center;
+    }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--green);
+      color: #052e16;
+      font-size: 13px;
+    }
+    button.secondary {
+      background: var(--blue);
+      color: #082f49;
+    }
+    button.lock-btn {
+      background: #334155;
+      color: #f8fafc;
+      padding: 10px 11px;
+      flex: 0 0 auto;
+    }
+    button.card-save {
+      flex: 1 1 auto;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    details {
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .gh-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .gh-grid label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--blue);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      min-height: 18px;
+      word-break: break-word;
+    }
+    #status.err {
+      color: var(--red);
+      border-color: #7f1d1d;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Admin Panel — Today Result Publish</h1>
+    <div class="head">
+      <h1>Admin Panel — Today Result Publish</h1>
+      <span class="pill" id="istClock">IST Sync Ready</span>
+    </div>
 
     <details>
       <summary>GitHub Settings (Token / Repo)</summary>
@@ -55,17 +239,17 @@
     <div class="row">
       <button id="saveBtn" type="button" onclick="publishToGitHub(null)">Save &amp; Publish All</button>
     </div>
-    <div id="status"></div>
+    <div id="status">Ready. Save karne se pehle Load Current Data dabana best hai.</div>
   </div>
 
   <script>
     const GAMES = [
-      { key: "SHALIMAR KING", time: "05:00 PM", prev: "47", today: "05" },
-      { key: "FARIDABAD", time: "06:00 PM", prev: "65", today: "14" },
-      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "19", today: "55" },
-      { key: "GHAZIABAD", time: "10:00 PM", prev: "30", today: "36" },
-      { key: "GALI", time: "11:25 PM", prev: "42", today: "74" },
-      { key: "DESAWAR", time: "05:00 AM", prev: "91", today: "21" }
+      { key: "SHALIMAR KING", time: "05:00 PM", prev: "47", today: "05", lockNote: "Next 04:00 PM XX" },
+      { key: "FARIDABAD", time: "06:00 PM", prev: "65", today: "14", lockNote: "Next 05:00 PM XX" },
+      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "19", today: "55", lockNote: "Next 07:10 PM XX" },
+      { key: "GHAZIABAD", time: "10:00 PM", prev: "30", today: "36", lockNote: "Next 09:00 PM XX" },
+      { key: "GALI", time: "11:25 PM", prev: "42", today: "74", lockNote: "Next 10:25 PM XX" },
+      { key: "DESAWAR", time: "05:00 AM", prev: "91", today: "21", lockNote: "12:00 AM XX • Prev Row" }
     ];
 
     const BASE_RECORDS = [
@@ -100,19 +284,25 @@
 
     let existingPrevMap = Object.fromEntries(GAMES.map(g => [g.key, g.prev]));
     let existingTodayMap = Object.fromEntries(GAMES.map(g => [g.key, g.today]));
+    let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, "2026-12-28"]));
     let existingPrevDate = "2026-12-26";
     let existingRecords = BASE_RECORDS.map(r => [...r]);
     let existingArchives = {};
-    let latestSha = null;
 
     const grid = document.getElementById("gamesGrid");
     GAMES.forEach((g, i) => {
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML = `
-        <h3>${g.key} (${g.time})</h3>
+        <div class="card-top">
+          <h3>${g.key} (${g.time})</h3>
+          <span class="tag">${g.lockNote}</span>
+        </div>
         <label>Today <input id="today_${i}" value="${g.today}" maxlength="3" placeholder="XX" /></label>
-        <button class="card-save" id="save_${i}" type="button" onclick="publishToGitHub(${i})">Save ${g.key}</button>
+        <div class="btn-pair">
+          <button class="card-save" id="save_${i}" type="button" onclick="publishToGitHub(${i})">Save ${g.key}</button>
+          <button class="lock-btn" type="button" title="Set XX" onclick="setXX(${i})">XX</button>
+        </div>
       `;
       grid.appendChild(div);
     });
@@ -123,6 +313,32 @@
       if (saved) el.value = saved;
       el.addEventListener("change", () => localStorage.setItem("sk_" + id, el.value.trim()));
     });
+
+    function updateIstClock() {
+      const now = new Date();
+      const ist = now.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+      document.getElementById("istClock").textContent = "IST: " + ist;
+    }
+    updateIstClock();
+    setInterval(updateIstClock, 30000);
+
+    function setStatus(msg, isErr = false) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.classList.toggle("err", isErr);
+    }
+
+    function setXX(i) {
+      document.getElementById(`today_${i}`).value = "XX";
+      setStatus(`${GAMES[i].key} set to XX (publish karne ke liye Save dabao).`);
+    }
 
     function norm(v) {
       const s = String(v || "").trim().toUpperCase();
@@ -146,9 +362,15 @@
       return btoa(bin);
     }
 
-    function applyDataToState(data, sha = null) {
-      if (sha) latestSha = sha;
+    function prevDayStr(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d - 1));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function applyDataToState(data) {
       if (data._meta?.prevDate) existingPrevDate = data._meta.prevDate;
+      const topDate = /^\d{4}-\d{2}-\d{2}$/.test(data.date || "") ? data.date : "2026-12-28";
 
       const sourceGames = Array.isArray(data.games) ? data.games : (Array.isArray(data.live) ? data.live : []);
       GAMES.forEach((g, i) => {
@@ -157,6 +379,7 @@
           existingPrevMap[g.key] = norm(found.prev || g.prev);
           const tVal = norm(found.today || "XX");
           existingTodayMap[g.key] = tVal;
+          existingDateMap[g.key] = /^\d{4}-\d{2}-\d{2}$/.test(found.date || "") ? found.date : topDate;
           document.getElementById(`today_${i}`).value = tVal;
         }
       });
@@ -169,32 +392,35 @@
       }
     }
 
+    async function fetchRemoteFile(owner, repo, branch, token) {
+      const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+      const headers = { Accept: "application/vnd.github+json" };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const res = await fetch(url, { headers, cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const file = await res.json();
+      const data = JSON.parse(decodeBase64Utf8(file.content || ""));
+      return { sha: file.sha, data };
+    }
+
     async function loadExistingFromGitHub() {
       const owner = document.getElementById("ghOwner").value.trim();
       const repo = document.getElementById("ghRepo").value.trim();
       const branch = document.getElementById("ghBranch").value.trim() || "main";
       const token = document.getElementById("ghToken").value.trim();
-      const status = document.getElementById("status");
 
-      status.textContent = "Loading results.json...";
+      setStatus("Loading results.json...");
       try {
-        const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json?ref=${encodeURIComponent(branch)}`;
-        const headers = { Accept: "application/vnd.github+json" };
-        if (token) headers.Authorization = `Bearer ${token}`;
-
-        const res = await fetch(url, { headers });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const file = await res.json();
-        const data = JSON.parse(decodeBase64Utf8(file.content || ""));
-
-        applyDataToState(data, file.sha);
-        status.textContent = "Loaded current results.json.";
+        const { data } = await fetchRemoteFile(owner, repo, branch, token);
+        applyDataToState(data);
+        setStatus("Loaded latest results.json.");
       } catch (e) {
-        status.textContent = "Load failed: " + e.message;
+        setStatus("Load failed: " + e.message, true);
       }
     }
 
-    function buildJsonFromRemote(remoteData, targetIdx = null) {
+    function buildJsonFromRemote(remoteData, targetIdx = null, dateStr = "2026-12-28") {
       const remoteGames = Array.isArray(remoteData?.games)
         ? remoteData.games
         : (Array.isArray(remoteData?.live) ? remoteData.live : []);
@@ -203,13 +429,17 @@
         const found = remoteGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
         const prevVal = norm(found?.prev || existingPrevMap[g.key] || g.prev);
         let todayVal;
+        let gameDate;
 
         if (targetIdx === null) {
           todayVal = norm(document.getElementById(`today_${i}`).value);
+          gameDate = dateStr;
         } else if (i === targetIdx) {
           todayVal = norm(document.getElementById(`today_${i}`).value);
+          gameDate = dateStr;
         } else {
           todayVal = norm(found?.today ?? existingTodayMap[g.key] ?? "XX");
+          gameDate = /^\d{4}-\d{2}-\d{2}$/.test(found?.date || "") ? found.date : (existingDateMap[g.key] || dateStr);
         }
 
         return {
@@ -217,32 +447,45 @@
           name: g.key,
           time: g.time,
           prev: prevVal,
-          today: todayVal
+          today: todayVal,
+          date: gameDate
         };
       });
 
-      const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-28";
       const day = dateStr.slice(-2).padStart(2, "0");
       const ym = dateStr.slice(0, 7) || "2026-12";
+      const prevDate = prevDayStr(dateStr);
+      const prevDay = prevDate.slice(-2).padStart(2, "0");
+      const prevYm = prevDate.slice(0, 7);
 
       const baseRecords = (Array.isArray(remoteData?.records) && remoteData.records.length)
         ? remoteData.records.map(r => [...r])
         : existingRecords.map(r => [...r]);
 
-      const existingRow = baseRecords.find(r => String(r[0]).padStart(2, "0") === day);
-      const dayRow = [
-        day,
-        ...items.map((x, i) => {
-          if (targetIdx !== null && i !== targetIdx && existingRow && /^(100|\d{2}|XX)$/.test(String(existingRow[i + 1] || "").toUpperCase())) {
-            return String(existingRow[i + 1]).toUpperCase();
-          }
-          return /^(100|\d{2})$/.test(x.today) ? x.today : "XX";
-        })
-      ];
+      const ensureRow = (rows, dd) => {
+        let idx = rows.findIndex(r => String(r[0]).padStart(2, "0") === dd);
+        if (idx < 0) {
+          rows.push([dd, "XX", "XX", "XX", "XX", "XX", "XX"]);
+          idx = rows.length - 1;
+        }
+        return rows[idx];
+      };
 
-      const existingIdx = baseRecords.findIndex(r => String(r[0]).padStart(2, "0") === day);
-      if (existingIdx >= 0) baseRecords[existingIdx] = dayRow;
-      else baseRecords.push(dayRow);
+      const todayRow = ensureRow(baseRecords, day);
+      items.forEach((x, idx) => {
+        if (x.key === "DESAWAR") return; // Desawar chart mein pichle din ki row mein jata hai
+        if (targetIdx === null || targetIdx === idx) {
+          todayRow[idx + 1] = /^(100|\d{2})$/.test(x.today) ? x.today : "XX";
+        }
+      });
+
+      const desawarItem = items.find(x => x.key === "DESAWAR");
+      if (desawarItem && (targetIdx === null || targetIdx === 5)) {
+        const targetRow = (prevYm === ym) ? ensureRow(baseRecords, prevDay) : null;
+        if (targetRow) {
+          targetRow[6] = /^(100|\d{2})$/.test(desawarItem.today) ? desawarItem.today : "XX";
+        }
+      }
 
       const archives = {
         ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives),
@@ -269,6 +512,7 @@
 
     function setButtonsDisabled(disabled) {
       document.getElementById("saveBtn").disabled = disabled;
+      document.getElementById("loadBtn").disabled = disabled;
       GAMES.forEach((_, i) => {
         const b = document.getElementById(`save_${i}`);
         if (b) b.disabled = disabled;
@@ -280,9 +524,13 @@
       const repo = document.getElementById("ghRepo").value.trim();
       const branch = document.getElementById("ghBranch").value.trim() || "main";
       const token = document.getElementById("ghToken").value.trim();
-      const status = document.getElementById("status");
+      const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-28";
 
-      if (!token) { status.textContent = "GitHub Settings में Token डालो पहले।"; return; }
+      if (!token) {
+        setStatus("GitHub Settings में Token डालो पहले।", true);
+        return;
+      }
+
       localStorage.setItem("sk_ghOwner", owner);
       localStorage.setItem("sk_ghRepo", repo);
       localStorage.setItem("sk_ghBranch", branch);
@@ -290,42 +538,52 @@
 
       const label = targetIdx === null ? "All Games" : GAMES[targetIdx].key;
       setButtonsDisabled(true);
-      status.textContent = `Publishing ${label}...`;
+      setStatus(`Publishing ${label}...`);
 
       try {
         const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json`;
         const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
 
-        let remoteData = null;
-        let sha = latestSha;
-        const getRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers });
-        if (getRes.ok) {
-          const j = await getRes.json();
-          sha = j.sha;
-          remoteData = JSON.parse(decodeBase64Utf8(j.content || ""));
+        const putOnce = async () => {
+          const { sha, data: remoteData } = await fetchRemoteFile(owner, repo, branch, token);
+          const { jsonStr, nextObj } = buildJsonFromRemote(remoteData, targetIdx, dateStr);
+          const putRes = await fetch(url, {
+            method: "PUT",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: targetIdx === null
+                ? `Update all games (${dateStr}) from admin`
+                : `Update ${GAMES[targetIdx].key} (${dateStr}) from admin`,
+              content: toBase64Utf8(jsonStr),
+              branch,
+              sha
+            })
+          });
+          const putJson = await putRes.json();
+          if (!putRes.ok) {
+            const err = new Error(putJson.message || putRes.status);
+            err.status = putRes.status;
+            throw err;
+          }
+          return nextObj;
+        };
+
+        let nextObj;
+        try {
+          nextObj = await putOnce();
+        } catch (err) {
+          if (err.status === 409 || /does not match/i.test(err.message)) {
+            setStatus(`SHA sync retry for ${label}...`);
+            nextObj = await putOnce();
+          } else {
+            throw err;
+          }
         }
 
-        const { jsonStr, nextObj } = buildJsonFromRemote(remoteData, targetIdx);
-        const putRes = await fetch(url, {
-          method: "PUT",
-          headers: { ...headers, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: targetIdx === null
-              ? "Update all games in results.json from admin"
-              : `Update ${GAMES[targetIdx].key} in results.json from admin`,
-            content: toBase64Utf8(jsonStr),
-            branch,
-            ...(sha ? { sha } : {})
-          })
-        });
-
-        const putJson = await putRes.json();
-        if (!putRes.ok) throw new Error(putJson.message || putRes.status);
-
-        applyDataToState(nextObj, putJson.content?.sha || null);
-        status.textContent = `Published ${label}! Site 1–60 sec mein update ho jayegi.`;
+        applyDataToState(nextObj);
+        setStatus(`Published ${label} (${dateStr})! Site 1–60 sec mein update ho jayegi.`);
       } catch (e) {
-        status.textContent = "Error: " + e.message;
+        setStatus("Error: " + e.message, true);
       } finally {
         setButtonsDisabled(false);
       }
