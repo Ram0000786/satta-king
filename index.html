@@ -117,7 +117,7 @@
             <th>SUPER GHAZIABAD</th>
             <th>GHAZIABAD</th>
             <th>GALI</th>
-            <th>DESAWAR</th>
+            <th>DESAWER</th>
           </tr>
         </thead>
         <tbody id="chart"></tbody>
@@ -203,22 +203,13 @@
     ];
 
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-    const DRAW_TIMES_IST = {
-      'SHALIMAR KING': [17, 0],
-      'FARIDABAD': [18, 0],
-      'SUPER GHAZIABAD': [20, 10],
-      'GHAZIABAD': [22, 0],
-      'GALI': [23, 25],
-      'DESAWAR': [5, 0]
-    };
-
     const LOCK_TIMES_IST = {
-      'SHALIMAR KING': 16 * 60,        // 04:00 PM
-      'FARIDABAD': 17 * 60,            // 05:00 PM
-      'SUPER GHAZIABAD': 19 * 60 + 10, // 07:10 PM
-      'GHAZIABAD': 21 * 60,            // 09:00 PM
-      'GALI': 22 * 60 + 25,            // 10:25 PM
-      'DESAWAR': 0                     // 12:00 AM
+      'SHALIMAR KING': 16 * 60,
+      'FARIDABAD': 17 * 60,
+      'SUPER GHAZIABAD': 19 * 60 + 10,
+      'GHAZIABAD': 21 * 60,
+      'GALI': 22 * 60 + 25,
+      'DESAWAR': 0
     };
 
     const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
@@ -233,11 +224,8 @@
     }
 
     function readLocalArchives() {
-      try {
-        return JSON.parse(localStorage.getItem(ARCHIVE_CACHE_KEY) || '{}') || {};
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(ARCHIVE_CACHE_KEY) || '{}') || {}; }
+      catch { return {}; }
     }
 
     function saveLocalArchive(ym, records) {
@@ -291,7 +279,6 @@
       const lockMins = LOCK_TIMES_IST[keyUpper];
 
       if (keyUpper === 'DESAWAR') {
-        // 12:00 AM (00:00) lock: jab tak admin se naya number na aaye, XX hi rahe
         if (istNow.minutesOfDay === 0 && rawDate !== istNow.dateKey) return 'XX';
         return normT;
       }
@@ -325,20 +312,11 @@
       const baseRow = Array.isArray(todayRow) ? todayRow : row;
       GAME_ORDER.forEach((keyUpper, idx) => {
         if (keyUpper === 'DESAWAR') {
-          // Desawar ka result pichle din ki row mein jaata hai; aaj ki row mein XX
           row[idx + 1] = 'XX';
           return;
         }
-        const g = (rawGames || []).find(item => String(item?.key || item?.name || '').trim().toUpperCase() === keyUpper);
-        const rawDate = String(g?.date || dataDate || '').slice(0, 10);
-        const t = String(g?.today ?? '').trim().toUpperCase();
-        if (rawDate === today.dateKey && isValidResultToken(t)) {
-          row[idx + 1] = normalizeCell(t);
-        } else if (isValidResultToken(baseRow[idx + 1])) {
-          row[idx + 1] = normalizeCell(baseRow[idx + 1]);
-        } else {
-          row[idx + 1] = 'XX';
-        }
+        const cell = String(baseRow[idx + 1] ?? '').trim().toUpperCase();
+        row[idx + 1] = isValidResultToken(cell) ? normalizeCell(cell) : 'XX';
       });
       return row;
     }
