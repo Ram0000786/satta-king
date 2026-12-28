@@ -212,6 +212,15 @@
       'DESAWAR': [5, 0]
     };
 
+    const LOCK_TIMES_IST = {
+      'SHALIMAR KING': 16 * 60,        // 04:00 PM
+      'FARIDABAD': 17 * 60,            // 05:00 PM
+      'SUPER GHAZIABAD': 19 * 60 + 10, // 07:10 PM
+      'GHAZIABAD': 21 * 60,            // 09:00 PM
+      'GALI': 22 * 60 + 25,            // 10:25 PM
+      'DESAWAR': 0                     // 12:00 AM
+    };
+
     const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
     const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
 
@@ -277,30 +286,32 @@
     }
 
     function resolveLiveDisplay(game, istNow, dataDate) {
-      const keyUpper = String(game?.key || '').toUpperCase();
+      const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
       const t = String(game?.today ?? '').trim().toUpperCase();
-      const p = String(game?.prev ?? '').trim().toUpperCase();
       const totalDays = daysInMonth(istNow.year, istNow.monthIdx + 1);
 
       if (istNow.day === totalDays) return 'XX';
+      if (!isValidResultToken(t)) return 'XX';
 
-      if (rawDate === istNow.dateKey && isValidResultToken(t)) {
-        return normalizeCell(t);
+      const normT = normalizeCell(t);
+      const lockMins = LOCK_TIMES_IST[keyUpper];
+
+      if (rawDate === istNow.dateKey) {
+        if (keyUpper === 'DESAWAR' && istNow.minutesOfDay === 0) return 'XX';
+        return normT;
       }
 
-      if (keyUpper === 'DESAWAR') {
-        if (istNow.minutesOfDay >= 0 && istNow.minutesOfDay < 300) {
+      const yesterday = getISTParts(-1);
+      if (rawDate === yesterday.dateKey) {
+        if (keyUpper === 'DESAWAR') return 'XX';
+        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
           return 'XX';
         }
-        return isValidResultToken(p) ? normalizeCell(p) : 'XX';
+        return normT;
       }
 
-      const resetMins = getResetMinsForGame(keyUpper);
-      if (resetMins !== null && istNow.minutesOfDay >= resetMins) {
-        return 'XX';
-      }
-      return isValidResultToken(p) ? normalizeCell(p) : 'XX';
+      return 'XX';
     }
 
     function getSyncedRecords(records, today) {
@@ -318,12 +329,15 @@
       const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
       if (today.day === totalDays) return row;
 
+      const baseRow = Array.isArray(todayRow) ? todayRow : row;
       GAME_ORDER.forEach((keyUpper, idx) => {
-        const g = (rawGames || []).find(item => String(item.key || '').toUpperCase() === keyUpper);
+        const g = (rawGames || []).find(item => String(item?.key || item?.name || '').trim().toUpperCase() === keyUpper);
         const rawDate = String(g?.date || dataDate || '').slice(0, 10);
         const t = String(g?.today ?? '').trim().toUpperCase();
         if (rawDate === today.dateKey && isValidResultToken(t)) {
           row[idx + 1] = normalizeCell(t);
+        } else if (isValidResultToken(baseRow[idx + 1])) {
+          row[idx + 1] = normalizeCell(baseRow[idx + 1]);
         } else {
           row[idx + 1] = 'XX';
         }
