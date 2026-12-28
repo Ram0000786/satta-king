@@ -34,14 +34,14 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "74"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "91",
-      "today": "XX"
+      "today": "21"
     }
   ],
   "games": [
@@ -78,14 +78,14 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "74"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "91",
-      "today": "XX"
+      "today": "21"
     }
   ],
   "results": [
@@ -122,14 +122,14 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "42",
-      "today": "XX"
+      "today": "74"
     },
     {
       "key": "DESAWAR",
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "91",
-      "today": "XX"
+      "today": "21"
     }
   ],
   "records": [
@@ -373,8 +373,8 @@
       "14",
       "55",
       "36",
-      "XX",
-      "XX"
+      "74",
+      "21"
     ]
   ],
   "archives": {
@@ -619,13 +619,13 @@
         "14",
         "55",
         "36",
-        "XX",
-        "XX"
+        "74",
+        "21"
       ]
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-27T17:00:11.301Z",
+    "lastSyncedAt": "2026-12-28T04:08:33.070Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
