@@ -209,7 +209,7 @@
       'SUPER GHAZIABAD': 19 * 60 + 10,
       'GHAZIABAD': 21 * 60,
       'GALI': 22 * 60 + 25,
-      'DESAWAR': 0
+      'DESAWAR': 60
     };
 
     const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
@@ -278,32 +278,71 @@
       const normT = normalizeCell(t);
       const lockMins = LOCK_TIMES_IST[keyUpper];
 
-      if (keyUpper === 'DESAWAR') {
-        if (istNow.minutesOfDay === 0 && rawDate !== istNow.dateKey) return 'XX';
-        return normT;
-      }
+      const toIST = (iso) => {
+        if (!iso) return null;
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return null;
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false
+        }).formatToParts(d);
+        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        return {
+          ymd: `${map.year}-${map.month}-${map.day}`,
+          mins: Number(map.hour) * 60 + Number(map.minute)
+        };
+      };
 
-      if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
-        const updatedIso = game?.updatedAt || '';
-        if (updatedIso && rawDate === istNow.dateKey) {
-          const uDate = new Date(updatedIso);
-          if (!isNaN(uDate.getTime())) {
-            const uParts = new Intl.DateTimeFormat('en-GB', {
-              timeZone: 'Asia/Kolkata',
-              year: 'numeric', month: '2-digit', day: '2-digit',
-              hour: '2-digit', minute: '2-digit', hour12: false
-            }).formatToParts(uDate);
-            const uMap = Object.fromEntries(uParts.map(p => [p.type, p.value]));
-            const uKey = `${uMap.year}-${uMap.month}-${uMap.day}`;
-            const uMins = Number(uMap.hour) * 60 + Number(uMap.minute);
-            if (uKey === istNow.dateKey && uMins >= lockMins) {
-              return normT;
-            }
+      const yesterday = getISTParts(-1);
+      const u = toIST(game?.updatedAt || '');
+
+      if (keyUpper === 'DESAWAR') {
+        if (rawDate === istNow.dateKey) {
+          if (istNow.minutesOfDay >= 60) {
+            if (u && u.ymd === istNow.dateKey && u.mins >= 60) return normT;
+            return 'XX';
           }
+          return normT;
+        }
+        if (rawDate === yesterday.dateKey && istNow.minutesOfDay < 60) {
+          return normT;
         }
         return 'XX';
       }
 
+      if (keyUpper === 'GALI') {
+        const isToday = rawDate === istNow.dateKey;
+        const isYesterday = rawDate === yesterday.dateKey;
+
+        if (!isToday && !isYesterday) return 'XX';
+
+        if (isYesterday) {
+          if (u && u.ymd === istNow.dateKey) {
+            return normT;
+          }
+          if (istNow.minutesOfDay < 9 * 60) {
+            return 'XX';
+          }
+          return 'XX';
+        }
+
+        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
+          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) {
+            return normT;
+          }
+          return 'XX';
+        }
+        return normT;
+      }
+
+      if (rawDate !== istNow.dateKey) return 'XX';
+      if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
+        if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) {
+          return normT;
+        }
+        return 'XX';
+      }
       return normT;
     }
 
