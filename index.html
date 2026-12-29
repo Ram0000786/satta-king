@@ -297,53 +297,51 @@
       const yesterday = getISTParts(-1);
       const u = toIST(game?.updatedAt || '');
 
+      // DESAWAR: Raat 01:00 AM (60 mins) par XX; naya save (u.ymd === today) hote hi show
       if (keyUpper === 'DESAWAR') {
-        if (rawDate === istNow.dateKey) {
-          if (istNow.minutesOfDay >= 60) {
-            if (u && u.ymd === istNow.dateKey && u.mins >= 60) return normT;
-            return 'XX';
-          }
-          return normT;
+        if (u && u.ymd === istNow.dateKey) {
+          if (istNow.minutesOfDay < 60 || u.mins >= 60) return normT;
         }
-        if (rawDate === yesterday.dateKey && istNow.minutesOfDay < 60) {
-          return normT;
-        }
+        if (rawDate === istNow.dateKey && istNow.minutesOfDay < 60) return normT;
+        if (rawDate === yesterday.dateKey && istNow.minutesOfDay < 60) return normT;
         return 'XX';
       }
 
+      // GALI: 10:25 PM lock -> agle din 09:00 AM tak XX; Date=28 rakh kar 29 ko save karo toh show
       if (keyUpper === 'GALI') {
         const isToday = rawDate === istNow.dateKey;
         const isYesterday = rawDate === yesterday.dateKey;
-
         if (!isToday && !isYesterday) return 'XX';
 
         if (isYesterday) {
-          if (u && u.ymd === istNow.dateKey) {
-            return normT;
-          }
-          if (istNow.minutesOfDay < 9 * 60) {
-            return 'XX';
-          }
+          if (u && u.ymd === istNow.dateKey) return normT;
           return 'XX';
         }
 
         if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
-          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) {
-            return normT;
-          }
+          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
           return 'XX';
         }
         return normT;
       }
 
-      if (rawDate !== istNow.dateKey) return 'XX';
-      if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
-        if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) {
+      // Baaki 4 games: pichle din ka number aaj ke lock time tak dikhta rahega
+      if (rawDate === istNow.dateKey) {
+        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
+          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
+          return 'XX';
+        }
+        return normT;
+      }
+
+      if (rawDate === yesterday.dateKey) {
+        if (typeof lockMins === 'number' && istNow.minutesOfDay < lockMins) {
           return normT;
         }
         return 'XX';
       }
-      return normT;
+
+      return 'XX';
     }
 
     function getSyncedRecords(records, today) {
