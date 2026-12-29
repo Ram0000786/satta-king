@@ -33,9 +33,9 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "30",
-      "today": "12",
-      "date": "2026-12-28",
-      "updatedAt": "2026-12-28T16:56:27.669Z"
+      "today": "77",
+      "date": "2026-12-29",
+      "updatedAt": "2026-12-29T16:53:03.469Z"
     },
     {
       "key": "GALI",
@@ -89,9 +89,9 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "30",
-      "today": "12",
-      "date": "2026-12-28",
-      "updatedAt": "2026-12-28T16:56:27.669Z"
+      "today": "77",
+      "date": "2026-12-29",
+      "updatedAt": "2026-12-29T16:53:03.469Z"
     },
     {
       "key": "GALI",
@@ -145,9 +145,9 @@
       "name": "GHAZIABAD",
       "time": "10:00 PM",
       "prev": "30",
-      "today": "12",
-      "date": "2026-12-28",
-      "updatedAt": "2026-12-28T16:56:27.669Z"
+      "today": "77",
+      "date": "2026-12-29",
+      "updatedAt": "2026-12-29T16:53:03.469Z"
     },
     {
       "key": "GALI",
@@ -426,7 +426,7 @@
       "37",
       "21",
       "56",
-      "XX",
+      "77",
       "XX",
       "XX"
     ]
@@ -690,14 +690,14 @@
         "37",
         "21",
         "56",
-        "XX",
+        "77",
         "XX",
         "XX"
       ]
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-29T14:42:05.997Z",
+    "lastSyncedAt": "2026-12-29T16:53:03.472Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
