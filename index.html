@@ -297,7 +297,6 @@
       const yesterday = getISTParts(-1);
       const u = toIST(game?.updatedAt || '');
 
-      // DESAWAR: Raat 01:00 AM (60 mins) par XX; naya save (u.ymd === today) hote hi show
       if (keyUpper === 'DESAWAR') {
         if (u && u.ymd === istNow.dateKey) {
           if (istNow.minutesOfDay < 60 || u.mins >= 60) return normT;
@@ -307,7 +306,6 @@
         return 'XX';
       }
 
-      // GALI: 10:25 PM lock -> agle din 09:00 AM tak XX; Date=28 rakh kar 29 ko save karo toh show
       if (keyUpper === 'GALI') {
         const isToday = rawDate === istNow.dateKey;
         const isYesterday = rawDate === yesterday.dateKey;
@@ -325,7 +323,6 @@
         return normT;
       }
 
-      // Baaki 4 games: pichle din ka number aaj ke lock time tak dikhta rahega
       if (rawDate === istNow.dateKey) {
         if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
           if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
@@ -346,12 +343,18 @@
 
     function getSyncedRecords(records, today) {
       const list = Array.isArray(records) ? records.map(r => Array.isArray(r) ? [...r] : []) : [];
-      let todayRow = list.find(r => Number(String(r[0] || '').replace(/\D/g, '')) === today.day);
-      if (!todayRow) {
-        todayRow = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-        list.push(todayRow);
+      const byDay = new Map();
+      for (const r of list) {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        if (dNum >= 1 && dNum <= 31) byDay.set(dNum, r);
       }
-      return { records: list, todayRow };
+      const synced = [];
+      for (let d = 1; d <= today.day; d++) {
+        const dd = String(d).padStart(2, '0');
+        synced.push(byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
+      }
+      const todayRow = synced[synced.length - 1];
+      return { records: synced, todayRow };
     }
 
     function buildLinkedTodayRow(rawGames, todayRow, today, dataDate) {
@@ -399,14 +402,14 @@
     }
 
     const FALLBACK = {
-      date: '2026-12-28',
+      date: '2026-12-29',
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'05', date:'2026-12-28' },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'14', date:'2026-12-28' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'19', today:'55', date:'2026-12-28' },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'36', date:'2026-12-28' },
-        { key:'GALI', time:'11:25 PM', prev:'42', today:'74', date:'2026-12-28' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'21', date:'2026-12-28' }
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'45', date:'2026-12-28' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'99', date:'2026-12-28' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'19', today:'66', date:'2026-12-28' },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'12', date:'2026-12-28' },
+        { key:'GALI', time:'11:25 PM', prev:'42', today:'80', date:'2026-12-29' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'82', date:'2026-12-29' }
       ],
       records: []
     };
