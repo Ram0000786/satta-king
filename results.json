@@ -423,12 +423,12 @@
     ],
     [
       "29",
-      "45",
-      "99",
-      "66",
-      "12",
       "XX",
-      "82"
+      "XX",
+      "XX",
+      "XX",
+      "XX",
+      "XX"
     ]
   ],
   "archives": {
@@ -687,17 +687,17 @@
       ],
       [
         "29",
-        "45",
-        "99",
-        "66",
-        "12",
         "XX",
-        "82"
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "XX"
       ]
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-29T06:46:09.530Z",
+    "lastSyncedAt": "2026-12-29T06:48:13.991Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
