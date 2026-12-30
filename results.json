@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "live": [
     {
       "key": "SHALIMAR KING",
@@ -7,8 +7,8 @@
       "time": "05:00 PM",
       "prev": "47",
       "today": "37",
-      "date": "2026-12-29",
-      "updatedAt": "2026-12-29T11:40:08.765Z"
+      "date": "2026-12-30",
+      "updatedAt": "2026-12-30T04:00:30.767Z"
     },
     {
       "key": "FARIDABAD",
@@ -63,8 +63,8 @@
       "time": "05:00 PM",
       "prev": "47",
       "today": "37",
-      "date": "2026-12-29",
-      "updatedAt": "2026-12-29T11:40:08.765Z"
+      "date": "2026-12-30",
+      "updatedAt": "2026-12-30T04:00:30.767Z"
     },
     {
       "key": "FARIDABAD",
@@ -119,8 +119,8 @@
       "time": "05:00 PM",
       "prev": "47",
       "today": "37",
-      "date": "2026-12-29",
-      "updatedAt": "2026-12-29T11:40:08.765Z"
+      "date": "2026-12-30",
+      "updatedAt": "2026-12-30T04:00:30.767Z"
     },
     {
       "key": "FARIDABAD",
@@ -429,6 +429,15 @@
       "77",
       "10",
       "64"
+    ],
+    [
+      "30",
+      "37",
+      "XX",
+      "XX",
+      "XX",
+      "XX",
+      "XX"
     ]
   ],
   "archives": {
@@ -693,11 +702,20 @@
         "77",
         "10",
         "64"
+      ],
+      [
+        "30",
+        "37",
+        "XX",
+        "XX",
+        "XX",
+        "XX",
+        "XX"
       ]
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-30T02:46:28.376Z",
+    "lastSyncedAt": "2026-12-30T04:00:30.768Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
