@@ -7,10 +7,10 @@
   <meta name="description" content="ShalimarKingSatta.com live result board and monthly chart archive for Shalimar King, Faridabad, Super Ghaziabad, Ghaziabad, Gali, and Desawar." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://shalimarkingsatta.com/" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=39" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=39" />
-  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=39" />
-  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=39" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=40" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=40" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=40" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=40" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
@@ -86,7 +86,7 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=39" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=39';}else{this.style.display='none';}" />
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=40" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=40';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
@@ -240,7 +240,7 @@
 
     function resolveLiveDisplay(game, istNow, dataDate) {
       const totalDays = daysInMonth(istNow.year, istNow.monthIdx + 1);
-      if (istNow.day === totalDays) return 'XX'; // Month-end rule
+      if (istNow.day === totalDays) return 'XX';
 
       const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
@@ -295,4 +295,129 @@
         const isToday = (ym === istNow.ym && d === istNow.day);
         const isMonthEnd = (d === total);
         const cells = GAMES.map(g => `<td>${isMonthEnd ? 'XX' : normalizeCell(rec[g.key])}</td>`).join('');
-        rows.push(`<tr class="${isTo
+        rows.push(`<tr class="${isToday ? 'today-row' : ''}"><td class="date-col">${dd}</td>${cells}</tr>`);
+      }
+      const tbody = document.getElementById('chart');
+      if (tbody) tbody.innerHTML = rows.join('');
+    }
+
+    function readLocalArchives() {
+      try { return JSON.parse(localStorage.getItem(ARCHIVE_CACHE_KEY) || '{}') || {}; }
+      catch { return {}; }
+    }
+
+    function saveLocalArchive(ym, records) {
+      if (!ym || !Array.isArray(records) || !records.length) return;
+      try {
+        const store = readLocalArchives();
+        store[ym] = records;
+        localStorage.setItem(ARCHIVE_CACHE_KEY, JSON.stringify(store));
+      } catch {}
+    }
+
+    async function loadMonthChart(year, monthStr, forceRefresh = false) {
+      const istNow = getISTParts(0);
+      const ym = `${year}-${monthStr}`;
+      const status = document.getElementById('rk-archive-status');
+      const qs = forceRefresh ? `?t=${Date.now()}` : '';
+
+      try {
+        const res = await fetch(`archives/${ym}.json${qs}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const records = Array.isArray(data) ? data : (data.records || []);
+          saveLocalArchive(ym, records);
+          renderChart(year, Number(monthStr), records, istNow);
+          if (status) status.textContent = `Loaded ${ym} from archive.`;
+          return;
+        }
+      } catch {}
+
+      const cached = readLocalArchives()[ym];
+      if (cached) {
+        renderChart(year, Number(monthStr), cached, istNow);
+        if (status) status.textContent = `Loaded ${ym} from browser cache.`;
+      } else {
+        renderChart(year, Number(monthStr), [], istNow);
+        if (status) status.textContent = `No archive file for ${ym}; showing XX placeholders.`;
+      }
+    }
+
+    async function loadLiveBoard(forceRefresh = false) {
+      const istNow = getISTParts(0);
+      const qs = forceRefresh ? `?t=${Date.now()}` : '';
+      let gamesMap = {};
+      let dataDate = istNow.dateKey;
+
+      try {
+        const res = await fetch(`results.json${qs}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          dataDate = data.date || istNow.dateKey;
+          if (Array.isArray(data.games)) {
+            data.games.forEach(g => { gamesMap[String(g.key || g.name || '').toUpperCase()] = g; });
+          } else if (data.slots) {
+            GAMES.forEach(g => {
+              const k = g.key.toLowerCase().replace(/\s+/g, '_');
+              if (data.slots[k] !== undefined) {
+                gamesMap[g.key] = { key: g.key, today: data.slots[k], date: dataDate, updatedAt: data.updatedAt };
+              }
+            });
+          }
+        }
+      } catch {}
+
+      renderCards(gamesMap, istNow, dataDate);
+    }
+
+    function initUI() {
+      const istNow = getISTParts(0);
+      const yearSel = document.getElementById('rk-year');
+      const monthSel = document.getElementById('rk-month');
+
+      if (yearSel) {
+        yearSel.innerHTML = '';
+        for (let y = istNow.year; y >= 2020; y--) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = String(y);
+          yearSel.appendChild(opt);
+        }
+        yearSel.value = String(istNow.year);
+      }
+      if (monthSel) monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
+
+      document.querySelectorAll('.faq-q').forEach(btn => {
+        btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+      });
+
+      const bindToggle = (btnId, boxId) => {
+        const btn = document.getElementById(btnId), box = document.getElementById(boxId);
+        if (!btn || !box) return;
+        btn.addEventListener('click', () => {
+          const open = box.classList.toggle('open');
+          btn.classList.toggle('open', open);
+          btn.setAttribute('aria-expanded', String(open));
+        });
+      };
+      bindToggle('helpToggle', 'helpBox');
+      bindToggle('tosToggle', 'tosBox');
+
+      const goBtn = document.getElementById('rk-go');
+      const refBtn = document.getElementById('rk-refresh');
+      if (goBtn) goBtn.addEventListener('click', () => loadMonthChart(yearSel.value, monthSel.value, false));
+      if (refBtn) refBtn.addEventListener('click', () => {
+        loadLiveBoard(true);
+        loadMonthChart(yearSel.value, monthSel.value, true);
+      });
+
+      renderCards({}, istNow, istNow.dateKey);
+      renderChart(istNow.year, istNow.monthIdx + 1, [], istNow);
+      loadLiveBoard(false);
+      loadMonthChart(yearSel ? yearSel.value : String(istNow.year), monthSel ? monthSel.value : String(istNow.monthIdx + 1).padStart(2, '0'), false);
+    }
+
+    initUI();
+  </script>
+</body>
+</html>
