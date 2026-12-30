@@ -1,482 +1,561 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel — Quick Publish</title>
+  <title>SHALIMARKINGSATTA.COM</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=31" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=31" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=31" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=31" />
   <style>
-    :root { --bg:#0f172a; --panel:#1e293b; --card:#0b1220; --border:#334155; --text:#e2e8f0; --muted:#94a3b8; --accent:#fbbf24; --green:#22c55e; --blue:#38bdf8; --red:#f87171; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:16px; }
-    .wrap { max-width:980px; margin:auto; background:var(--panel); padding:18px; border-radius:14px; border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,0.35); }
-    .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
-    h1 { margin:0; font-size:20px; color:#f8fafc; }
-    .pill { font-size:12px; padding:4px 10px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--accent); font-weight:700; }
-    .top-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; background:var(--card); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px; }
-    .top-bar label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:12px; }
-    .card { background:var(--card); padding:13px; border-radius:10px; border:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
-    .card-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
-    .card h3 { margin:0; font-size:14px; color:var(--accent); }
-    .tag { font-size:10px; padding:2px 7px; border-radius:999px; background:#1e293b; color:#cbd5e1; border:1px solid #475569; white-space:nowrap; }
-    .card label { display:block; font-size:12px; color:var(--muted); }
-    input, select { padding:8px 9px; border-radius:7px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:13px; }
-    .card input { width:100%; box-sizing:border-box; margin-top:4px; font-weight:700; letter-spacing:0.5px; }
-    .btn-pair { display:flex; gap:8px; }
-    .chart-box { margin-top:6px; padding-top:10px; border-top:1px dashed #334155; display:flex; flex-direction:column; gap:8px; }
-    .chart-title { font-size:11px; font-weight:700; color:var(--blue); letter-spacing:0.3px; }
-    .chart-row-meta { display:grid; grid-template-columns:1fr 78px auto; gap:6px; align-items:end; }
-    .chart-row-meta label { margin:0; font-size:11px; }
-    .chart-row-meta input, .chart-row-meta select { width:100%; box-sizing:border-box; margin-top:3px; padding:7px 6px; font-size:12px; }
-    .chart-save-row { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end; }
-    .chart-save-row label { margin:0; }
-    .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center; }
-    button { padding:9px 12px; border:0; border-radius:8px; cursor:pointer; font-weight:700; background:var(--green); color:#052e16; font-size:12px; }
-    button.secondary { background:var(--blue); color:#082f49; }
-    button.lock-btn { background:#334155; color:#f8fafc; padding:9px 10px; flex:0 0 auto; }
-    button.card-save { flex:1 1 auto; }
-    button.mini-load { background:#1e293b; color:var(--blue); border:1px solid #38bdf8; padding:7px 9px; font-size:11px; }
-    button:disabled { opacity:0.55; cursor:not-allowed; }
-    details { margin-bottom:14px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
-    summary { cursor:pointer; font-size:13px; color:#cbd5e1; font-weight:700; }
-    .gh-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:10px; }
-    .gh-grid label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-    #status { margin-top:12px; font-size:13px; color:var(--blue); background:var(--card); border:1px solid var(--border); padding:10px 12px; border-radius:8px; min-height:18px; word-break:break-word; }
-    #status.err { color:var(--red); border-color:#7f1d1d; }
+    :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; max-width:100%; overflow-x:hidden; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; background:radial-gradient(circle at 20% 0%,#fef08a 0%,transparent 40%),linear-gradient(180deg,#fffbeb 0%,#f8fafc 100%); color:var(--ink); }
+    .mast { background:linear-gradient(180deg,#fef08a 0%,#ffcc00 65%,#eab308 100%); border-bottom:5px solid #0f172a; padding:16px 12px 14px; text-align:center; box-shadow:0 6px 0 #d97706; }
+    .brand-row { display:inline-flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:8px; max-width:100%; }
+    .logo-badge { width:52px; height:52px; flex:0 0 auto; border-radius:9px; background:transparent; display:inline-flex; align-items:center; justify-content:center; overflow:visible; }
+    .logo-badge img { width:100%; height:100%; object-fit:contain; display:block; mix-blend-mode:multiply; transform:scale(1.22); transform-origin:center; }
+    .mast h1 { margin:0; font-size:clamp(15px,4.6vw,30px); letter-spacing:0.6px; color:#0f172a; text-shadow:2px 2px 0 #ffffff; white-space:nowrap; }
+    .tag-strip { display:inline; background:transparent; color:#0f172a; border:0; padding:0; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:inherit; font-weight:900; text-shadow:2px 2px 0 #ffffff; }
+    .ticker { background:#0f172a; color:var(--gold); border-top:2px solid #fef08a; border-bottom:4px solid var(--red); overflow:hidden; white-space:nowrap; padding:8px 0; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:900; }
+    .ticker-inner { display:inline-block; padding-left:100%; animation:run 18s linear infinite; }
+    @keyframes run { 0%{transform:translateX(0)} 100%{transform:translateX(-100%)} }
+    .wrap { width:100%; max-width:1140px; margin:14px auto; padding:0 8px 44px; }
+    .disc { background:#ffffff; border:3px dashed #dc2626; border-left:9px solid #dc2626; padding:10px 12px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:700; margin-bottom:14px; overflow-wrap:anywhere; }
+    .ribbon { background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); text-align:center; padding:10px 8px; font-size:clamp(12px,3.5vw,15px); letter-spacing:0.8px; border:3px solid #0f172a; border-bottom:0; overflow-wrap:anywhere; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; padding:10px; background:var(--cream); border:3px solid #0f172a; margin-bottom:16px; }
+    .card { background:var(--white); border:3px solid #0f172a; border-radius:6px; padding:10px 6px; text-align:center; box-shadow:4px 4px 0 #eab308; min-width:0; }
+    .cname { font-size:13px; color:#0f172a; overflow-wrap:anywhere; }
+    .ctime { font-family:"Trebuchet MS",Arial,sans-serif; font-size:11px; font-weight:900; color:#475569; }
+    .live { display:inline-block; margin-top:5px; background:var(--red); color:#fff; font-family:"Trebuchet MS",Arial,sans-serif; font-size:10px; font-weight:900; padding:2px 7px; border-radius:3px; animation:pulse 0.9s infinite; }
+    .ribbon .live { margin-top:0; }
+    .live::before { content:"LIVE "; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+    .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:30px; line-height:1.15; padding:6px 0; letter-spacing:2px; }
+    .tbox { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .chart-table { min-width:680px; }
+    th { background:#0f172a; color:var(--gold); padding:8px 4px; font-size:clamp(9px,2.5vw,12px); border:1px solid var(--gold2); overflow-wrap:anywhere; }
+    td { padding:7px 3px; text-align:center; font-size:clamp(10px,2.8vw,13px); font-weight:900; border:1px solid #94a3b8; color:#0f172a; overflow-wrap:anywhere; }
+    tbody tr:nth-child(even) td { background:#fefce8; }
+    tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
+    td.date-col { color:#dc2626; }
+    .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 10px; text-align:center; margin-top:16px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .archive-title { font-size:14px; font-weight:900; color:#0f172a; margin-bottom:8px; }
+    .archive-controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+    .archive-controls select { padding:8px 10px; border:2px solid #0f172a; border-radius:4px; background:#fff; color:#0f172a; font-weight:800; font-size:14px; flex:1 1 130px; max-width:200px; }
+    .archive-controls button { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#0f172a; color:var(--gold); font-weight:900; font-size:14px; cursor:pointer; }
+    .archive-controls button.btn-refresh { background:var(--gold); color:#0f172a; }
+    .archive-status { margin-top:8px; font-size:12px; font-weight:800; color:#334155; overflow-wrap:anywhere; }
+    .faq-box { background:var(--white); border:3px solid #0f172a; box-shadow:4px 4px 0 #0f172a; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .faq-item { border-top:2px solid #0f172a; }
+    .faq-item:first-child { border-top:0; }
+    .faq-q { width:100%; background:var(--cream); color:var(--ink); border:0; padding:12px 14px; text-align:left; font-family:"Trebuchet MS",Arial,sans-serif; font-size:14px; font-weight:900; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .faq-q:hover { background:var(--gold); }
+    .faq-q::after { content:"+"; flex:0 0 auto; font-size:18px; line-height:1; color:var(--red); }
+    .faq-item.open .faq-q::after { content:"−"; }
+    .faq-a { display:none; padding:12px 14px; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; background:#ffffff; overflow-wrap:anywhere; }
+    .faq-item.open .faq-a { display:block; }
+    .help-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 12px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:clamp(13px,3.6vw,15px); letter-spacing:0.8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
+    .help-toggle::after { content:"+"; flex:0 0 auto; font-size:20px; line-height:1; color:var(--gold); }
+    .help-toggle.open::after { content:"−"; }
+    .help-box { display:none; background:var(--cream); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #eab308; padding:12px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; }
+    .help-box.open { display:block; }
+    .help-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px; }
+    .help-card { background:#ffffff; border:2px solid #0f172a; border-radius:4px; padding:10px; font-size:13px; font-weight:700; color:#0f172a; overflow-wrap:anywhere; }
+    .help-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+    .help-btn { padding:8px 16px; border:2px solid #0f172a; border-radius:4px; background:#0f172a; color:var(--gold); font-weight:900; font-size:13px; text-decoration:none; cursor:pointer; }
+    .help-btn.alt { background:var(--gold); color:#0f172a; }
+    .tos-toggle { width:100%; background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); color:var(--gold); border:3px solid #0f172a; padding:10px 12px; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; font-size:clamp(13px,3.6vw,15px); letter-spacing:0.8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
+    .tos-toggle::after { content:"+"; flex:0 0 auto; font-size:20px; line-height:1; color:var(--gold); }
+    .tos-toggle.open::after { content:"−"; }
+    .tos-box { display:none; background:var(--white); border:3px solid #0f172a; border-top:0; box-shadow:4px 4px 0 #0f172a; padding:14px; margin-bottom:16px; font-family:"Trebuchet MS",Arial,sans-serif; font-size:13px; font-weight:700; line-height:1.5; color:#1e293b; overflow-wrap:anywhere; }
+    .tos-box.open { display:block; }
+    .tos-box h3 { margin:10px 0 4px; font-size:14px; color:#0f172a; }
+    .tos-box p { margin:0 0 8px; }
+    .foot-note { margin-top:14px; text-align:center; font-family:"Trebuchet MS",Arial,sans-serif; font-size:12px; font-weight:900; color:#0f172a; }
+    @media (max-width:600px) {
+      .logo-badge { width:40px; height:40px; }
+      .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .led { font-size:26px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="head">
-      <h1>Admin Panel — Live Board &amp; Per-Game Chart</h1>
-      <span class="pill" id="istClock">IST Sync Ready</span>
+  <div class="mast">
+    <div class="brand-row">
+      <span class="logo-badge" aria-label="Logo">
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=31" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=31';}else{this.style.display='none';}" />
+      </span>
+      <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
-
-    <details>
-      <summary>GitHub Settings (Token / Repo)</summary>
-      <div class="gh-grid">
-        <label>Owner <input id="ghOwner" value="Ram0000786" /></label>
-        <label>Repo <input id="ghRepo" value="satta-king" /></label>
-        <label>Branch <input id="ghBranch" value="main" /></label>
-        <label>Token <input id="ghToken" type="password" placeholder="github_pat_..." /></label>
-      </div>
-    </details>
-
-    <div class="top-bar">
-      <label>Live Date <input id="dateInput" type="date" value="2026-12-30" /></label>
-      <button id="loadBtn" class="secondary" type="button" onclick="loadExistingFromGitHub()">Load Current Data</button>
-    </div>
-
-    <div class="grid" id="gamesGrid"></div>
-
-    <div class="row">
-      <button id="saveBtn" type="button" onclick="publishToGitHub(null)">Save &amp; Publish All (Live)</button>
-    </div>
-
-    <div id="status">Ready. Save karne se pehle Load Current Data dabana best hai.</div>
   </div>
+  <div class="ticker"><div class="ticker-inner" id="tickerInner"></div></div>
+  <div class="wrap">
+    <div class="disc">DISCLAIMER: Independent informational &amp; chart-record board only. Not affiliated with any entity mentioned. Users are solely responsible for complying with applicable laws.</div>
+    <div class="ribbon"><span class="live"></span> LIVE RESULT BOARD</div>
+    <div class="grid" id="cards"></div>
 
+    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
+    <div class="tbox">
+      <table class="chart-table">
+        <colgroup>
+          <col style="width:10%;">
+          <col style="width:15%;">
+          <col style="width:15%;">
+          <col style="width:16%;">
+          <col style="width:15%;">
+          <col style="width:14%;">
+          <col style="width:15%;">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>DATE</th>
+            <th>SHALIMAR KING</th>
+            <th>FARIDABAD</th>
+            <th>SUPER GHAZIABAD</th>
+            <th>GHAZIABAD</th>
+            <th>GALI</th>
+            <th>DESAWER</th>
+          </tr>
+        </thead>
+        <tbody id="chart"></tbody>
+      </table>
+    </div>
+
+    <div class="ribbon" style="margin-top:16px;">FREQUENTLY ASKED QUESTIONS (FAQ)</div>
+    <div class="faq-box" id="faqList">
+      <div class="faq-item">
+        <button class="faq-q" type="button">When are live results updated?</button>
+        <div class="faq-a">
+          Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">How can I view monthly charts for previous years?</button>
+        <div class="faq-a">
+          Use the Month and Year selector below and click <strong>Go</strong> to load the chart for that period.
+        </div>
+      </div>
+    </div>
+
+    <button class="help-toggle" id="helpToggle" type="button" aria-expanded="false" aria-controls="helpBox">HELP &amp; SUPPORT</button>
+    <div class="help-box" id="helpBox">
+      <div class="archive-title">Need quick help with charts or live updates?</div>
+      <div class="help-grid">
+        <div class="help-card">1. Press <strong>Ctrl + F5</strong> or tap <strong>Refresh</strong> for latest sync.</div>
+        <div class="help-card">2. Select Month &amp; Year, then click <strong>Go</strong> for archive charts.</div>
+        <div class="help-card">3. Verify IST draw timings before reporting missing entries.</div>
+      </div>
+      <div class="help-actions">
+        <a class="help-btn" href="mailto:krishanram628@gmail.com?subject=Shalimarkingsatta.com%20Help">Email Support</a>
+        <button class="help-btn alt" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button>
+      </div>
+    </div>
+
+    <button class="tos-toggle" id="tosToggle" type="button" aria-expanded="false" aria-controls="tosBox">TERMS OF SERVICE</button>
+    <div class="tos-box" id="tosBox">
+      <h3>1. Agreement to Terms</h3>
+      <p>By accessing <strong>shalimarkingsatta.com</strong>, you agree to be bound by these Terms of Service. If you do not agree, please discontinue use immediately.</p>
+      <h3>2. Description of Services</h3>
+      <p>This website is an independent, free-to-use informational and historical chart archive. We do not facilitate any financial transactions, betting, or gambling exchanges. Data is provided for reference only without guarantees of absolute accuracy or timeliness.</p>
+      <h3>3. User Responsibility</h3>
+      <p>This site is intended for adults of legal age in their jurisdiction. Users are solely responsible for complying with all applicable local, state, and national laws.</p>
+      <h3>4. Intellectual Property &amp; Conduct</h3>
+      <p>All layout, design, and original content belong to shalimarkingsatta.com. Automated scraping, network interference, or unauthorized commercial reuse is prohibited.</p>
+      <h3>5. Disclaimer &amp; Limitation of Liability</h3>
+      <p>The services are provided "AS-IS" and "AS-AVAILABLE" at your sole risk. We disclaim liability for any indirect, incidental, or consequential damages arising from the use of this site.</p>
+      <h3>6. Revisions</h3>
+      <p>We may update these Terms from time to time. Continued use of the website constitutes acceptance of the revised Terms.</p>
+    </div>
+
+    <div class="archive-bar">
+      <div class="archive-title">Select a month and year to view the chart</div>
+      <div class="archive-controls">
+        <select id="rk-month" aria-label="Select Month">
+          <option value="01">January</option>
+          <option value="02">February</option>
+          <option value="03">March</option>
+          <option value="04">April</option>
+          <option value="05">May</option>
+          <option value="06">June</option>
+          <option value="07">July</option>
+          <option value="08">August</option>
+          <option value="09">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+        <select id="rk-year" aria-label="Select Year"></select>
+        <button id="rk-go" type="button">Go</button>
+        <button id="rk-refresh" class="btn-refresh" type="button">Refresh</button>
+      </div>
+      <div class="archive-status" id="rk-archive-status"></div>
+    </div>
+
+    <div class="foot-note">SHALIMARKINGSATTA.COM — Fast Charts, Clean Records.</div>
+  </div>
   <script>
-    const GAMES = [
-      { key: "SHALIMAR KING", time: "05:00 PM", prev: "47", today: "45", lockNote: "Next 04:00 PM XX" },
-      { key: "FARIDABAD", time: "06:00 PM", prev: "65", today: "99", lockNote: "Next 05:00 PM XX" },
-      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "19", today: "66", lockNote: "Next 07:10 PM XX" },
-      { key: "GHAZIABAD", time: "10:00 PM", prev: "30", today: "12", lockNote: "Next 09:00 PM XX" },
-      { key: "GALI", time: "11:25 PM", prev: "42", today: "80", lockNote: "Next 10:25 PM XX" },
-      { key: "DESAWAR", time: "05:00 AM", prev: "91", today: "82", lockNote: "01:00 AM XX • Prev Row" }
+    const MONTHS = [
+      "JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
+      "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
     ];
 
-    const BASE_RECORDS = [
-      ["01","47","18","19","66","06","72"],
-      ["02","15","59","88","79","98","33"],
-      ["03","73","12","51","16","49","23"],
-      ["04","39","46","26","16","93","52"],
-      ["05","85","77","62","26","57","24"],
-      ["06","22","93","79","22","68","20"],
-      ["07","61","98","14","98","20","64"],
-      ["08","94","66","45","44","19","64"],
-      ["09","41","48","73","23","98","32"],
-      ["10","19","26","64","18","19","59"],
-      ["11","83","15","27","84","32","83"],
-      ["12","58","18","90","81","84","90"],
-      ["13","12","16","35","56","29","18"],
-      ["14","77","76","61","50","36","76"],
-      ["15","39","89","84","74","21","99"],
-      ["16","24","39","55","31","35","52"],
-      ["17","92","92","18","61","99","52"],
-      ["18","67","29","43","29","33","41"],
-      ["19","14","96","78","60","89","93"],
-      ["20","86","45","21","96","18","63"],
-      ["21","53","79","66","34","29","20"],
-      ["22","09","19","38","96","13","10"],
-      ["23","74","22","82","57","56","53"],
-      ["24","33","42","17","53","57","81"],
-      ["25","60","71","49","16","70","76"],
-      ["26","52","65","69","30","42","91"],
-      ["27","05","14","55","36","74","21"],
-      ["28","45","99","66","12","74","82"],
-      ["29","XX","XX","XX","XX","XX","XX"]
-    ];
+    const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
+    const LOCK_TIMES_IST = {
+      'SHALIMAR KING': 16 * 60,
+      'FARIDABAD': 17 * 60,
+      'SUPER GHAZIABAD': 19 * 60 + 10,
+      'GHAZIABAD': 21 * 60,
+      'GALI': 22 * 60 + 25,
+      'DESAWAR': 60
+    };
 
-    const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => {
-      const dd = String(i + 1).padStart(2, "0");
-      return `<option value="${dd}"${dd === "30" ? " selected" : ""}>${dd}</option>`;
-    }).join("");
+    const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
+    const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
 
-    let existingPrevMap = Object.fromEntries(GAMES.map(g => [g.key, g.prev]));
-    let existingTodayMap = Object.fromEntries(GAMES.map(g => [g.key, g.today]));
-    let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, "2026-12-30"]));
-    let existingPrevDate = "2026-12-26";
-    let existingRecords = BASE_RECORDS.map(r => [...r]);
-    let existingArchives = {};
-
-    const grid = document.getElementById("gamesGrid");
-    GAMES.forEach((g, i) => {
-      const div = document.createElement("div");
-      div.className = "card";
-      div.innerHTML = `
-        <div class="card-top"><h3>${g.key} (${g.time})</h3><span class="tag">${g.lockNote}</span></div>
-        <label>Live Today <input id="today_${i}" value="${g.today}" maxlength="3" placeholder="XX" /></label>
-        <div class="btn-pair">
-          <button class="card-save" id="save_${i}" type="button" onclick="publishToGitHub(${i})">Save ${g.key}</button>
-          <button class="lock-btn" type="button" title="Set XX" onclick="setXX(${i})">XX</button>
-        </div>
-        <div class="chart-box">
-          <div class="chart-title">Monthly Chart (Sirf ${g.key})</div>
-          <div class="chart-row-meta">
-            <label>Month <input id="c_ym_${i}" type="month" value="2026-12" onchange="loadSingleChartCell(${i})" /></label>
-            <label>Date <select id="c_day_${i}" onchange="loadSingleChartCell(${i})">${DAY_OPTIONS}</select></label>
-            <button class="mini-load" type="button" onclick="loadSingleChartCell(${i})">Load</button>
-          </div>
-          <div class="chart-save-row">
-            <label>Chart Value <input id="c_val_${i}" value="XX" maxlength="3" placeholder="XX" /></label>
-            <button id="csave_${i}" class="secondary" type="button" onclick="saveSingleChartCell(${i})">Save Chart</button>
-          </div>
-        </div>
-      `;
-      grid.appendChild(div);
-    });
-
-    ["ghOwner", "ghRepo", "ghBranch", "ghToken"].forEach(id => {
-      const el = document.getElementById(id);
-      const saved = localStorage.getItem("sk_" + id);
-      if (saved) el.value = saved;
-      el.addEventListener("change", () => localStorage.setItem("sk_" + id, el.value.trim()));
-    });
-
-    function updateIstClock() {
-      const ist = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true });
-      document.getElementById("istClock").textContent = "IST: " + ist;
-    }
-    updateIstClock();
-    setInterval(updateIstClock, 30000);
-
-    function setStatus(msg, isErr = false) {
-      const el = document.getElementById("status");
-      el.textContent = msg;
-      el.classList.toggle("err", isErr);
+    function normalizeCell(val) {
+      const s = String(val ?? '').trim().toUpperCase();
+      if (s === '100') return '100';
+      if (s === '--') return '--';
+      if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0');
+      return 'XX';
     }
 
-    function setXX(i) {
-      document.getElementById(`today_${i}`).value = "XX";
-      setStatus(`${GAMES[i].key} Live set to XX (publish karne ke liye Save dabao).`);
+    function readLocalArchives() {
+      try { return JSON.parse(localStorage.getItem(ARCHIVE_CACHE_KEY) || '{}') || {}; }
+      catch { return {}; }
     }
 
-    function norm(v) {
-      const s = String(v || "").trim().toUpperCase();
-      if (!s || s === "X") return "XX";
-      if (s === "100") return "100";
-      if (/^\d{1,2}$/.test(s)) return s.padStart(2, "0");
-      return "XX";
-    }
-
-    function decodeBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ""));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      bytes.forEach(b => bin += String.fromCharCode(b));
-      return btoa(bin);
-    }
-
-    function prevDayStr(dateStr) {
-      const [y, m, d] = dateStr.split("-").map(Number);
-      return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
-    }
-
-    function getRowsForYm(ym) {
-      if (existingArchives && Array.isArray(existingArchives[ym]) && existingArchives[ym].length) {
-        return existingArchives[ym];
-      }
-      return existingRecords;
-    }
-
-    function loadSingleChartCell(i) {
-      const ym = document.getElementById(`c_ym_${i}`).value || "2026-12";
-      const dd = document.getElementById(`c_day_${i}`).value || "30";
-      const rows = getRowsForYm(ym);
-      const found = (rows || []).find(r => String(r[0]).padStart(2, "0") === dd);
-      document.getElementById(`c_val_${i}`).value = found ? norm(found[i + 1]) : "XX";
-    }
-
-    function loadAllChartCells() {
-      GAMES.forEach((_, i) => loadSingleChartCell(i));
-    }
-
-    function applyDataToState(data) {
-      if (data._meta?.prevDate) existingPrevDate = data._meta.prevDate;
-      const topDate = /^\d{4}-\d{2}-\d{2}$/.test(data.date || "") ? data.date : "2026-12-30";
-      const sourceGames = Array.isArray(data.games) ? data.games : (Array.isArray(data.live) ? data.live : []);
-      GAMES.forEach((g, i) => {
-        const found = sourceGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
-        if (found) {
-          existingPrevMap[g.key] = norm(found.prev || g.prev);
-          const tVal = norm(found.today || "XX");
-          existingTodayMap[g.key] = tVal;
-          existingDateMap[g.key] = /^\d{4}-\d{2}-\d{2}$/.test(found.date || "") ? found.date : topDate;
-          document.getElementById(`today_${i}`).value = tVal;
-        }
-      });
-      if (Array.isArray(data.records) && data.records.length) existingRecords = data.records.map(r => [...r]);
-      if (data.archives && typeof data.archives === "object") existingArchives = { ...data.archives };
-      loadAllChartCells();
-    }
-
-    async function fetchRemoteFile(owner, repo, branch, token) {
-      const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
-      const headers = { Accept: "application/vnd.github+json" };
-      if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(url, { headers, cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const file = await res.json();
-      return { sha: file.sha, data: JSON.parse(decodeBase64Utf8(file.content || "")) };
-    }
-
-    async function loadExistingFromGitHub() {
-      const owner = document.getElementById("ghOwner").value.trim();
-      const repo = document.getElementById("ghRepo").value.trim();
-      const branch = document.getElementById("ghBranch").value.trim() || "main";
-      const token = document.getElementById("ghToken").value.trim();
-      setStatus("Loading results.json...");
+    function saveLocalArchive(ym, records) {
+      if (!ym || !Array.isArray(records) || !records.length) return;
       try {
-        const { data } = await fetchRemoteFile(owner, repo, branch, token);
-        applyDataToState(data);
-        setStatus("Loaded latest results.json.");
-      } catch (e) {
-        setStatus("Load failed: " + e.message, true);
-      }
+        const store = readLocalArchives();
+        store[ym] = records;
+        localStorage.setItem(ARCHIVE_CACHE_KEY, JSON.stringify(store));
+      } catch {}
     }
 
-    function setButtonsDisabled(disabled) {
-      document.getElementById("saveBtn").disabled = disabled;
-      document.getElementById("loadBtn").disabled = disabled;
-      GAMES.forEach((_, i) => {
-        const b = document.getElementById(`save_${i}`);
-        const cb = document.getElementById(`csave_${i}`);
-        if (b) b.disabled = disabled;
-        if (cb) cb.disabled = disabled;
-      });
+    function getISTParts(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(d);
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      const y = Number(map.year);
+      const m = Number(map.month);
+      const day = Number(map.day);
+      const hour = Number(map.hour);
+      const minute = Number(map.minute);
+      const monthLong = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'long' }).format(d).toUpperCase();
+      return {
+        year: y,
+        monthIdx: m - 1,
+        day,
+        dd: String(day).padStart(2, '0'),
+        dateKey: `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+        monthLong,
+        minutesOfDay: hour * 60 + minute
+      };
     }
 
-    function buildJsonFromRemote(remoteData, targetIdx = null, dateStr = "2026-12-30") {
-      const remoteGames = Array.isArray(remoteData?.games) ? remoteData.games : (Array.isArray(remoteData?.live) ? remoteData.live : []);
-      const items = GAMES.map((g, i) => {
-        const found = remoteGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
-        const prevVal = norm(found?.prev || existingPrevMap[g.key] || g.prev);
-        let todayVal, gameDate;
-        if (targetIdx === null || i === targetIdx) {
-          todayVal = norm(document.getElementById(`today_${i}`).value);
-          gameDate = dateStr;
-        } else {
-          todayVal = norm(found?.today ?? existingTodayMap[g.key] ?? "XX");
-          gameDate = /^\d{4}-\d{2}-\d{2}$/.test(found?.date || "") ? found.date : (existingDateMap[g.key] || dateStr);
-        }
-        let updatedAt = found?.updatedAt || "";
-        if (targetIdx === null || i === targetIdx) {
-          updatedAt = new Date().toISOString();
-        }
-        return { key: g.key, name: g.key, time: g.time, prev: prevVal, today: todayVal, date: gameDate, updatedAt };
-      });
+    function daysInMonth(year, monthNum) {
+      return new Date(Number(year), Number(monthNum), 0).getDate();
+    }
 
-      const day = dateStr.slice(-2).padStart(2, "0");
-      const ym = dateStr.slice(0, 7) || "2026-12";
-      const prevDate = prevDayStr(dateStr);
-      const prevDay = prevDate.slice(-2).padStart(2, "0");
-      const prevYm = prevDate.slice(0, 7);
+    function resolveLiveDisplay(game, istNow, dataDate) {
+      const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
+      const rawDate = String(game?.date || dataDate || '').slice(0, 10);
+      const t = String(game?.today ?? '').trim().toUpperCase();
+      const totalDays = daysInMonth(istNow.year, istNow.monthIdx + 1);
 
-      const baseRecords = (Array.isArray(remoteData?.records) && remoteData.records.length)
-        ? remoteData.records.map(r => [...r])
-        : existingRecords.map(r => [...r]);
+      if (istNow.day === totalDays) return 'XX';
+      if (!isValidResultToken(t)) return 'XX';
 
-      const ensureRow = (rows, dd) => {
-        let idx = rows.findIndex(r => String(r[0]).padStart(2, "0") === dd);
-        if (idx < 0) { rows.push([dd, "XX", "XX", "XX", "XX", "XX", "XX"]); idx = rows.length - 1; }
-        return rows[idx];
+      const normT = normalizeCell(t);
+      const lockMins = LOCK_TIMES_IST[keyUpper];
+
+      const toIST = (iso) => {
+        if (!iso) return null;
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return null;
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false
+        }).formatToParts(d);
+        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        return {
+          ymd: `${map.year}-${map.month}-${map.day}`,
+          mins: Number(map.hour) * 60 + Number(map.minute)
+        };
       };
 
-      const todayRow = ensureRow(baseRecords, day);
-      items.forEach((x, idx) => {
-        if (x.key === "DESAWAR") {
-          if (targetIdx === null || targetIdx === 5) todayRow[6] = "XX";
+      const yesterday = getISTParts(-1);
+      const u = toIST(game?.updatedAt || '');
+
+      if (keyUpper === 'DESAWAR') {
+        if (u && u.ymd === istNow.dateKey) {
+          if (istNow.minutesOfDay < 60 || u.mins >= 60) return normT;
+        }
+        if (rawDate === istNow.dateKey && istNow.minutesOfDay < 60) return normT;
+        if (rawDate === yesterday.dateKey && istNow.minutesOfDay < 60) return normT;
+        return 'XX';
+      }
+
+      if (keyUpper === 'GALI') {
+        const isToday = rawDate === istNow.dateKey;
+        const isYesterday = rawDate === yesterday.dateKey;
+        if (!isToday && !isYesterday) return 'XX';
+
+        if (isYesterday) {
+          if (u && u.ymd === istNow.dateKey) return normT;
+          return 'XX';
+        }
+
+        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
+          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
+          return 'XX';
+        }
+        return normT;
+      }
+
+      if (rawDate === istNow.dateKey) {
+        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
+          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
+          return 'XX';
+        }
+        return normT;
+      }
+
+      if (rawDate === yesterday.dateKey) {
+        if (typeof lockMins === 'number' && istNow.minutesOfDay < lockMins) {
+          return normT;
+        }
+        return 'XX';
+      }
+
+      return 'XX';
+    }
+
+    function getSyncedRecords(records, today) {
+      const list = Array.isArray(records) ? records.map(r => Array.isArray(r) ? [...r] : []) : [];
+      const byDay = new Map();
+      for (const r of list) {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        if (dNum >= 1 && dNum <= 31) byDay.set(dNum, r);
+      }
+      const synced = [];
+      for (let d = 1; d <= today.day; d++) {
+        const dd = String(d).padStart(2, '0');
+        synced.push(byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
+      }
+      const todayRow = synced[synced.length - 1];
+      return { records: synced, todayRow };
+    }
+
+    function buildLinkedTodayRow(rawGames, todayRow, today, dataDate) {
+      const totalDays = daysInMonth(today.year, today.monthIdx + 1);
+      const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
+      if (today.day === totalDays) return row;
+
+      const baseRow = Array.isArray(todayRow) ? todayRow : row;
+      GAME_ORDER.forEach((keyUpper, idx) => {
+        if (keyUpper === 'DESAWAR') {
+          row[idx + 1] = 'XX';
           return;
         }
-        if (targetIdx === null || targetIdx === idx) {
-          todayRow[idx + 1] = /^(100|\d{2})$/.test(x.today) ? x.today : "XX";
-        }
+        const cell = String(baseRow[idx + 1] ?? '').trim().toUpperCase();
+        row[idx + 1] = isValidResultToken(cell) ? normalizeCell(cell) : 'XX';
       });
+      return row;
+    }
 
-      const desawarItem = items.find(x => x.key === "DESAWAR");
-      if (desawarItem && (targetIdx === null || targetIdx === 5) && prevYm === ym) {
-        const prevRow = ensureRow(baseRecords, prevDay);
-        prevRow[6] = /^(100|\d{2})$/.test(desawarItem.today) ? desawarItem.today : "XX";
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, linkedTodayRow = null, isCurrentMonth = false) {
+      const totalDays = daysInMonth(year, monthNum);
+      const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
+      const byDay = new Map();
+      for (const r of (records || [])) {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        if (dNum) byDay.set(dNum, r);
+      }
+      const rows = [];
+      for (let d = 1; d <= limitDay; d++) {
+        const dd = String(d).padStart(2, '0');
+        const isLastDayOfCurrentMonth = isCurrentMonth && (d === totalDays);
+        const isTodayRow = highlightDay === d;
+        const rowClass = isTodayRow ? 'today-row' : '';
+        const rec = (isTodayRow && Array.isArray(linkedTodayRow))
+          ? linkedTodayRow
+          : (byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
+
+        const cols = GAME_ORDER.map((_, idx) => {
+          if (isLastDayOfCurrentMonth) return 'XX';
+          return normalizeCell(rec[idx + 1]);
+        });
+        rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
+      }
+      document.getElementById('chart').innerHTML = rows.join('');
+    }
+
+    const FALLBACK = {
+      date: '2026-12-29',
+      games: [
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'45', date:'2026-12-28' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'99', date:'2026-12-28' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'19', today:'66', date:'2026-12-28' },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'12', date:'2026-12-28' },
+        { key:'GALI', time:'11:25 PM', prev:'42', today:'80', date:'2026-12-29' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'82', date:'2026-12-29' }
+      ],
+      records: []
+    };
+
+    let LIVE_DATA = null;
+    let ACTIVE_ARCHIVE_YM = null;
+
+    function renderBoard(data, updateChart = true) {
+      LIVE_DATA = data;
+      const rawGames = (data && Array.isArray(data.games) && data.games.length)
+        ? data.games
+        : (data && Array.isArray(data.live) && data.live.length)
+          ? data.live
+          : FALLBACK.games;
+      const rawRecords = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
+      const today = getISTParts(0);
+      const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
+      const dataDate = data?.date || data?.updatedAt || '';
+      const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today);
+      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today, dataDate);
+
+      if (data && data.archives && typeof data.archives === 'object') {
+        Object.entries(data.archives).forEach(([k, v]) => {
+          if (Array.isArray(v) && v.length) saveLocalArchive(k, v);
+        });
       }
 
-      const archives = {
-        ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives),
-        [ym]: baseRecords.map(r => [...r])
-      };
+      const GAMES = GAME_ORDER.map((keyUpper) => {
+        const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
+        const displayToday = resolveLiveDisplay(g, today, dataDate);
+        return { ...g, key: keyUpper, displayToday };
+      });
 
-      const nextObj = {
-        date: dateStr,
-        live: items,
-        games: items,
-        results: items,
-        records: baseRecords,
-        archives,
-        _meta: { lastSyncedAt: new Date().toISOString(), prevDate: remoteData?._meta?.prevDate || existingPrevDate, resetBeforeMinutes: 60, recordsLinkedToLive: true }
-      };
-      return { jsonStr: JSON.stringify(nextObj, null, 2), nextObj };
+      document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
+      document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
+
+      const syncedForCache = RECORDS.map(r => {
+        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        return dNum === today.day ? linkedTodayRow : r;
+      });
+      saveLocalArchive(ym, syncedForCache);
+
+      if (updateChart && !ACTIVE_ARCHIVE_YM) {
+        document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, linkedTodayRow, true);
+        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
+      }
     }
 
-    async function publishToGitHub(targetIdx = null) {
-      const owner = document.getElementById("ghOwner").value.trim();
-      const repo = document.getElementById("ghRepo").value.trim();
-      const branch = document.getElementById("ghBranch").value.trim() || "main";
-      const token = document.getElementById("ghToken").value.trim();
-      const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-30";
-      if (!token) { setStatus("GitHub Settings में Token डालो पहले।", true); return; }
+    const monthSel = document.getElementById('rk-month');
+    const yearSel = document.getElementById('rk-year');
+    const goBtn = document.getElementById('rk-go');
+    const refreshBtn = document.getElementById('rk-refresh');
+    const statusEl = document.getElementById('rk-archive-status');
+    const istNow = getISTParts(0);
+    for (let y = Math.max(2027, istNow.year + 1); y >= 2015; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      yearSel.appendChild(opt);
+    }
+    yearSel.value = String(istNow.year);
+    monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
 
-      localStorage.setItem("sk_ghOwner", owner);
-      localStorage.setItem("sk_ghRepo", repo);
-      localStorage.setItem("sk_ghBranch", branch);
-      localStorage.setItem("sk_ghToken", token);
+    async function loadArchive(year, month) {
+      const ym = `${year}-${month}`;
+      const mName = MONTHS[Number(month) - 1] || month;
+      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
+      ACTIVE_ARCHIVE_YM = isCurrentMonth ? null : ym;
 
-      const label = targetIdx === null ? "All Games" : GAMES[targetIdx].key;
-      setButtonsDisabled(true);
-      setStatus(`Publishing ${label} (Live)...`);
+      document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+      statusEl.textContent = `Loading ${ym}...`;
 
+      if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
+        const nowIST = getISTParts(0);
+        const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : (Array.isArray(LIVE_DATA.live) ? LIVE_DATA.live : []);
+        const dataDate = LIVE_DATA?.date || LIVE_DATA?.updatedAt || '';
+        const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST);
+        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST, dataDate);
+        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, linkedTodayRow, true);
+        statusEl.textContent = `Showing live ${mName} ${year} chart`;
+        return;
+      }
       try {
-        const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json`;
-        const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
-        const putOnce = async () => {
-          const { sha, data: remoteData } = await fetchRemoteFile(owner, repo, branch, token);
-          const { jsonStr, nextObj } = buildJsonFromRemote(remoteData, targetIdx, dateStr);
-          const putRes = await fetch(url, {
-            method: "PUT",
-            headers: { ...headers, "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: targetIdx === null ? `Update all games (${dateStr}) from admin` : `Update ${GAMES[targetIdx].key} (${dateStr}) from admin`,
-              content: toBase64Utf8(jsonStr),
-              branch,
-              sha
-            })
-          });
-          const putJson = await putRes.json();
-          if (!putRes.ok) { const err = new Error(putJson.message || putRes.status); err.status = putRes.status; throw err; }
-          return nextObj;
-        };
-
-        let nextObj;
-        try { nextObj = await putOnce(); }
-        catch (err) {
-          if (err.status === 409 || /does not match/i.test(err.message)) { setStatus(`SHA sync retry for ${label}...`); nextObj = await putOnce(); }
-          else throw err;
+        const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Missing');
+        const data = await res.json();
+        renderChartRows(year, Number(month), data.records || [], null, null, null, false);
+        statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
+      } catch {
+        if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
+          renderChartRows(year, Number(month), LIVE_DATA.archives[ym], null, null, null, false);
+          statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
+          return;
         }
-        applyDataToState(nextObj);
-        setStatus(`Published ${label} Live (${dateStr})! Site 1–60 sec mein update ho jayegi.`);
-      } catch (e) { setStatus("Error: " + e.message, true); }
-      finally { setButtonsDisabled(false); }
+        const localStore = readLocalArchives();
+        if (Array.isArray(localStore[ym]) && localStore[ym].length) {
+          renderChartRows(year, Number(month), localStore[ym], null, null, null, false);
+          statusEl.textContent = `Showing ${mName} ${year} (browser saved archive)`;
+          return;
+        }
+        renderChartRows(year, Number(month), [], null, null, null, false);
+        statusEl.textContent = `No archive file for ${mName} ${year}`;
+      }
     }
 
-    async function saveSingleChartCell(i) {
-      const owner = document.getElementById("ghOwner").value.trim();
-      const repo = document.getElementById("ghRepo").value.trim();
-      const branch = document.getElementById("ghBranch").value.trim() || "main";
-      const token = document.getElementById("ghToken").value.trim();
-      const ym = document.getElementById(`c_ym_${i}`).value || "2026-12";
-      const dd = document.getElementById(`c_day_${i}`).value || "30";
-      const val = norm(document.getElementById(`c_val_${i}`).value);
-      if (!token) { setStatus("GitHub Settings में Token डालो पहले।", true); return; }
-
-      const gameName = GAMES[i].key;
-      setButtonsDisabled(true);
-      setStatus(`Saving ${gameName} chart (${dd}/${ym}) = ${val}...`);
-
-      try {
-        const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json`;
-        const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
-
-        const putOnce = async () => {
-          const { sha, data: remoteData } = await fetchRemoteFile(owner, repo, branch, token);
-          const archives = { ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives) };
-          const baseRecords = (Array.isArray(archives[ym]) && archives[ym].length)
-            ? archives[ym].map(r => Array.isArray(r) ? [...r] : [String(r?.[0] || dd), "XX","XX","XX","XX","XX","XX"])
-            : (Array.isArray(remoteData?.records) && remoteData.records.length)
-              ? remoteData.records.map(r => Array.isArray(r) ? [...r] : [String(r?.[0] || dd), "XX","XX","XX","XX","XX","XX"])
-              : existingRecords.map(r => [...r]);
-
-          let rowIdx = baseRecords.findIndex(r => String(r[0]).padStart(2, "0") === dd);
-          if (rowIdx < 0) {
-            baseRecords.push([dd, "XX", "XX", "XX", "XX", "XX", "XX"]);
-            rowIdx = baseRecords.length - 1;
-          }
-          const row = [...baseRecords[rowIdx]];
-          row[0] = dd;
-          while (row.length < 7) row.push("XX");
-          row[i + 1] = val;
-          baseRecords[rowIdx] = row;
-          baseRecords.sort((a, b) => Number(a[0]) - Number(b[0]));
-
-          archives[ym] = baseRecords.map(r => [...r]);
-          const nextObj = {
-            ...remoteData,
-            records: ym === "2026-12" ? baseRecords : (remoteData?.records || baseRecords),
-            archives,
-            _meta: { ...(remoteData?._meta || {}), lastSyncedAt: new Date().toISOString() }
-          };
-
-          const putRes = await fetch(url, {
-            method: "PUT",
-            headers: { ...headers, "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: `Update ${gameName} chart ${dd}/${ym} -> ${val}`,
-              content: toBase64Utf8(JSON.stringify(nextObj, null, 2)),
-              branch,
-              sha
-            })
-          });
-          const putJson = await putRes.json();
-          if (!putRes.ok) { const err = new Error(putJson.message || putRes.status); err.status = putRes.status; throw err; }
-          return nextObj;
-        };
-
-        let nextObj;
-        try { nextObj = await putOnce(); }
-        catch (err) {
-          if (err.status === 409 || /does not match/i.test(err.message)) { setStatus(`SHA sync retry for ${gameName}...`); nextObj = await putOnce(); }
-          else throw err;
-        }
-        applyDataToState(nextObj);
-        setStatus(`Saved ${gameName} chart (${dd}/${ym}) = ${val}! Site 1–60 sec mein update ho jayegi.`);
-      } catch (e) { setStatus("Error: " + e.message, true); }
-      finally { setButtonsDisabled(false); }
+    function fetchLiveResults(updateChart = true) {
+      return fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+        .then(data => {
+          try { renderBoard(data, updateChart); } catch (err) { console.error('Render error:', err); renderBoard(FALLBACK, updateChart); }
+        });
     }
 
-    loadAllChartCells();
+    goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
+    refreshBtn.addEventListener('click', () => {
+      ACTIVE_ARCHIVE_YM = null;
+      yearSel.value = String(istNow.year);
+      monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
+      fetchLiveResults(true).catch(() => loadArchive(yearSel.value, monthSel.value));
+    });
+
+    document.getElementById('faqList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.faq-q');
+      if (!btn) return;
+      btn.parentElement.classList.toggle('open');
+    });
+
+    const helpToggle = document.getElementById('helpToggle');
+    const helpBox = document.getElementById('helpBox');
+    helpToggle.addEventListener('click', () => {
+      const isOpen = helpBox.classList.toggle('open');
+      helpToggle.classList.toggle('open', isOpen);
+      helpToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    const tosToggle = document.getElementById('tosToggle');
+    const tosBox = document.getElementById('tosBox');
+    tosToggle.addEventListener('click', () => {
+      const isOpen = tosBox.classList.toggle('open');
+      tosToggle.classList.toggle('open', isOpen);
+      tosToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    fetchLiveResults(true).catch(() => renderBoard(FALLBACK, true));
+    setInterval(() => { fetchLiveResults(false).catch(() => {}); }, 15000);
   </script>
 </body>
 </html>
