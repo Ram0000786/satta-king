@@ -7,10 +7,10 @@
   <meta name="description" content="ShalimarKingSatta.com live result board and monthly chart archive for Shalimar King, Faridabad, Super Ghaziabad, Ghaziabad, Gali, and Desawar." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://shalimarkingsatta.com/" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=40" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=40" />
-  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=40" />
-  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=40" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=41" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=41" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=41" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=41" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
@@ -33,7 +33,7 @@
     .ctime { font-family:"Trebuchet MS",Arial,sans-serif; font-size:11px; font-weight:900; color:#475569; }
     .live { display:inline-block; margin-top:5px; background:var(--red); color:#fff; font-family:"Trebuchet MS",Arial,sans-serif; font-size:10px; font-weight:900; padding:2px 7px; border-radius:3px; animation:pulse 0.9s infinite; }
     .ribbon .live { margin-top:0; }
-    .live::before { content:"LIVE "; }
+    .live::before { content:"LIVE"; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
     .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:30px; line-height:1.15; padding:6px 0; letter-spacing:2px; }
     .tbox { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
@@ -86,7 +86,7 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=40" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=40';}else{this.style.display='none';}" />
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=41" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=41';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
@@ -273,7 +273,7 @@
           <div class="card">
             <div class="cname">${g.key}</div>
             <div class="ctime">${g.time}</div>
-            ${val === 'XX' ? '<div class="live">WAITING</div>' : ''}
+            <div class="live"></div>
             <div class="led">${val}</div>
           </div>`;
       }).join('');
