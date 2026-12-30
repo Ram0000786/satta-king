@@ -52,8 +52,8 @@
       "time": "05:00 AM",
       "prev": "91",
       "today": "64",
-      "date": "2026-12-29",
-      "updatedAt": "2026-12-30T02:38:18.891Z"
+      "date": "2026-12-30",
+      "updatedAt": "2026-12-30T18:46:15.057Z"
     }
   ],
   "games": [
@@ -108,8 +108,8 @@
       "time": "05:00 AM",
       "prev": "91",
       "today": "64",
-      "date": "2026-12-29",
-      "updatedAt": "2026-12-30T02:38:18.891Z"
+      "date": "2026-12-30",
+      "updatedAt": "2026-12-30T18:46:15.057Z"
     }
   ],
   "results": [
@@ -164,8 +164,8 @@
       "time": "05:00 AM",
       "prev": "91",
       "today": "64",
-      "date": "2026-12-29",
-      "updatedAt": "2026-12-30T02:38:18.891Z"
+      "date": "2026-12-30",
+      "updatedAt": "2026-12-30T18:46:15.057Z"
     }
   ],
   "records": [
@@ -715,7 +715,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-30T18:46:02.435Z",
+    "lastSyncedAt": "2026-12-30T18:46:15.057Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
