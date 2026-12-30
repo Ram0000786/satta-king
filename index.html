@@ -327,11 +327,11 @@
       const u = toIST(game?.updatedAt || '');
 
       if (keyUpper === 'DESAWAR') {
-        if (u && u.ymd === istNow.dateKey) {
-          if (istNow.minutesOfDay < 60 || u.mins >= 60) return normT;
+        // 01:00 AM (60m) onwards: stays XX until admin explicitly unlocks (xxOverride/xxLock)
+        if (istNow.minutesOfDay >= 60) {
+          return 'XX';
         }
-        if (rawDate === istNow.dateKey && istNow.minutesOfDay < 60) return normT;
-        if (rawDate === yesterday.dateKey && istNow.minutesOfDay < 60) return normT;
+        if (rawDate === istNow.dateKey || rawDate === yesterday.dateKey) return normT;
         return 'XX';
       }
 
@@ -391,7 +391,7 @@
       const unlocked = isManualUnlock(null, rootData);
       const baseRow = Array.isArray(todayRow) ? todayRow : row;
       GAME_ORDER.forEach((keyUpper, idx) => {
-        if (keyUpper === 'DESAWAR' && !unlocked) {
+        if (keyUpper === 'DESAWAR' && !unlocked && today.minutesOfDay >= 60) {
           row[idx + 1] = 'XX';
           return;
         }
