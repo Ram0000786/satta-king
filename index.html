@@ -7,10 +7,10 @@
   <meta name="description" content="ShalimarKingSatta.com live result board and monthly chart archive for Shalimar King, Faridabad, Super Ghaziabad, Ghaziabad, Gali, and Desawar." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://shalimarkingsatta.com/" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=38" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=38" />
-  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=38" />
-  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=38" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=39" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=39" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=39" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=39" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
     * { box-sizing: border-box; }
@@ -86,12 +86,12 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=38" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=38';}else{this.style.display='none';}" />
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=39" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=39';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
   </div>
-  <div class="ticker"><div class="ticker-inner" id="tickerInner">SHALIMARKINGSATTA.COM — LIVE RESULT BOARD &amp; MONTHLY CHART ARCHIVE • PENDING SLOTS SHOW XX • REPEAT NUMBERS ALLOWED</div></div>
+  <div class="ticker"><div class="ticker-inner" id="tickerInner">SHALIMARKINGSATTA.COM — LIVE RESULT BOARD &amp; MONTHLY CHART ARCHIVE • MONTH-END SLOTS SHOW XX • REPEAT NUMBERS ALLOWED</div></div>
   <div class="wrap">
     <div class="disc">DISCLAIMER: Independent informational &amp; chart-record board only. Not affiliated with any entity mentioned. Users are solely responsible for complying with applicable laws.</div>
     <div class="ribbon"><span class="live"></span> LIVE RESULT BOARD</div>
@@ -128,7 +128,7 @@
     <div class="faq-box" id="faqList">
       <div class="faq-item">
         <button class="faq-q" type="button">When are live results updated?</button>
-        <div class="faq-a">Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.</div>
+        <div class="faq-a">Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST. Month-end days stay XX.</div>
       </div>
       <div class="faq-item">
         <button class="faq-q" type="button">How can I view monthly charts for previous years?</button>
@@ -238,8 +238,10 @@
       return { ymd: `${map.year}-${map.month}-${map.day}`, mins: Number(map.hour) * 60 + Number(map.minute) };
     }
 
-    // FIXED: Explicit XX/blank/stale-date always stays XX; no blanket month-end wipe
     function resolveLiveDisplay(game, istNow, dataDate) {
+      const totalDays = daysInMonth(istNow.year, istNow.monthIdx + 1);
+      if (istNow.day === totalDays) return 'XX'; // Month-end rule
+
       const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
       const rawToken = String(game?.today ?? '').trim().toUpperCase();
@@ -263,8 +265,9 @@
 
     function renderCards(gamesMap, istNow, dataDate) {
       const box = document.getElementById('cards');
+      if (!box) return;
       box.innerHTML = GAMES.map(g => {
-        const entry = gamesMap[g.key] || { key: g.key, today: 'XX', date: istNow.dateKey };
+        const entry = (gamesMap && gamesMap[g.key]) || { key: g.key, today: 'XX', date: istNow.dateKey };
         const val = resolveLiveDisplay(entry, istNow, dataDate);
         return `
           <div class="card">
@@ -280,19 +283,16 @@
       const total = daysInMonth(year, monthNum);
       const byDay = new Map((Array.isArray(records) ? records : []).map(r => [String(r.day).padStart(2, '0'), r]));
       const ym = `${year}-${String(monthNum).padStart(2, '0')}`;
-      document.getElementById('monthlyRibbon').textContent =
-        `MONTHLY CHART (${MONTHS[monthNum - 1]} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
+      const ribbon = document.getElementById('monthlyRibbon');
+      if (ribbon) {
+        ribbon.textContent = `MONTHLY CHART (${MONTHS[monthNum - 1]} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
+      }
 
       const rows = [];
       for (let d = 1; d <= total; d++) {
         const dd = String(d).padStart(2, '0');
         const rec = byDay.get(dd) || {};
         const isToday = (ym === istNow.ym && d === istNow.day);
-        const cells = GAMES.map(g => `<td>${normalizeCell(rec[g.key])}</td>`).join('');
-        rows.push(`<tr class="${isToday ? 'today-row' : ''}"><td class="date-col">${dd}</td>${cells}</tr>`);
-      }
-      document.getElementById('chart').innerHTML = rows.join('');
-    }
-
-    function readLocalArchives() {
-      try { return JSON.parse(localStorag
+        const isMonthEnd = (d === total);
+        const cells = GAMES.map(g => `<td>${isMonthEnd ? 'XX' : normalizeCell(rec[g.key])}</td>`).join('');
+        rows.push(`<tr class="${isTo
