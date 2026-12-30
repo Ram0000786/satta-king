@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SHALIMARKINGSATTA.COM</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=31" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=31" />
-  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=31" />
-  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=31" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-star-crown.png?v=34" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-star-crown.png?v=34" />
+  <link rel="shortcut icon" type="image/png" href="favicon-star-crown.png?v=34" />
+  <link rel="apple-touch-icon" href="favicon-star-crown.png?v=34" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
 - { box-sizing: border-box; }
@@ -86,7 +86,7 @@
   <div class="mast">
     <div class="brand-row">
       <span class="logo-badge" aria-label="Logo">
-        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=31" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=31';}else{this.style.display='none';}" />
+        <img id="siteLogo" src="Gemini_Generated_Image_afedefdef849036c.png?v=34" alt="Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='icon.png?v=34';}else{this.style.display='none';}" />
       </span>
       <h1>SHALIMARKINGSATTA<span class="tag-strip">.COM</span></h1>
     </div>
@@ -97,7 +97,7 @@
     <div class="ribbon"><span class="live"></span> LIVE RESULT BOARD</div>
     <div class="grid" id="cards"></div>
 
-    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER</div>
+    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR</div>
     <div class="tbox">
       <table class="chart-table">
         <colgroup>
@@ -117,7 +117,7 @@
             <th>SUPER GHAZIABAD</th>
             <th>GHAZIABAD</th>
             <th>GALI</th>
-            <th>DESAWER</th>
+            <th>DESAWAR</th>
           </tr>
         </thead>
         <tbody id="chart"></tbody>
@@ -453,7 +453,7 @@
       saveLocalArchive(ym, syncedForCache);
 
       if (updateChart && !ACTIVE_ARCHIVE_YM) {
-        document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+        document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
         renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, linkedTodayRow, true);
         document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
       }
@@ -480,7 +480,7 @@
       const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
       ACTIVE_ARCHIVE_YM = isCurrentMonth ? null : ym;
 
-      document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWER`;
+      document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
       statusEl.textContent = `Loading ${ym}...`;
 
       if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
