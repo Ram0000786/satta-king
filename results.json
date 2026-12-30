@@ -42,9 +42,9 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "42",
-      "today": "80",
+      "today": "10",
       "date": "2026-12-29",
-      "updatedAt": "2026-12-29T03:35:21.580Z"
+      "updatedAt": "2026-12-30T02:38:06.294Z"
     },
     {
       "key": "DESAWAR",
@@ -98,9 +98,9 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "42",
-      "today": "80",
+      "today": "10",
       "date": "2026-12-29",
-      "updatedAt": "2026-12-29T03:35:21.580Z"
+      "updatedAt": "2026-12-30T02:38:06.294Z"
     },
     {
       "key": "DESAWAR",
@@ -154,9 +154,9 @@
       "name": "GALI",
       "time": "11:25 PM",
       "prev": "42",
-      "today": "80",
+      "today": "10",
       "date": "2026-12-29",
-      "updatedAt": "2026-12-29T03:35:21.580Z"
+      "updatedAt": "2026-12-30T02:38:06.294Z"
     },
     {
       "key": "DESAWAR",
@@ -427,7 +427,7 @@
       "21",
       "56",
       "77",
-      "XX",
+      "10",
       "XX"
     ]
   ],
@@ -691,13 +691,13 @@
         "21",
         "56",
         "77",
-        "XX",
+        "10",
         "XX"
       ]
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-29T16:53:09.713Z",
+    "lastSyncedAt": "2026-12-30T02:38:06.295Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
