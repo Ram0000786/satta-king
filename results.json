@@ -428,7 +428,7 @@
       "56",
       "77",
       "10",
-      "XX"
+      "64"
     ]
   ],
   "archives": {
@@ -692,12 +692,12 @@
         "56",
         "77",
         "10",
-        "XX"
+        "64"
       ]
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-30T02:38:18.891Z",
+    "lastSyncedAt": "2026-12-30T02:38:44.048Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
