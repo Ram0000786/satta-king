@@ -432,7 +432,7 @@
     ],
     [
       "30",
-      "37",
+      "XX",
       "XX",
       "XX",
       "XX",
@@ -705,7 +705,7 @@
       ],
       [
         "30",
-        "37",
+        "XX",
         "XX",
         "XX",
         "XX",
@@ -715,7 +715,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-30T04:01:28.923Z",
+    "lastSyncedAt": "2026-12-30T04:49:32.306Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
