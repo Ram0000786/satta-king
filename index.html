@@ -216,7 +216,22 @@
     };
 
     const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
+    const XX_MODE_KEY = 'rk_xx_mode';
     const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
+
+    function getLocalXxMode() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const q = (params.get('xx') || '').toLowerCase();
+        if (q === 'off' || q === 'on' || q === 'auto') {
+          localStorage.setItem(XX_MODE_KEY, q);
+          return q;
+        }
+        return localStorage.getItem(XX_MODE_KEY) || 'auto';
+      } catch {
+        return 'auto';
+      }
+    }
 
     function normalizeCell(val) {
       const s = String(val ?? '').trim().toUpperCase();
@@ -269,16 +284,27 @@
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function resolveLiveDisplay(game, istNow, dataDate) {
+    function isManualUnlock(game, rootData) {
+      const mode = getLocalXxMode();
+      if (mode === 'off') return true;
+      if (mode === 'on') return false;
+      if (game?.xxLock === false || game?.xxOverride === true) return true;
+      if (rootData?.xxOverride === true || rootData?.xxLock === false) return true;
+      return false;
+    }
+
+    function resolveLiveDisplay(game, istNow, dataDate, rootData) {
       const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
       const t = String(game?.today ?? '').trim().toUpperCase();
-      const totalDays = daysInMonth(istNow.year, istNow.monthIdx + 1);
+      const unlocked = isManualUnlock(game, rootData);
 
-      if (istNow.day === totalDays) return 'XX';
       if (!isValidResultToken(t)) return 'XX';
-
       const normT = normalizeCell(t);
+
+      // Admin/manual override: timing lock bypass
+      if (unlocked) return normT;
+
       const lockMins = LOCK_TIMES_IST[keyUpper];
 
       const toIST = (iso) => {
@@ -360,14 +386,12 @@
       return { records: synced, todayRow };
     }
 
-    function buildLinkedTodayRow(rawGames, todayRow, today, dataDate) {
-      const totalDays = daysInMonth(today.year, today.monthIdx + 1);
+    function buildLinkedTodayRow(rawGames, todayRow, today, dataDate, rootData) {
       const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-      if (today.day === totalDays) return row;
-
+      const unlocked = isManualUnlock(null, rootData);
       const baseRow = Array.isArray(todayRow) ? todayRow : row;
       GAME_ORDER.forEach((keyUpper, idx) => {
-        if (keyUpper === 'DESAWAR') {
+        if (keyUpper === 'DESAWAR' && !unlocked) {
           row[idx + 1] = 'XX';
           return;
         }
@@ -377,7 +401,7 @@
       return row;
     }
 
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, linkedTodayRow = null, isCurrentMonth = false) {
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, linkedTodayRow = null) {
       const totalDays = daysInMonth(year, monthNum);
       const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
       const byDay = new Map();
@@ -388,17 +412,13 @@
       const rows = [];
       for (let d = 1; d <= limitDay; d++) {
         const dd = String(d).padStart(2, '0');
-        const isLastDayOfCurrentMonth = isCurrentMonth && (d === totalDays);
         const isTodayRow = highlightDay === d;
         const rowClass = isTodayRow ? 'today-row' : '';
         const rec = (isTodayRow && Array.isArray(linkedTodayRow))
           ? linkedTodayRow
           : (byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
 
-        const cols = GAME_ORDER.map((_, idx) => {
-          if (isLastDayOfCurrentMonth) return 'XX';
-          return normalizeCell(rec[idx + 1]);
-        });
+        const cols = GAME_ORDER.map((_, idx) => normalizeCell(rec[idx + 1]));
         rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
       }
       document.getElementById('chart').innerHTML = rows.join('');
@@ -406,6 +426,7 @@
 
     const FALLBACK = {
       date: '2026-12-29',
+      xxOverride: false,
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'45', date:'2026-12-28' },
         { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'99', date:'2026-12-28' },
@@ -431,8 +452,9 @@
       const today = getISTParts(0);
       const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
       const dataDate = data?.date || data?.updatedAt || '';
+      const unlocked = isManualUnlock(null, data);
       const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today);
-      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today, dataDate);
+      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today, dataDate, data);
 
       if (data && data.archives && typeof data.archives === 'object') {
         Object.entries(data.archives).forEach(([k, v]) => {
@@ -442,7 +464,7 @@
 
       const GAMES = GAME_ORDER.map((keyUpper) => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
-        const displayToday = resolveLiveDisplay(g, today, dataDate);
+        const displayToday = resolveLiveDisplay(g, today, dataDate, data);
         return { ...g, key: keyUpper, displayToday };
       });
 
@@ -457,8 +479,8 @@
 
       if (updateChart && !ACTIVE_ARCHIVE_YM) {
         document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
-        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, linkedTodayRow, true);
-        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})`;
+        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, linkedTodayRow);
+        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})${unlocked ? ' • XX UNLOCKED' : ''}`;
       }
     }
 
@@ -491,8 +513,8 @@
         const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : (Array.isArray(LIVE_DATA.live) ? LIVE_DATA.live : []);
         const dataDate = LIVE_DATA?.date || LIVE_DATA?.updatedAt || '';
         const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST);
-        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST, dataDate);
-        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, linkedTodayRow, true);
+        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST, dataDate, LIVE_DATA);
+        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, linkedTodayRow);
         statusEl.textContent = `Showing live ${mName} ${year} chart`;
         return;
       }
@@ -500,21 +522,21 @@
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
         const data = await res.json();
-        renderChartRows(year, Number(month), data.records || data.rows || [], null, null, null, false);
+        renderChartRows(year, Number(month), data.records || data.rows || []);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
       } catch {
         if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
-          renderChartRows(year, Number(month), LIVE_DATA.archives[ym], null, null, null, false);
+          renderChartRows(year, Number(month), LIVE_DATA.archives[ym]);
           statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
           return;
         }
         const localStore = readLocalArchives();
         if (Array.isArray(localStore[ym]) && localStore[ym].length) {
-          renderChartRows(year, Number(month), localStore[ym], null, null, null, false);
+          renderChartRows(year, Number(month), localStore[ym]);
           statusEl.textContent = `Showing ${mName} ${year} (browser saved archive)`;
           return;
         }
-        renderChartRows(year, Number(month), [], null, null, null, false);
+        renderChartRows(year, Number(month), []);
         statusEl.textContent = `No archive file for ${mName} ${year}`;
       }
     }
