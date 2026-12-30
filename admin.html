@@ -10,12 +10,12 @@
     .wrap { max-width:900px; margin:auto; background:var(--panel); padding:18px; border-radius:14px; border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,0.35); }
     .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
     h1 { margin:0; font-size:20px; color:#f8fafc; }
-    h2 { margin:0 0 10px; font-size:16px; color:var(--accent); }
+    h2 { margin:0; font-size:16px; color:var(--accent); }
     .pill { font-size:12px; padding:4px 10px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--accent); font-weight:700; }
     .top-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; background:var(--card); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px; }
     .top-bar label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:12px; }
-    .chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; margin-top:10px; }
+    .chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; margin-top:12px; }
     .card { background:var(--card); padding:13px; border-radius:10px; border:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
     .card-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
     .card h3 { margin:0; font-size:14px; color:var(--accent); }
@@ -35,8 +35,10 @@
     .gh-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:10px; }
     .gh-grid label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
     .chart-editor { margin-top:18px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
     .chart-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
     .chart-controls label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+    .chart-btn-group { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     #status { margin-top:12px; font-size:13px; color:var(--blue); background:var(--card); border:1px solid var(--border); padding:10px 12px; border-radius:8px; min-height:18px; word-break:break-word; }
     #status.err { color:var(--red); border-color:#7f1d1d; }
   </style>
@@ -59,7 +61,7 @@
     </details>
 
     <div class="top-bar">
-      <label>Date <input id="dateInput" type="date" value="2026-12-29" /></label>
+      <label>Date <input id="dateInput" type="date" value="2026-12-30" /></label>
       <button id="loadBtn" class="secondary" type="button" onclick="loadExistingFromGitHub()">Load Current Data</button>
     </div>
 
@@ -70,23 +72,28 @@
     </div>
 
     <div class="chart-editor">
-      <h2>Monthly Chart Editor (Direct Date Row)</h2>
+      <div class="chart-head">
+        <h2>Monthly Chart Editor (Chart Only — Live Board Safe)</h2>
+        <span class="tag" id="chartActiveBadge">Row: 30 (2026-12)</span>
+      </div>
       <div class="chart-controls">
         <label>Month (YYYY-MM) <input id="chartYm" type="month" value="2026-12" /></label>
         <label>Date (Day)
-          <select id="chartDay">
+          <select id="chartDay" onchange="syncChartBadge()">
             <option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option>
             <option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option>
             <option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
             <option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option>
             <option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option>
             <option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option>
-            <option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28" selected>28</option>
-            <option value="29">29</option><option value="30">30</option><option value="31">31</option>
+            <option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option>
+            <option value="29">29</option><option value="30" selected>30</option><option value="31">31</option>
           </select>
         </label>
-        <button id="loadChartRowBtn" class="secondary" type="button" onclick="loadChartRowInputs()">Load Row</button>
-        <button id="saveChartRowBtn" type="button" onclick="saveChartRowToGitHub()">Save Chart Row</button>
+        <div class="chart-btn-group">
+          <button id="loadChartRowBtn" class="secondary" type="button" onclick="loadChartRowInputs()">Load Row</button>
+          <button id="saveChartRowBtn" type="button" onclick="saveChartRowToGitHub()">Save Chart Row</button>
+        </div>
       </div>
       <div class="chart-grid" id="chartInputsGrid"></div>
     </div>
@@ -138,7 +145,7 @@
 
     let existingPrevMap = Object.fromEntries(GAMES.map(g => [g.key, g.prev]));
     let existingTodayMap = Object.fromEntries(GAMES.map(g => [g.key, g.today]));
-    let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, "2026-12-29"]));
+    let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, "2026-12-30"]));
     let existingPrevDate = "2026-12-26";
     let existingRecords = BASE_RECORDS.map(r => [...r]);
     let existingArchives = {};
@@ -171,6 +178,13 @@
       if (saved) el.value = saved;
       el.addEventListener("change", () => localStorage.setItem("sk_" + id, el.value.trim()));
     });
+
+    function syncChartBadge() {
+      const ym = document.getElementById("chartYm").value || "2026-12";
+      const dd = document.getElementById("chartDay").value || "30";
+      document.getElementById("chartActiveBadge").textContent = `Row: ${dd} (${ym})`;
+    }
+    document.getElementById("chartYm").addEventListener("change", syncChartBadge);
 
     function updateIstClock() {
       const ist = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true });
@@ -218,8 +232,9 @@
     }
 
     function loadChartRowInputs() {
+      syncChartBadge();
       const ym = document.getElementById("chartYm").value || "2026-12";
-      const dd = document.getElementById("chartDay").value || "28";
+      const dd = document.getElementById("chartDay").value || "30";
       const rows = (existingArchives && Array.isArray(existingArchives[ym]) && existingArchives[ym].length)
         ? existingArchives[ym]
         : existingRecords;
@@ -232,7 +247,7 @@
 
     function applyDataToState(data) {
       if (data._meta?.prevDate) existingPrevDate = data._meta.prevDate;
-      const topDate = /^\d{4}-\d{2}-\d{2}$/.test(data.date || "") ? data.date : "2026-12-29";
+      const topDate = /^\d{4}-\d{2}-\d{2}$/.test(data.date || "") ? data.date : "2026-12-30";
       const sourceGames = Array.isArray(data.games) ? data.games : (Array.isArray(data.live) ? data.live : []);
       GAMES.forEach((g, i) => {
         const found = sourceGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
@@ -282,7 +297,7 @@
       GAMES.forEach((_, i) => { const b = document.getElementById(`save_${i}`); if (b) b.disabled = disabled; });
     }
 
-    function buildJsonFromRemote(remoteData, targetIdx = null, dateStr = "2026-12-29") {
+    function buildJsonFromRemote(remoteData, targetIdx = null, dateStr = "2026-12-30") {
       const remoteGames = Array.isArray(remoteData?.games) ? remoteData.games : (Array.isArray(remoteData?.live) ? remoteData.live : []);
       const items = GAMES.map((g, i) => {
         const found = remoteGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
@@ -357,7 +372,7 @@
       const repo = document.getElementById("ghRepo").value.trim();
       const branch = document.getElementById("ghBranch").value.trim() || "main";
       const token = document.getElementById("ghToken").value.trim();
-      const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-29";
+      const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-30";
       if (!token) { setStatus("GitHub Settings में Token डालो पहले।", true); return; }
 
       localStorage.setItem("sk_ghOwner", owner);
@@ -408,7 +423,7 @@
       const branch = document.getElementById("ghBranch").value.trim() || "main";
       const token = document.getElementById("ghToken").value.trim();
       const ym = document.getElementById("chartYm").value || "2026-12";
-      const dd = document.getElementById("chartDay").value || "28";
+      const dd = document.getElementById("chartDay").value || "30";
       if (!token) { setStatus("GitHub Settings में Token डालो पहले।", true); return; }
 
       const newRow = [dd];
