@@ -8,7 +8,7 @@
       "prev": "47",
       "today": "44",
       "date": "2026-12-30",
-      "updatedAt": "2026-12-30T11:47:28.509Z"
+      "updatedAt": "2026-12-30T18:45:46.904Z"
     },
     {
       "key": "FARIDABAD",
@@ -64,7 +64,7 @@
       "prev": "47",
       "today": "44",
       "date": "2026-12-30",
-      "updatedAt": "2026-12-30T11:47:28.509Z"
+      "updatedAt": "2026-12-30T18:45:46.904Z"
     },
     {
       "key": "FARIDABAD",
@@ -120,7 +120,7 @@
       "prev": "47",
       "today": "44",
       "date": "2026-12-30",
-      "updatedAt": "2026-12-30T11:47:28.509Z"
+      "updatedAt": "2026-12-30T18:45:46.904Z"
     },
     {
       "key": "FARIDABAD",
@@ -715,7 +715,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2026-12-30T17:51:31.662Z",
+    "lastSyncedAt": "2026-12-30T18:45:46.907Z",
     "prevDate": "2026-12-26",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
