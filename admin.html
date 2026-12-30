@@ -7,38 +7,39 @@
   <style>
     :root { --bg:#0f172a; --panel:#1e293b; --card:#0b1220; --border:#334155; --text:#e2e8f0; --muted:#94a3b8; --accent:#fbbf24; --green:#22c55e; --blue:#38bdf8; --red:#f87171; }
     body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:16px; }
-    .wrap { max-width:900px; margin:auto; background:var(--panel); padding:18px; border-radius:14px; border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,0.35); }
+    .wrap { max-width:980px; margin:auto; background:var(--panel); padding:18px; border-radius:14px; border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,0.35); }
     .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
     h1 { margin:0; font-size:20px; color:#f8fafc; }
-    h2 { margin:0; font-size:16px; color:var(--accent); }
     .pill { font-size:12px; padding:4px 10px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--accent); font-weight:700; }
     .top-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; background:var(--card); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px; }
     .top-bar label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:12px; }
-    .chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; margin-top:12px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:12px; }
     .card { background:var(--card); padding:13px; border-radius:10px; border:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
     .card-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
     .card h3 { margin:0; font-size:14px; color:var(--accent); }
     .tag { font-size:10px; padding:2px 7px; border-radius:999px; background:#1e293b; color:#cbd5e1; border:1px solid #475569; white-space:nowrap; }
-    .card label, .chart-grid label { display:block; font-size:12px; color:var(--muted); }
-    input, select { padding:9px 10px; border-radius:7px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:14px; }
-    .card input, .chart-grid input { width:100%; box-sizing:border-box; margin-top:4px; font-weight:700; letter-spacing:0.5px; }
-    .btn-pair { display:flex; gap:8px; margin-top:auto; }
+    .card label { display:block; font-size:12px; color:var(--muted); }
+    input, select { padding:8px 9px; border-radius:7px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:13px; }
+    .card input { width:100%; box-sizing:border-box; margin-top:4px; font-weight:700; letter-spacing:0.5px; }
+    .btn-pair { display:flex; gap:8px; }
+    .chart-box { margin-top:6px; padding-top:10px; border-top:1px dashed #334155; display:flex; flex-direction:column; gap:8px; }
+    .chart-title { font-size:11px; font-weight:700; color:var(--blue); letter-spacing:0.3px; }
+    .chart-row-meta { display:grid; grid-template-columns:1fr 78px auto; gap:6px; align-items:end; }
+    .chart-row-meta label { margin:0; font-size:11px; }
+    .chart-row-meta input, .chart-row-meta select { width:100%; box-sizing:border-box; margin-top:3px; padding:7px 6px; font-size:12px; }
+    .chart-save-row { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end; }
+    .chart-save-row label { margin:0; }
     .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center; }
-    button { padding:10px 14px; border:0; border-radius:8px; cursor:pointer; font-weight:700; background:var(--green); color:#052e16; font-size:13px; }
+    button { padding:9px 12px; border:0; border-radius:8px; cursor:pointer; font-weight:700; background:var(--green); color:#052e16; font-size:12px; }
     button.secondary { background:var(--blue); color:#082f49; }
-    button.lock-btn { background:#334155; color:#f8fafc; padding:10px 11px; flex:0 0 auto; }
+    button.lock-btn { background:#334155; color:#f8fafc; padding:9px 10px; flex:0 0 auto; }
     button.card-save { flex:1 1 auto; }
+    button.mini-load { background:#1e293b; color:var(--blue); border:1px solid #38bdf8; padding:7px 9px; font-size:11px; }
     button:disabled { opacity:0.55; cursor:not-allowed; }
     details { margin-bottom:14px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
     summary { cursor:pointer; font-size:13px; color:#cbd5e1; font-weight:700; }
     .gh-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:10px; }
     .gh-grid label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-    .chart-editor { margin-top:18px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
-    .chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
-    .chart-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
-    .chart-controls label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-    .chart-btn-group { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     #status { margin-top:12px; font-size:13px; color:var(--blue); background:var(--card); border:1px solid var(--border); padding:10px 12px; border-radius:8px; min-height:18px; word-break:break-word; }
     #status.err { color:var(--red); border-color:#7f1d1d; }
   </style>
@@ -46,7 +47,7 @@
 <body>
   <div class="wrap">
     <div class="head">
-      <h1>Admin Panel — Today Result Publish</h1>
+      <h1>Admin Panel — Live Board &amp; Per-Game Chart</h1>
       <span class="pill" id="istClock">IST Sync Ready</span>
     </div>
 
@@ -61,41 +62,14 @@
     </details>
 
     <div class="top-bar">
-      <label>Date <input id="dateInput" type="date" value="2026-12-30" /></label>
+      <label>Live Date <input id="dateInput" type="date" value="2026-12-30" /></label>
       <button id="loadBtn" class="secondary" type="button" onclick="loadExistingFromGitHub()">Load Current Data</button>
     </div>
 
     <div class="grid" id="gamesGrid"></div>
 
     <div class="row">
-      <button id="saveBtn" type="button" onclick="publishToGitHub(null)">Save &amp; Publish All</button>
-    </div>
-
-    <div class="chart-editor">
-      <div class="chart-head">
-        <h2>Monthly Chart Editor (Chart Only — Live Board Safe)</h2>
-        <span class="tag" id="chartActiveBadge">Row: 30 (2026-12)</span>
-      </div>
-      <div class="chart-controls">
-        <label>Month (YYYY-MM) <input id="chartYm" type="month" value="2026-12" /></label>
-        <label>Date (Day)
-          <select id="chartDay" onchange="syncChartBadge()">
-            <option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option>
-            <option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option>
-            <option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
-            <option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option>
-            <option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option>
-            <option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option>
-            <option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option>
-            <option value="29">29</option><option value="30" selected>30</option><option value="31">31</option>
-          </select>
-        </label>
-        <div class="chart-btn-group">
-          <button id="loadChartRowBtn" class="secondary" type="button" onclick="loadChartRowInputs()">Load Row</button>
-          <button id="saveChartRowBtn" type="button" onclick="saveChartRowToGitHub()">Save Chart Row</button>
-        </div>
-      </div>
-      <div class="chart-grid" id="chartInputsGrid"></div>
+      <button id="saveBtn" type="button" onclick="publishToGitHub(null)">Save &amp; Publish All (Live)</button>
     </div>
 
     <div id="status">Ready. Save karne se pehle Load Current Data dabana best hai.</div>
@@ -143,6 +117,11 @@
       ["29","XX","XX","XX","XX","XX","XX"]
     ];
 
+    const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => {
+      const dd = String(i + 1).padStart(2, "0");
+      return `<option value="${dd}"${dd === "30" ? " selected" : ""}>${dd}</option>`;
+    }).join("");
+
     let existingPrevMap = Object.fromEntries(GAMES.map(g => [g.key, g.prev]));
     let existingTodayMap = Object.fromEntries(GAMES.map(g => [g.key, g.today]));
     let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, "2026-12-30"]));
@@ -156,20 +135,25 @@
       div.className = "card";
       div.innerHTML = `
         <div class="card-top"><h3>${g.key} (${g.time})</h3><span class="tag">${g.lockNote}</span></div>
-        <label>Today <input id="today_${i}" value="${g.today}" maxlength="3" placeholder="XX" /></label>
+        <label>Live Today <input id="today_${i}" value="${g.today}" maxlength="3" placeholder="XX" /></label>
         <div class="btn-pair">
           <button class="card-save" id="save_${i}" type="button" onclick="publishToGitHub(${i})">Save ${g.key}</button>
           <button class="lock-btn" type="button" title="Set XX" onclick="setXX(${i})">XX</button>
         </div>
+        <div class="chart-box">
+          <div class="chart-title">Monthly Chart (Sirf ${g.key})</div>
+          <div class="chart-row-meta">
+            <label>Month <input id="c_ym_${i}" type="month" value="2026-12" onchange="loadSingleChartCell(${i})" /></label>
+            <label>Date <select id="c_day_${i}" onchange="loadSingleChartCell(${i})">${DAY_OPTIONS}</select></label>
+            <button class="mini-load" type="button" onclick="loadSingleChartCell(${i})">Load</button>
+          </div>
+          <div class="chart-save-row">
+            <label>Chart Value <input id="c_val_${i}" value="XX" maxlength="3" placeholder="XX" /></label>
+            <button id="csave_${i}" class="secondary" type="button" onclick="saveSingleChartCell(${i})">Save Chart</button>
+          </div>
+        </div>
       `;
       grid.appendChild(div);
-    });
-
-    const chartInputsGrid = document.getElementById("chartInputsGrid");
-    GAMES.forEach((g, i) => {
-      const lbl = document.createElement("label");
-      lbl.innerHTML = `${g.key}<input id="chart_col_${i}" value="XX" maxlength="3" placeholder="XX" />`;
-      chartInputsGrid.appendChild(lbl);
     });
 
     ["ghOwner", "ghRepo", "ghBranch", "ghToken"].forEach(id => {
@@ -178,13 +162,6 @@
       if (saved) el.value = saved;
       el.addEventListener("change", () => localStorage.setItem("sk_" + id, el.value.trim()));
     });
-
-    function syncChartBadge() {
-      const ym = document.getElementById("chartYm").value || "2026-12";
-      const dd = document.getElementById("chartDay").value || "30";
-      document.getElementById("chartActiveBadge").textContent = `Row: ${dd} (${ym})`;
-    }
-    document.getElementById("chartYm").addEventListener("change", syncChartBadge);
 
     function updateIstClock() {
       const ist = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true });
@@ -201,7 +178,7 @@
 
     function setXX(i) {
       document.getElementById(`today_${i}`).value = "XX";
-      setStatus(`${GAMES[i].key} set to XX (publish karne ke liye Save dabao).`);
+      setStatus(`${GAMES[i].key} Live set to XX (publish karne ke liye Save dabao).`);
     }
 
     function norm(v) {
@@ -231,18 +208,23 @@
       return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
     }
 
-    function loadChartRowInputs() {
-      syncChartBadge();
-      const ym = document.getElementById("chartYm").value || "2026-12";
-      const dd = document.getElementById("chartDay").value || "30";
-      const rows = (existingArchives && Array.isArray(existingArchives[ym]) && existingArchives[ym].length)
-        ? existingArchives[ym]
-        : existingRecords;
-      const found = (rows || []).find(r => String(r[0]).padStart(2, "0") === dd);
-      for (let i = 0; i < GAMES.length; i++) {
-        document.getElementById(`chart_col_${i}`).value = found ? norm(found[i + 1]) : "XX";
+    function getRowsForYm(ym) {
+      if (existingArchives && Array.isArray(existingArchives[ym]) && existingArchives[ym].length) {
+        return existingArchives[ym];
       }
-      setStatus(`Loaded chart row ${dd} (${ym}).`);
+      return existingRecords;
+    }
+
+    function loadSingleChartCell(i) {
+      const ym = document.getElementById(`c_ym_${i}`).value || "2026-12";
+      const dd = document.getElementById(`c_day_${i}`).value || "30";
+      const rows = getRowsForYm(ym);
+      const found = (rows || []).find(r => String(r[0]).padStart(2, "0") === dd);
+      document.getElementById(`c_val_${i}`).value = found ? norm(found[i + 1]) : "XX";
+    }
+
+    function loadAllChartCells() {
+      GAMES.forEach((_, i) => loadSingleChartCell(i));
     }
 
     function applyDataToState(data) {
@@ -261,7 +243,7 @@
       });
       if (Array.isArray(data.records) && data.records.length) existingRecords = data.records.map(r => [...r]);
       if (data.archives && typeof data.archives === "object") existingArchives = { ...data.archives };
-      loadChartRowInputs();
+      loadAllChartCells();
     }
 
     async function fetchRemoteFile(owner, repo, branch, token) {
@@ -292,9 +274,12 @@
     function setButtonsDisabled(disabled) {
       document.getElementById("saveBtn").disabled = disabled;
       document.getElementById("loadBtn").disabled = disabled;
-      document.getElementById("loadChartRowBtn").disabled = disabled;
-      document.getElementById("saveChartRowBtn").disabled = disabled;
-      GAMES.forEach((_, i) => { const b = document.getElementById(`save_${i}`); if (b) b.disabled = disabled; });
+      GAMES.forEach((_, i) => {
+        const b = document.getElementById(`save_${i}`);
+        const cb = document.getElementById(`csave_${i}`);
+        if (b) b.disabled = disabled;
+        if (cb) cb.disabled = disabled;
+      });
     }
 
     function buildJsonFromRemote(remoteData, targetIdx = null, dateStr = "2026-12-30") {
@@ -382,7 +367,7 @@
 
       const label = targetIdx === null ? "All Games" : GAMES[targetIdx].key;
       setButtonsDisabled(true);
-      setStatus(`Publishing ${label}...`);
+      setStatus(`Publishing ${label} (Live)...`);
 
       try {
         const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json`;
@@ -412,27 +397,24 @@
           else throw err;
         }
         applyDataToState(nextObj);
-        setStatus(`Published ${label} (${dateStr})! Site 1–60 sec mein update ho jayegi.`);
+        setStatus(`Published ${label} Live (${dateStr})! Site 1–60 sec mein update ho jayegi.`);
       } catch (e) { setStatus("Error: " + e.message, true); }
       finally { setButtonsDisabled(false); }
     }
 
-    async function saveChartRowToGitHub() {
+    async function saveSingleChartCell(i) {
       const owner = document.getElementById("ghOwner").value.trim();
       const repo = document.getElementById("ghRepo").value.trim();
       const branch = document.getElementById("ghBranch").value.trim() || "main";
       const token = document.getElementById("ghToken").value.trim();
-      const ym = document.getElementById("chartYm").value || "2026-12";
-      const dd = document.getElementById("chartDay").value || "30";
+      const ym = document.getElementById(`c_ym_${i}`).value || "2026-12";
+      const dd = document.getElementById(`c_day_${i}`).value || "30";
+      const val = norm(document.getElementById(`c_val_${i}`).value);
       if (!token) { setStatus("GitHub Settings में Token डालो पहले।", true); return; }
 
-      const newRow = [dd];
-      for (let i = 0; i < GAMES.length; i++) {
-        newRow.push(norm(document.getElementById(`chart_col_${i}`).value));
-      }
-
+      const gameName = GAMES[i].key;
       setButtonsDisabled(true);
-      setStatus(`Saving chart row ${dd} (${ym})...`);
+      setStatus(`Saving ${gameName} chart (${dd}/${ym}) = ${val}...`);
 
       try {
         const url = `https://api.github.com/repos/${owner}/${repo}/contents/results.json`;
@@ -442,14 +424,21 @@
           const { sha, data: remoteData } = await fetchRemoteFile(owner, repo, branch, token);
           const archives = { ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives) };
           const baseRecords = (Array.isArray(archives[ym]) && archives[ym].length)
-            ? archives[ym].map(r => [...r])
+            ? archives[ym].map(r => Array.isArray(r) ? [...r] : [String(r?.[0] || dd), "XX","XX","XX","XX","XX","XX"])
             : (Array.isArray(remoteData?.records) && remoteData.records.length)
-              ? remoteData.records.map(r => [...r])
+              ? remoteData.records.map(r => Array.isArray(r) ? [...r] : [String(r?.[0] || dd), "XX","XX","XX","XX","XX","XX"])
               : existingRecords.map(r => [...r]);
 
-          const idx = baseRecords.findIndex(r => String(r[0]).padStart(2, "0") === dd);
-          if (idx >= 0) baseRecords[idx] = newRow;
-          else baseRecords.push(newRow);
+          let rowIdx = baseRecords.findIndex(r => String(r[0]).padStart(2, "0") === dd);
+          if (rowIdx < 0) {
+            baseRecords.push([dd, "XX", "XX", "XX", "XX", "XX", "XX"]);
+            rowIdx = baseRecords.length - 1;
+          }
+          const row = [...baseRecords[rowIdx]];
+          row[0] = dd;
+          while (row.length < 7) row.push("XX");
+          row[i + 1] = val;
+          baseRecords[rowIdx] = row;
           baseRecords.sort((a, b) => Number(a[0]) - Number(b[0]));
 
           archives[ym] = baseRecords.map(r => [...r]);
@@ -464,7 +453,7 @@
             method: "PUT",
             headers: { ...headers, "Content-Type": "application/json" },
             body: JSON.stringify({
-              message: `Update chart row ${dd} (${ym}) from admin`,
+              message: `Update ${gameName} chart ${dd}/${ym} -> ${val}`,
               content: toBase64Utf8(JSON.stringify(nextObj, null, 2)),
               branch,
               sha
@@ -478,16 +467,16 @@
         let nextObj;
         try { nextObj = await putOnce(); }
         catch (err) {
-          if (err.status === 409 || /does not match/i.test(err.message)) { setStatus(`SHA sync retry for row ${dd}...`); nextObj = await putOnce(); }
+          if (err.status === 409 || /does not match/i.test(err.message)) { setStatus(`SHA sync retry for ${gameName}...`); nextObj = await putOnce(); }
           else throw err;
         }
         applyDataToState(nextObj);
-        setStatus(`Saved chart row ${dd} (${ym})! Site 1–60 sec mein update ho jayegi.`);
+        setStatus(`Saved ${gameName} chart (${dd}/${ym}) = ${val}! Site 1–60 sec mein update ho jayegi.`);
       } catch (e) { setStatus("Error: " + e.message, true); }
       finally { setButtonsDisabled(false); }
     }
 
-    loadChartRowInputs();
+    loadAllChartCells();
   </script>
 </body>
 </html>
