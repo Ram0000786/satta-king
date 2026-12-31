@@ -100,7 +100,7 @@
     <div class="ribbon"><span class="live"></span> LIVE RESULT BOARD</div>
     <div class="grid" id="cards"></div>
 
-    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (DECEMBER 2026) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR</div>
+    <div class="ribbon" id="monthlyRibbon">MONTHLY CHART (JANUARY 2027) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR</div>
     <div class="tbox">
       <table class="chart-table">
         <colgroup>
@@ -388,17 +388,56 @@
     }
 
     const FALLBACK = {
-      date: '2026-12-29',
+      date: '2027-01-01',
       xxOverride: false,
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'47', today:'45', date:'2026-12-28' },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'65', today:'99', date:'2026-12-28' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'19', today:'66', date:'2026-12-28' },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'30', today:'12', date:'2026-12-28' },
-        { key:'GALI', time:'11:25 PM', prev:'42', today:'80', date:'2026-12-29' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'91', today:'82', date:'2026-12-29' }
+        { key:'SHALIMAR KING', time:'05:00 PM', prev:'XX', today:'XX', date:'2027-01-01' },
+        { key:'FARIDABAD', time:'06:00 PM', prev:'XX', today:'XX', date:'2027-01-01' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'XX', today:'XX', date:'2027-01-01' },
+        { key:'GHAZIABAD', time:'10:00 PM', prev:'XX', today:'XX', date:'2027-01-01' },
+        { key:'GALI', time:'11:25 PM', prev:'XX', today:'XX', date:'2027-01-01' },
+        { key:'DESAWAR', time:'05:00 AM', prev:'48', today:'XX', date:'2027-01-01' }
       ],
-      records: []
+      records: [
+        ['01', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']
+      ],
+      archives: {
+        '2027-01': [
+          ['01', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']
+        ],
+        '2026-12': [
+          ['01', '47', '18', '19', '66', '06', '72'],
+          ['02', '15', '59', '88', '79', '98', '33'],
+          ['03', '73', '12', '51', '16', '49', '23'],
+          ['04', '39', '46', '26', '16', '93', '52'],
+          ['05', '85', '77', '62', '26', '57', '24'],
+          ['06', '22', '93', '79', '22', '68', '20'],
+          ['07', '61', '98', '14', '98', '20', '64'],
+          ['08', '94', '66', '45', '44', '19', '64'],
+          ['09', '41', '48', '73', '23', '98', '32'],
+          ['10', '19', '26', '64', '18', '19', '59'],
+          ['11', '83', '15', '27', '84', '32', '83'],
+          ['12', '58', '18', '90', '81', '84', '90'],
+          ['13', '12', '16', '35', '56', '29', '18'],
+          ['14', '77', '76', '61', '50', '36', '76'],
+          ['15', '39', '89', '84', '74', '21', '99'],
+          ['16', '24', '39', '55', '31', '35', '52'],
+          ['17', '92', '92', '18', '61', '99', '52'],
+          ['18', '67', '29', '43', '29', '33', '41'],
+          ['19', '14', '96', '78', '60', '89', '93'],
+          ['20', '86', '45', '21', '96', '18', '63'],
+          ['21', '53', '79', '66', '34', '29', '20'],
+          ['22', '09', '19', '38', '96', '13', '10'],
+          ['23', '74', '22', '82', '57', '56', '53'],
+          ['24', '33', '42', '17', '53', '57', '81'],
+          ['25', '60', '71', '49', '16', '70', '76'],
+          ['26', '52', '65', '69', '30', '42', '91'],
+          ['27', '05', '14', '55', '36', '74', '21'],
+          ['28', '55', '99', '78', '12', '80', '82'],
+          ['29', '37', '21', '56', '77', '10', '64'],
+          ['30', 'XX', 'XX', '99', '84', '61', '48']
+        ]
+      }
     };
 
     let LIVE_DATA = null;
@@ -453,7 +492,7 @@
     const refreshBtn = document.getElementById('rk-refresh');
     const statusEl = document.getElementById('rk-archive-status');
     const istNow = getISTParts(0);
-    for (let y = Math.max(2027, istNow.year + 1); y >= 2015; y--) {
+    for (let y = istNow.year; y >= 2015; y--) {
       const opt = document.createElement('option');
       opt.value = String(y);
       opt.textContent = String(y);
@@ -491,6 +530,11 @@
         if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
           renderChartRows(year, Number(month), LIVE_DATA.archives[ym]);
           statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
+          return;
+        }
+        if (FALLBACK.archives && Array.isArray(FALLBACK.archives[ym])) {
+          renderChartRows(year, Number(month), FALLBACK.archives[ym]);
+          statusEl.textContent = `Showing ${mName} ${year} (fallback archive)`;
           return;
         }
         const localStore = readLocalArchives();
