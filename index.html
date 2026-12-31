@@ -36,7 +36,7 @@
     .live::before { content:"LIVE "; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
     .led { margin-top:8px; background:#0f172a; color:var(--gold); border:3px solid var(--gold2); border-radius:5px; font-size:30px; line-height:1.15; padding:6px 0; letter-spacing:2px; }
-    .tbox { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--white); border:3px solid #0f172a; margin-bottom:16px; box-shadow:4px 4px 0 #0f172a; }
+    .tbox { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--white); border:3px solid #0f172a; margin-bottom:10px; box-shadow:4px 4px 0 #0f172a; }
     table { width:100%; border-collapse:collapse; table-layout:fixed; font-family:"Trebuchet MS",Arial,sans-serif; }
     .chart-table { min-width:680px; }
     th { background:#0f172a; color:var(--gold); padding:8px 4px; font-size:clamp(9px,2.5vw,12px); border:1px solid var(--gold2); overflow-wrap:anywhere; }
@@ -44,6 +44,9 @@
     tbody tr:nth-child(even) td { background:#fefce8; }
     tbody tr.today-row td { background:#fde047; color:#0f172a; border-color:#0f172a; }
     td.date-col { color:#dc2626; }
+    .month-nav { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+    .month-nav button { padding:10px 8px; border:3px solid #0f172a; background:#38bdf8; color:#0f172a; font-family:"Trebuchet MS",Arial,sans-serif; font-weight:900; font-size:13px; cursor:pointer; box-shadow:3px 3px 0 #0f172a; }
+    .month-nav button:hover { background:var(--gold); }
     .archive-bar { background:var(--cream); border:3px solid #0f172a; padding:12px 10px; text-align:center; margin-top:16px; box-shadow:4px 4px 0 #eab308; font-family:"Trebuchet MS",Arial,sans-serif; }
     .archive-title { font-size:14px; font-weight:900; color:#0f172a; margin-bottom:8px; }
     .archive-controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
@@ -104,42 +107,30 @@
     <div class="tbox">
       <table class="chart-table">
         <colgroup>
-          <col style="width:10%;">
-          <col style="width:15%;">
-          <col style="width:15%;">
-          <col style="width:16%;">
-          <col style="width:15%;">
-          <col style="width:14%;">
-          <col style="width:15%;">
+          <col style="width:10%;"><col style="width:15%;"><col style="width:15%;"><col style="width:16%;"><col style="width:15%;"><col style="width:14%;"><col style="width:15%;">
         </colgroup>
         <thead>
           <tr>
-            <th>DATE</th>
-            <th>SHALIMAR KING</th>
-            <th>FARIDABAD</th>
-            <th>SUPER GHAZIABAD</th>
-            <th>GHAZIABAD</th>
-            <th>GALI</th>
-            <th>DESAWAR</th>
+            <th>DATE</th><th>SHALIMAR KING</th><th>FARIDABAD</th><th>SUPER GHAZIABAD</th><th>GHAZIABAD</th><th>GALI</th><th>DESAWAR</th>
           </tr>
         </thead>
         <tbody id="chart"></tbody>
       </table>
+    </div>
+    <div class="month-nav">
+      <button id="rk-prev-month" type="button">← Dec 2026</button>
+      <button id="rk-next-month" type="button">Feb 2027 →</button>
     </div>
 
     <div class="ribbon" style="margin-top:16px;">FREQUENTLY ASKED QUESTIONS (FAQ)</div>
     <div class="faq-box" id="faqList">
       <div class="faq-item">
         <button class="faq-q" type="button">When are live results updated?</button>
-        <div class="faq-a">
-          Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.
-        </div>
+        <div class="faq-a">Live results are synced around each game's scheduled time: Shalimar King (05:00 PM), Faridabad (06:00 PM), Super Ghaziabad (08:10 PM), Ghaziabad (10:00 PM), Gali (11:25 PM), and Desawar (05:00 AM) IST.</div>
       </div>
       <div class="faq-item">
         <button class="faq-q" type="button">How can I view monthly charts for previous years?</button>
-        <div class="faq-a">
-          Use the Month and Year selector below and click <strong>Go</strong> to load the chart for that period.
-        </div>
+        <div class="faq-a">Use the Month and Year selector below or the Previous/Next month buttons to load any month's chart.</div>
       </div>
     </div>
 
@@ -160,35 +151,21 @@
     <button class="tos-toggle" id="tosToggle" type="button" aria-expanded="false" aria-controls="tosBox">TERMS OF SERVICE</button>
     <div class="tos-box" id="tosBox">
       <h3>1. Agreement to Terms</h3>
-      <p>By accessing <strong>shalimarkingsatta.com</strong>, you agree to be bound by these Terms of Service. If you do not agree, please discontinue use immediately.</p>
+      <p>By accessing <strong>shalimarkingsatta.com</strong>, you agree to be bound by these Terms of Service.</p>
       <h3>2. Description of Services</h3>
-      <p>This website is an independent, free-to-use informational and historical chart archive. We do not facilitate any financial transactions, betting, or gambling exchanges. Data is provided for reference only without guarantees of absolute accuracy or timeliness.</p>
+      <p>Independent informational &amp; historical chart archive only. No betting or financial transactions.</p>
       <h3>3. User Responsibility</h3>
-      <p>This site is intended for adults of legal age in their jurisdiction. Users are solely responsible for complying with all applicable local, state, and national laws.</p>
-      <h3>4. Intellectual Property &amp; Conduct</h3>
-      <p>All layout, design, and original content belong to shalimarkingsatta.com. Automated scraping, network interference, or unauthorized commercial reuse is prohibited.</p>
-      <h3>5. Disclaimer &amp; Limitation of Liability</h3>
-      <p>The services are provided "AS-IS" and "AS-AVAILABLE" at your sole risk. We disclaim liability for any indirect, incidental, or consequential damages arising from the use of this site.</p>
-      <h3>6. Revisions</h3>
-      <p>We may update these Terms from time to time. Continued use of the website constitutes acceptance of the revised Terms.</p>
+      <p>Users are solely responsible for complying with applicable laws.</p>
     </div>
 
     <div class="archive-bar">
       <div class="archive-title">Select a month and year to view the chart</div>
       <div class="archive-controls">
         <select id="rk-month" aria-label="Select Month">
-          <option value="01">January</option>
-          <option value="02">February</option>
-          <option value="03">March</option>
-          <option value="04">April</option>
-          <option value="05">May</option>
-          <option value="06">June</option>
-          <option value="07">July</option>
-          <option value="08">August</option>
-          <option value="09">September</option>
-          <option value="10">October</option>
-          <option value="11">November</option>
-          <option value="12">December</option>
+          <option value="01">January</option><option value="02">February</option><option value="03">March</option>
+          <option value="04">April</option><option value="05">May</option><option value="06">June</option>
+          <option value="07">July</option><option value="08">August</option><option value="09">September</option>
+          <option value="10">October</option><option value="11">November</option><option value="12">December</option>
         </select>
         <select id="rk-year" aria-label="Select Year"></select>
         <button id="rk-go" type="button">Go</button>
@@ -200,38 +177,11 @@
     <div class="foot-note">Shalimarkingsatta.com — Fast Charts, Clean Records.</div>
   </div>
   <script>
-    const MONTHS = [
-      "JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
-      "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
-    ];
-
+    const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+    const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-    const LOCK_TIMES_IST = {
-      'SHALIMAR KING': 16 * 60,
-      'FARIDABAD': 17 * 60,
-      'SUPER GHAZIABAD': 19 * 60 + 10,
-      'GHAZIABAD': 21 * 60,
-      'GALI': 22 * 60 + 25,
-      'DESAWAR': 60
-    };
-
     const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
-    const XX_MODE_KEY = 'rk_xx_mode';
     const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
-
-    function getLocalXxMode() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const q = (params.get('xx') || '').toLowerCase();
-        if (q === 'off' || q === 'on' || q === 'auto') {
-          localStorage.setItem(XX_MODE_KEY, q);
-          return q;
-        }
-        return localStorage.getItem(XX_MODE_KEY) || 'auto';
-      } catch {
-        return 'auto';
-      }
-    }
 
     function normalizeCell(val) {
       const s = String(val ?? '').trim().toUpperCase();
@@ -258,25 +208,14 @@
     function getISTParts(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
       const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hour12: false
+        timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
       }).formatToParts(d);
       const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-      const y = Number(map.year);
-      const m = Number(map.month);
-      const day = Number(map.day);
-      const hour = Number(map.hour);
-      const minute = Number(map.minute);
-      const monthLong = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'long' }).format(d).toUpperCase();
+      const y = Number(map.year), m = Number(map.month), day = Number(map.day);
       return {
-        year: y,
-        monthIdx: m - 1,
-        day,
-        dd: String(day).padStart(2, '0'),
-        dateKey: `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-        monthLong,
-        minutesOfDay: hour * 60 + minute
+        year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'),
+        ym: `${y}-${String(m).padStart(2, '0')}`,
+        monthLong: MONTHS[m - 1]
       };
     }
 
@@ -284,158 +223,74 @@
       return new Date(Number(year), Number(monthNum), 0).getDate();
     }
 
-    function isManualUnlock(game, rootData) {
-      const mode = getLocalXxMode();
-      if (mode === 'off') return true;
-      if (mode === 'on') return false;
-      if (game?.xxLock === false || game?.xxOverride === true) return true;
-      if (rootData?.xxOverride === true || rootData?.xxLock === false) return true;
-      return false;
+    function shiftYm(year, monthNum, delta) {
+      const dt = new Date(Number(year), Number(monthNum) - 1 + delta, 1);
+      return { year: dt.getFullYear(), monthNum: dt.getMonth() + 1, mm: String(dt.getMonth() + 1).padStart(2, '0') };
     }
 
-    function resolveLiveDisplay(game, istNow, dataDate, rootData) {
-      const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
-      const rawDate = String(game?.date || dataDate || '').slice(0, 10);
-      const t = String(game?.today ?? '').trim().toUpperCase();
-
-      if (!isValidResultToken(t)) return 'XX';
-      const normT = normalizeCell(t);
-
-      if (isManualUnlock(game, rootData)) return normT;
-
-      const lockMins = LOCK_TIMES_IST[keyUpper];
-      const yesterday = getISTParts(-1);
-
-      const u = (() => {
-        if (!game?.updatedAt) return null;
-        const d = new Date(game.updatedAt);
-        if (isNaN(d.getTime())) return null;
-        const parts = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Kolkata',
-          year: 'numeric', month: '2-digit', day: '2-digit',
-          hour: '2-digit', minute: '2-digit', hour12: false
-        }).formatToParts(d);
-        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-        return {
-          ymd: `${map.year}-${map.month}-${map.day}`,
-          mins: Number(map.hour) * 60 + Number(map.minute)
-        };
-      })();
-
-      if (keyUpper === 'DESAWAR') {
-        if (u && u.ymd === istNow.dateKey && u.mins >= 60) return normT;
-        if (istNow.minutesOfDay >= 60) return 'XX';
-        if (rawDate === istNow.dateKey || rawDate === yesterday.dateKey) return normT;
-        return 'XX';
-      }
-
-      if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
-        if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
-        return 'XX';
-      }
-
-      if (rawDate === istNow.dateKey || rawDate === yesterday.dateKey) return normT;
-      return 'XX';
+    function isFutureYm(year, monthNum, istNow) {
+      return Number(year) > istNow.year || (Number(year) === istNow.year && Number(monthNum) > (istNow.monthIdx + 1));
     }
 
-    function getSyncedRecords(records, today) {
-      const list = Array.isArray(records) ? records.map(r => Array.isArray(r) ? [...r] : []) : [];
-      const byDay = new Map();
-      for (const r of list) {
-        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
-        if (dNum >= 1 && dNum <= 31) byDay.set(dNum, r);
-      }
-      const synced = [];
-      for (let d = 1; d <= today.day; d++) {
-        const dd = String(d).padStart(2, '0');
-        synced.push(byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
-      }
-      const todayRow = synced[synced.length - 1];
-      return { records: synced, todayRow };
+    function getMonthRecordsFromData(data, ym) {
+      if (data?.archives && Array.isArray(data.archives[ym]) && data.archives[ym].length) return data.archives[ym];
+      const dataYm = String(data?.date || '').slice(0, 7);
+      if (dataYm === ym && Array.isArray(data?.records) && data.records.length) return data.records;
+      return null;
     }
 
-    function buildLinkedTodayRow(rawGames, todayRow, today, dataDate, rootData) {
-      const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-      const baseRow = Array.isArray(todayRow) ? todayRow : row;
-      GAME_ORDER.forEach((keyUpper, idx) => {
-        const cell = String(baseRow[idx + 1] ?? '').trim().toUpperCase();
-        row[idx + 1] = isValidResultToken(cell) ? normalizeCell(cell) : 'XX';
-      });
-      return row;
-    }
-
-    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null, linkedTodayRow = null) {
+    function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null) {
       const totalDays = daysInMonth(year, monthNum);
       const limitDay = maxDay ? Math.min(totalDays, maxDay) : totalDays;
       const byDay = new Map();
       for (const r of (records || [])) {
-        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
+        const dNum = Number(String(r?.[0] || '').replace(/\D/g, ''));
         if (dNum) byDay.set(dNum, r);
       }
       const rows = [];
       for (let d = 1; d <= limitDay; d++) {
         const dd = String(d).padStart(2, '0');
-        const isTodayRow = highlightDay === d;
-        const rowClass = isTodayRow ? 'today-row' : '';
-        const rec = (isTodayRow && Array.isArray(linkedTodayRow))
-          ? linkedTodayRow
-          : (byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']);
-
+        const rec = byDay.get(d) || [dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
         const cols = GAME_ORDER.map((_, idx) => normalizeCell(rec[idx + 1]));
-        rows.push(`<tr class="${rowClass}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
+        rows.push(`<tr class="${highlightDay === d ? 'today-row' : ''}"><td class="date-col">${dd}</td><td>${cols[0]}</td><td>${cols[1]}</td><td>${cols[2]}</td><td>${cols[3]}</td><td>${cols[4]}</td><td>${cols[5]}</td></tr>`);
       }
       document.getElementById('chart').innerHTML = rows.join('');
     }
 
+    function updateMonthNavButtons(year, monthNum) {
+      const prev = shiftYm(year, monthNum, -1);
+      const next = shiftYm(year, monthNum, 1);
+      const prevBtn = document.getElementById('rk-prev-month');
+      const nextBtn = document.getElementById('rk-next-month');
+      prevBtn.textContent = `← ${MONTHS_SHORT[prev.monthNum - 1]} ${prev.year}`;
+      nextBtn.textContent = `${MONTHS_SHORT[next.monthNum - 1]} ${next.year} →`;
+      prevBtn.dataset.y = String(prev.year); prevBtn.dataset.m = prev.mm;
+      nextBtn.dataset.y = String(next.year); nextBtn.dataset.m = next.mm;
+    }
+
     const FALLBACK = {
       date: '2027-01-01',
-      xxOverride: false,
       games: [
-        { key:'SHALIMAR KING', time:'05:00 PM', prev:'XX', today:'XX', date:'2027-01-01' },
-        { key:'FARIDABAD', time:'06:00 PM', prev:'XX', today:'XX', date:'2027-01-01' },
-        { key:'SUPER GHAZIABAD', time:'08:10 PM', prev:'XX', today:'XX', date:'2027-01-01' },
-        { key:'GHAZIABAD', time:'10:00 PM', prev:'XX', today:'XX', date:'2027-01-01' },
-        { key:'GALI', time:'11:25 PM', prev:'XX', today:'XX', date:'2027-01-01' },
-        { key:'DESAWAR', time:'05:00 AM', prev:'48', today:'XX', date:'2027-01-01' }
-      ],
-      records: [
-        ['01', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']
+        { key:'SHALIMAR KING', time:'05:00 PM', today:'XX' },
+        { key:'FARIDABAD', time:'06:00 PM', today:'XX' },
+        { key:'SUPER GHAZIABAD', time:'08:10 PM', today:'XX' },
+        { key:'GHAZIABAD', time:'10:00 PM', today:'XX' },
+        { key:'GALI', time:'11:25 PM', today:'XX' },
+        { key:'DESAWAR', time:'05:00 AM', today:'XX' }
       ],
       archives: {
-        '2027-01': [
-          ['01', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX']
-        ],
+        '2027-01': [['01','XX','XX','XX','XX','XX','XX']],
         '2026-12': [
-          ['01', '47', '18', '19', '66', '06', '72'],
-          ['02', '15', '59', '88', '79', '98', '33'],
-          ['03', '73', '12', '51', '16', '49', '23'],
-          ['04', '39', '46', '26', '16', '93', '52'],
-          ['05', '85', '77', '62', '26', '57', '24'],
-          ['06', '22', '93', '79', '22', '68', '20'],
-          ['07', '61', '98', '14', '98', '20', '64'],
-          ['08', '94', '66', '45', '44', '19', '64'],
-          ['09', '41', '48', '73', '23', '98', '32'],
-          ['10', '19', '26', '64', '18', '19', '59'],
-          ['11', '83', '15', '27', '84', '32', '83'],
-          ['12', '58', '18', '90', '81', '84', '90'],
-          ['13', '12', '16', '35', '56', '29', '18'],
-          ['14', '77', '76', '61', '50', '36', '76'],
-          ['15', '39', '89', '84', '74', '21', '99'],
-          ['16', '24', '39', '55', '31', '35', '52'],
-          ['17', '92', '92', '18', '61', '99', '52'],
-          ['18', '67', '29', '43', '29', '33', '41'],
-          ['19', '14', '96', '78', '60', '89', '93'],
-          ['20', '86', '45', '21', '96', '18', '63'],
-          ['21', '53', '79', '66', '34', '29', '20'],
-          ['22', '09', '19', '38', '96', '13', '10'],
-          ['23', '74', '22', '82', '57', '56', '53'],
-          ['24', '33', '42', '17', '53', '57', '81'],
-          ['25', '60', '71', '49', '16', '70', '76'],
-          ['26', '52', '65', '69', '30', '42', '91'],
-          ['27', '05', '14', '55', '36', '74', '21'],
-          ['28', '55', '99', '78', '12', '80', '82'],
-          ['29', '37', '21', '56', '77', '10', '64'],
-          ['30', 'XX', 'XX', '99', '84', '61', '48']
+          ['01','47','18','19','66','06','72'],['02','15','59','88','79','98','33'],['03','73','12','51','16','49','23'],
+          ['04','39','46','26','16','93','52'],['05','85','77','62','26','57','24'],['06','22','93','79','22','68','20'],
+          ['07','61','98','14','98','20','64'],['08','94','66','45','44','19','64'],['09','41','48','73','23','98','32'],
+          ['10','19','26','64','18','19','59'],['11','83','15','27','84','32','83'],['12','58','18','90','81','84','90'],
+          ['13','12','16','35','56','29','18'],['14','77','76','61','50','36','76'],['15','39','89','84','74','21','99'],
+          ['16','24','39','55','31','35','52'],['17','92','92','18','61','99','52'],['18','67','29','43','29','33','41'],
+          ['19','14','96','78','60','89','93'],['20','86','45','21','96','18','63'],['21','53','79','66','34','29','20'],
+          ['22','09','19','38','96','13','10'],['23','74','22','82','57','56','53'],['24','33','42','17','53','57','81'],
+          ['25','60','71','49','16','70','76'],['26','52','65','69','30','42','91'],['27','05','14','55','36','74','21'],
+          ['28','55','99','78','12','80','82'],['29','37','21','56','77','10','64'],['30','XX','XX','99','84','61','48']
         ]
       }
     };
@@ -445,146 +300,120 @@
 
     function renderBoard(data, updateChart = true) {
       LIVE_DATA = data;
-      const rawGames = (data && Array.isArray(data.games) && data.games.length)
-        ? data.games
-        : (data && Array.isArray(data.live) && data.live.length)
-          ? data.live
-          : FALLBACK.games;
-      const rawRecords = (data && Array.isArray(data.records) && data.records.length) ? data.records : FALLBACK.records;
       const today = getISTParts(0);
-      const ym = `${today.year}-${String(today.monthIdx + 1).padStart(2, '0')}`;
-      const dataDate = data?.date || data?.updatedAt || '';
-      const unlocked = isManualUnlock(null, data);
-      const { records: RECORDS, todayRow } = getSyncedRecords(rawRecords, today);
-      const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, today, dataDate, data);
+      const rawGames = (Array.isArray(data?.games) && data.games.length) ? data.games : (Array.isArray(data?.live) ? data.live : FALLBACK.games);
 
-      if (data && data.archives && typeof data.archives === 'object') {
-        Object.entries(data.archives).forEach(([k, v]) => {
-          if (Array.isArray(v) && v.length) saveLocalArchive(k, v);
-        });
+      if (data?.archives && typeof data.archives === 'object') {
+        Object.entries(data.archives).forEach(([k, v]) => { if (Array.isArray(v) && v.length) saveLocalArchive(k, v); });
       }
 
-      const GAMES = GAME_ORDER.map((keyUpper) => {
+      const GAMES = GAME_ORDER.map(keyUpper => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
-        const displayToday = resolveLiveDisplay(g, today, dataDate, data);
-        return { ...g, key: keyUpper, displayToday };
+        const t = String(g?.today ?? '').trim().toUpperCase();
+        return { ...g, key: keyUpper, displayToday: isValidResultToken(t) ? normalizeCell(t) : 'XX' };
       });
 
       document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
       document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
 
-      const syncedForCache = RECORDS.map(r => {
-        const dNum = Number(String(r[0] || '').replace(/\D/g, ''));
-        return dNum === today.day ? linkedTodayRow : r;
-      });
-      saveLocalArchive(ym, syncedForCache);
+      const currentRecords = getMonthRecordsFromData(data, today.ym) || readLocalArchives()[today.ym] || FALLBACK.archives[today.ym] || [];
+      if (currentRecords.length) saveLocalArchive(today.ym, currentRecords);
 
       if (updateChart && !ACTIVE_ARCHIVE_YM) {
         document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
-        renderChartRows(today.year, today.monthIdx + 1, RECORDS, today.day, today.day, linkedTodayRow);
-        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${ym})${unlocked ? ' • XX UNLOCKED' : ''}`;
+        renderChartRows(today.year, today.monthIdx + 1, currentRecords, today.day, today.day);
+        updateMonthNavButtons(today.year, today.monthIdx + 1);
+        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${today.ym})`;
       }
     }
 
     const monthSel = document.getElementById('rk-month');
     const yearSel = document.getElementById('rk-year');
-    const goBtn = document.getElementById('rk-go');
-    const refreshBtn = document.getElementById('rk-refresh');
     const statusEl = document.getElementById('rk-archive-status');
     const istNow = getISTParts(0);
     for (let y = istNow.year; y >= 2015; y--) {
       const opt = document.createElement('option');
-      opt.value = String(y);
-      opt.textContent = String(y);
+      opt.value = String(y); opt.textContent = String(y);
       yearSel.appendChild(opt);
     }
     yearSel.value = String(istNow.year);
     monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
 
     async function loadArchive(year, month) {
+      const mNum = Number(month);
       const ym = `${year}-${month}`;
-      const mName = MONTHS[Number(month) - 1] || month;
-      const isCurrentMonth = Number(year) === istNow.year && Number(month) === (istNow.monthIdx + 1);
+      const mName = MONTHS[mNum - 1] || month;
+      const nowIST = getISTParts(0);
+      const isCurrentMonth = Number(year) === nowIST.year && mNum === (nowIST.monthIdx + 1);
       ACTIVE_ARCHIVE_YM = isCurrentMonth ? null : ym;
 
+      yearSel.value = String(year);
+      monthSel.value = month;
+      updateMonthNavButtons(year, mNum);
       document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${mName} ${year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
-      statusEl.textContent = `Loading ${ym}...`;
 
-      if (isCurrentMonth && LIVE_DATA && Array.isArray(LIVE_DATA.records)) {
-        const nowIST = getISTParts(0);
-        const rawGames = Array.isArray(LIVE_DATA.games) ? LIVE_DATA.games : (Array.isArray(LIVE_DATA.live) ? LIVE_DATA.live : []);
-        const dataDate = LIVE_DATA?.date || LIVE_DATA?.updatedAt || '';
-        const { records: syncedRecords, todayRow } = getSyncedRecords(LIVE_DATA.records, nowIST);
-        const linkedTodayRow = buildLinkedTodayRow(rawGames, todayRow, nowIST, dataDate, LIVE_DATA);
-        renderChartRows(year, Number(month), syncedRecords, nowIST.day, nowIST.day, linkedTodayRow);
-        statusEl.textContent = `Showing live ${mName} ${year} chart`;
+      if (isFutureYm(year, mNum, nowIST)) {
+        renderChartRows(year, mNum, []);
+        statusEl.textContent = `Upcoming month (${mName} ${year}) — results not released yet`;
         return;
       }
+
+      const liveRecs = getMonthRecordsFromData(LIVE_DATA, ym);
+      if (liveRecs) {
+        renderChartRows(year, mNum, liveRecs, isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
+        statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
+        return;
+      }
+
       try {
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
         const data = await res.json();
-        renderChartRows(year, Number(month), data.records || data.rows || []);
+        renderChartRows(year, mNum, data.records || data.rows || [], isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
-      } catch {
-        if (LIVE_DATA && LIVE_DATA.archives && Array.isArray(LIVE_DATA.archives[ym])) {
-          renderChartRows(year, Number(month), LIVE_DATA.archives[ym]);
-          statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
-          return;
-        }
-        if (FALLBACK.archives && Array.isArray(FALLBACK.archives[ym])) {
-          renderChartRows(year, Number(month), FALLBACK.archives[ym]);
-          statusEl.textContent = `Showing ${mName} ${year} (fallback archive)`;
-          return;
-        }
-        const localStore = readLocalArchives();
-        if (Array.isArray(localStore[ym]) && localStore[ym].length) {
-          renderChartRows(year, Number(month), localStore[ym]);
-          statusEl.textContent = `Showing ${mName} ${year} (browser saved archive)`;
-          return;
-        }
-        renderChartRows(year, Number(month), []);
-        statusEl.textContent = `No archive file for ${mName} ${year}`;
+        return;
+      } catch {}
+
+      const localStore = readLocalArchives();
+      if (Array.isArray(localStore[ym]) && localStore[ym].length) {
+        renderChartRows(year, mNum, localStore[ym]);
+        statusEl.textContent = `Showing ${mName} ${year} (browser saved archive)`;
+        return;
       }
+      if (Array.isArray(FALLBACK.archives?.[ym])) {
+        renderChartRows(year, mNum, FALLBACK.archives[ym]);
+        statusEl.textContent = `Showing ${mName} ${year} (fallback archive)`;
+        return;
+      }
+      renderChartRows(year, mNum, []);
+      statusEl.textContent = `No archive records yet for ${mName} ${year}`;
     }
 
     function fetchLiveResults(updateChart = true) {
       return fetch('results.json?t=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
-        .then(data => {
-          try { renderBoard(data, updateChart); } catch (err) { console.error('Render error:', err); renderBoard(FALLBACK, updateChart); }
-        });
+        .then(data => renderBoard(data, updateChart));
     }
 
-    goBtn.addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
-    refreshBtn.addEventListener('click', () => {
+    document.getElementById('rk-go').addEventListener('click', () => loadArchive(yearSel.value, monthSel.value));
+    document.getElementById('rk-prev-month').addEventListener('click', e => loadArchive(e.currentTarget.dataset.y, e.currentTarget.dataset.m));
+    document.getElementById('rk-next-month').addEventListener('click', e => loadArchive(e.currentTarget.dataset.y, e.currentTarget.dataset.m));
+    document.getElementById('rk-refresh').addEventListener('click', () => {
       ACTIVE_ARCHIVE_YM = null;
-      yearSel.value = String(istNow.year);
-      monthSel.value = String(istNow.monthIdx + 1).padStart(2, '0');
+      const nowIST = getISTParts(0);
+      yearSel.value = String(nowIST.year);
+      monthSel.value = String(nowIST.monthIdx + 1).padStart(2, '0');
       fetchLiveResults(true).catch(() => loadArchive(yearSel.value, monthSel.value));
     });
 
-    document.getElementById('faqList').addEventListener('click', (e) => {
+    document.getElementById('faqList').addEventListener('click', e => {
       const btn = e.target.closest('.faq-q');
-      if (!btn) return;
-      btn.parentElement.classList.toggle('open');
+      if (btn) btn.parentElement.classList.toggle('open');
     });
-
-    const helpToggle = document.getElementById('helpToggle');
-    const helpBox = document.getElementById('helpBox');
-    helpToggle.addEventListener('click', () => {
-      const isOpen = helpBox.classList.toggle('open');
-      helpToggle.classList.toggle('open', isOpen);
-      helpToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    const tosToggle = document.getElementById('tosToggle');
-    const tosBox = document.getElementById('tosBox');
-    tosToggle.addEventListener('click', () => {
-      const isOpen = tosBox.classList.toggle('open');
-      tosToggle.classList.toggle('open', isOpen);
-      tosToggle.setAttribute('aria-expanded', String(isOpen));
-    });
+    const helpToggle = document.getElementById('helpToggle'), helpBox = document.getElementById('helpBox');
+    helpToggle.addEventListener('click', () => { const o = helpBox.classList.toggle('open'); helpToggle.classList.toggle('open', o); helpToggle.setAttribute('aria-expanded', String(o)); });
+    const tosToggle = document.getElementById('tosToggle'), tosBox = document.getElementById('tosBox');
+    tosToggle.addEventListener('click', () => { const o = tosBox.classList.toggle('open'); tosToggle.classList.toggle('open', o); tosToggle.setAttribute('aria-expanded', String(o)); });
 
     fetchLiveResults(true).catch(() => renderBoard(FALLBACK, true));
     setInterval(() => { fetchLiveResults(false).catch(() => {}); }, 15000);
