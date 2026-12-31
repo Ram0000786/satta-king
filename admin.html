@@ -62,7 +62,7 @@
     </details>
 
     <div class="top-bar">
-      <label>Live Date <input id="dateInput" type="date" value="2026-12-30" /></label>
+      <label>Live Date <input id="dateInput" type="date" value="2027-01-01" /></label>
       <button id="loadBtn" class="secondary" type="button" onclick="loadExistingFromGitHub()">Load Current Data</button>
     </div>
 
@@ -77,56 +77,37 @@
 
   <script>
     const GAMES = [
-      { key: "SHALIMAR KING", time: "05:00 PM", prev: "47", today: "45", lockNote: "Next 04:00 PM XX" },
-      { key: "FARIDABAD", time: "06:00 PM", prev: "65", today: "99", lockNote: "Next 05:00 PM XX" },
-      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "19", today: "66", lockNote: "Next 07:10 PM XX" },
-      { key: "GHAZIABAD", time: "10:00 PM", prev: "30", today: "12", lockNote: "Next 09:00 PM XX" },
-      { key: "GALI", time: "11:25 PM", prev: "42", today: "80", lockNote: "Next 10:25 PM XX" },
-      { key: "DESAWAR", time: "05:00 AM", prev: "91", today: "82", lockNote: "01:00 AM XX • Prev Row" }
+      { key: "SHALIMAR KING", time: "05:00 PM", prev: "XX", today: "XX", lockNote: "Next 04:00 PM XX" },
+      { key: "FARIDABAD", time: "06:00 PM", prev: "XX", today: "XX", lockNote: "Next 05:00 PM XX" },
+      { key: "SUPER GHAZIABAD", time: "08:10 PM", prev: "XX", today: "XX", lockNote: "Next 07:10 PM XX" },
+      { key: "GHAZIABAD", time: "10:00 PM", prev: "XX", today: "XX", lockNote: "Next 09:00 PM XX" },
+      { key: "GALI", time: "11:25 PM", prev: "XX", today: "XX", lockNote: "Next 10:25 PM XX" },
+      { key: "DESAWAR", time: "05:00 AM", prev: "48", today: "XX", lockNote: "01:00 AM XX • Prev Row" }
     ];
 
-    const BASE_RECORDS = [
-      ["01","47","18","19","66","06","72"],
-      ["02","15","59","88","79","98","33"],
-      ["03","73","12","51","16","49","23"],
-      ["04","39","46","26","16","93","52"],
-      ["05","85","77","62","26","57","24"],
-      ["06","22","93","79","22","68","20"],
-      ["07","61","98","14","98","20","64"],
-      ["08","94","66","45","44","19","64"],
-      ["09","41","48","73","23","98","32"],
-      ["10","19","26","64","18","19","59"],
-      ["11","83","15","27","84","32","83"],
-      ["12","58","18","90","81","84","90"],
-      ["13","12","16","35","56","29","18"],
-      ["14","77","76","61","50","36","76"],
-      ["15","39","89","84","74","21","99"],
-      ["16","24","39","55","31","35","52"],
-      ["17","92","92","18","61","99","52"],
-      ["18","67","29","43","29","33","41"],
-      ["19","14","96","78","60","89","93"],
-      ["20","86","45","21","96","18","63"],
-      ["21","53","79","66","34","29","20"],
-      ["22","09","19","38","96","13","10"],
-      ["23","74","22","82","57","56","53"],
-      ["24","33","42","17","53","57","81"],
-      ["25","60","71","49","16","70","76"],
-      ["26","52","65","69","30","42","91"],
-      ["27","05","14","55","36","74","21"],
-      ["28","45","99","66","12","74","82"],
-      ["29","XX","XX","XX","XX","XX","XX"]
-    ];
+    function getIstDateStr(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    }
+
+    function getIstYmStr() {
+      return getIstDateStr(0).slice(0, 7);
+    }
+
+    const TODAY_IST = getIstDateStr(0);
+    const YM_IST = getIstYmStr();
+    document.getElementById("dateInput").value = TODAY_IST;
 
     const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => {
       const dd = String(i + 1).padStart(2, "0");
-      return `<option value="${dd}"${dd === "30" ? " selected" : ""}>${dd}</option>`;
+      return `<option value="${dd}"${dd === "01" ? " selected" : ""}>${dd}</option>`;
     }).join("");
 
     let existingPrevMap = Object.fromEntries(GAMES.map(g => [g.key, g.prev]));
     let existingTodayMap = Object.fromEntries(GAMES.map(g => [g.key, g.today]));
-    let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, "2026-12-30"]));
-    let existingPrevDate = "2026-12-26";
-    let existingRecords = BASE_RECORDS.map(r => [...r]);
+    let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, TODAY_IST]));
+    let existingPrevDate = getIstDateStr(-1);
+    let existingRecords = [["01", "XX", "XX", "XX", "XX", "XX", "XX"]];
     let existingArchives = {};
 
     const grid = document.getElementById("gamesGrid");
@@ -143,7 +124,7 @@
         <div class="chart-box">
           <div class="chart-title">Monthly Chart (Sirf ${g.key})</div>
           <div class="chart-row-meta">
-            <label>Month <input id="c_ym_${i}" type="month" value="2026-12" onchange="loadSingleChartCell(${i})" /></label>
+            <label>Month <input id="c_ym_${i}" type="month" value="${YM_IST}" onchange="loadSingleChartCell(${i})" /></label>
             <label>Date <select id="c_day_${i}" onchange="loadSingleChartCell(${i})">${DAY_OPTIONS}</select></label>
             <button class="mini-load" type="button" onclick="loadSingleChartCell(${i})">Load</button>
           </div>
@@ -212,12 +193,12 @@
       if (existingArchives && Array.isArray(existingArchives[ym]) && existingArchives[ym].length) {
         return existingArchives[ym];
       }
-      return existingRecords;
+      return [];
     }
 
     function loadSingleChartCell(i) {
-      const ym = document.getElementById(`c_ym_${i}`).value || "2026-12";
-      const dd = document.getElementById(`c_day_${i}`).value || "30";
+      const ym = document.getElementById(`c_ym_${i}`).value || YM_IST;
+      const dd = document.getElementById(`c_day_${i}`).value || "01";
       const rows = getRowsForYm(ym);
       const found = (rows || []).find(r => String(r[0]).padStart(2, "0") === dd);
       document.getElementById(`c_val_${i}`).value = found ? norm(found[i + 1]) : "XX";
@@ -228,9 +209,9 @@
     }
 
     function applyDataToState(data) {
-      if (data._meta?.prevDate) existingPrevDate = data._meta.prevDate;
-      const topDate = /^\d{4}-\d{2}-\d{2}$/.test(data.date || "") ? data.date : "2026-12-30";
-      const sourceGames = Array.isArray(data.games) ? data.games : (Array.isArray(data.live) ? data.live : []);
+      if (data?._meta?.prevDate) existingPrevDate = data._meta.prevDate;
+      const topDate = /^\d{4}-\d{2}-\d{2}$/.test(data?.date || "") ? data.date : TODAY_IST;
+      const sourceGames = Array.isArray(data?.games) ? data.games : (Array.isArray(data?.live) ? data.live : []);
       GAMES.forEach((g, i) => {
         const found = sourceGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
         if (found) {
@@ -241,8 +222,13 @@
           document.getElementById(`today_${i}`).value = tVal;
         }
       });
-      if (Array.isArray(data.records) && data.records.length) existingRecords = data.records.map(r => [...r]);
-      if (data.archives && typeof data.archives === "object") existingArchives = { ...data.archives };
+      if (data?.archives && typeof data.archives === "object") existingArchives = { ...data.archives };
+      const currentYm = topDate.slice(0, 7);
+      if (Array.isArray(existingArchives[currentYm]) && existingArchives[currentYm].length) {
+        existingRecords = existingArchives[currentYm].map(r => [...r]);
+      } else if (Array.isArray(data?.records) && data.records.length) {
+        existingRecords = data.records.map(r => [...r]);
+      }
       loadAllChartCells();
     }
 
@@ -282,7 +268,7 @@
       });
     }
 
-    function buildJsonFromRemote(remoteData, targetIdx = null, dateStr = "2026-12-30") {
+    function buildJsonFromRemote(remoteData, targetIdx = null, dateStr = TODAY_IST) {
       const remoteGames = Array.isArray(remoteData?.games) ? remoteData.games : (Array.isArray(remoteData?.live) ? remoteData.live : []);
       const items = GAMES.map((g, i) => {
         const found = remoteGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
@@ -295,22 +281,25 @@
           todayVal = norm(found?.today ?? existingTodayMap[g.key] ?? "XX");
           gameDate = /^\d{4}-\d{2}-\d{2}$/.test(found?.date || "") ? found.date : (existingDateMap[g.key] || dateStr);
         }
-        let updatedAt = found?.updatedAt || "";
-        if (targetIdx === null || i === targetIdx) {
-          updatedAt = new Date().toISOString();
-        }
+        const updatedAt = (targetIdx === null || i === targetIdx) ? new Date().toISOString() : (found?.updatedAt || "");
         return { key: g.key, name: g.key, time: g.time, prev: prevVal, today: todayVal, date: gameDate, updatedAt };
       });
 
       const day = dateStr.slice(-2).padStart(2, "0");
-      const ym = dateStr.slice(0, 7) || "2026-12";
+      const ym = dateStr.slice(0, 7) || YM_IST;
       const prevDate = prevDayStr(dateStr);
       const prevDay = prevDate.slice(-2).padStart(2, "0");
       const prevYm = prevDate.slice(0, 7);
 
-      const baseRecords = (Array.isArray(remoteData?.records) && remoteData.records.length)
-        ? remoteData.records.map(r => [...r])
-        : existingRecords.map(r => [...r]);
+      const archives = {
+        ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives)
+      };
+
+      const monthRecords = Array.isArray(archives[ym])
+        ? archives[ym].map(r => [...r])
+        : (String(remoteData?.date || "").slice(0, 7) === ym && Array.isArray(remoteData?.records))
+          ? remoteData.records.map(r => [...r])
+          : [[day, "XX", "XX", "XX", "XX", "XX", "XX"]];
 
       const ensureRow = (rows, dd) => {
         let idx = rows.findIndex(r => String(r[0]).padStart(2, "0") === dd);
@@ -318,7 +307,7 @@
         return rows[idx];
       };
 
-      const todayRow = ensureRow(baseRecords, day);
+      const todayRow = ensureRow(monthRecords, day);
       items.forEach((x, idx) => {
         if (x.key === "DESAWAR") {
           if (targetIdx === null || targetIdx === 5) todayRow[6] = "XX";
@@ -331,21 +320,23 @@
 
       const desawarItem = items.find(x => x.key === "DESAWAR");
       if (desawarItem && (targetIdx === null || targetIdx === 5) && prevYm === ym) {
-        const prevRow = ensureRow(baseRecords, prevDay);
+        const prevRow = ensureRow(monthRecords, prevDay);
         prevRow[6] = /^(100|\d{2})$/.test(desawarItem.today) ? desawarItem.today : "XX";
       }
 
-      const archives = {
-        ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives),
-        [ym]: baseRecords.map(r => [...r])
-      };
+      monthRecords.sort((a, b) => Number(a[0]) - Number(b[0]));
+      archives[ym] = monthRecords;
+
+      const rootRecords = (String(remoteData?.date || "").slice(0, 7) === ym)
+        ? monthRecords
+        : (Array.isArray(remoteData?.records) ? remoteData.records : monthRecords);
 
       const nextObj = {
         date: dateStr,
         live: items,
         games: items,
         results: items,
-        records: baseRecords,
+        records: rootRecords,
         archives,
         _meta: { lastSyncedAt: new Date().toISOString(), prevDate: remoteData?._meta?.prevDate || existingPrevDate, resetBeforeMinutes: 60, recordsLinkedToLive: true }
       };
@@ -357,13 +348,8 @@
       const repo = document.getElementById("ghRepo").value.trim();
       const branch = document.getElementById("ghBranch").value.trim() || "main";
       const token = document.getElementById("ghToken").value.trim();
-      const dateStr = document.getElementById("dateInput").value.trim() || "2026-12-30";
+      const dateStr = document.getElementById("dateInput").value.trim() || TODAY_IST;
       if (!token) { setStatus("GitHub Settings में Token डालो पहले।", true); return; }
-
-      localStorage.setItem("sk_ghOwner", owner);
-      localStorage.setItem("sk_ghRepo", repo);
-      localStorage.setItem("sk_ghBranch", branch);
-      localStorage.setItem("sk_ghToken", token);
 
       const label = targetIdx === null ? "All Games" : GAMES[targetIdx].key;
       setButtonsDisabled(true);
@@ -407,8 +393,8 @@
       const repo = document.getElementById("ghRepo").value.trim();
       const branch = document.getElementById("ghBranch").value.trim() || "main";
       const token = document.getElementById("ghToken").value.trim();
-      const ym = document.getElementById(`c_ym_${i}`).value || "2026-12";
-      const dd = document.getElementById(`c_day_${i}`).value || "30";
+      const ym = document.getElementById(`c_ym_${i}`).value || YM_IST;
+      const dd = document.getElementById(`c_day_${i}`).value || "01";
       const val = norm(document.getElementById(`c_val_${i}`).value);
       if (!token) { setStatus("GitHub Settings में Token डालो पहले।", true); return; }
 
@@ -425,9 +411,7 @@
           const archives = { ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives) };
           const baseRecords = (Array.isArray(archives[ym]) && archives[ym].length)
             ? archives[ym].map(r => Array.isArray(r) ? [...r] : [String(r?.[0] || dd), "XX","XX","XX","XX","XX","XX"])
-            : (Array.isArray(remoteData?.records) && remoteData.records.length)
-              ? remoteData.records.map(r => Array.isArray(r) ? [...r] : [String(r?.[0] || dd), "XX","XX","XX","XX","XX","XX"])
-              : existingRecords.map(r => [...r]);
+            : [];
 
           let rowIdx = baseRecords.findIndex(r => String(r[0]).padStart(2, "0") === dd);
           if (rowIdx < 0) {
@@ -442,9 +426,10 @@
           baseRecords.sort((a, b) => Number(a[0]) - Number(b[0]));
 
           archives[ym] = baseRecords.map(r => [...r]);
+          const rootDateYm = String(remoteData?.date || "").slice(0, 7);
           const nextObj = {
             ...remoteData,
-            records: ym === "2026-12" ? baseRecords : (remoteData?.records || baseRecords),
+            records: (rootDateYm === ym) ? baseRecords : (Array.isArray(remoteData?.records) ? remoteData.records : baseRecords),
             archives,
             _meta: { ...(remoteData?._meta || {}), lastSyncedAt: new Date().toISOString() }
           };
