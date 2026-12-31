@@ -297,19 +297,18 @@
       const keyUpper = String(game?.key || game?.name || '').trim().toUpperCase();
       const rawDate = String(game?.date || dataDate || '').slice(0, 10);
       const t = String(game?.today ?? '').trim().toUpperCase();
-      const unlocked = isManualUnlock(game, rootData);
 
       if (!isValidResultToken(t)) return 'XX';
       const normT = normalizeCell(t);
 
-      // Admin/manual override: timing lock bypass
-      if (unlocked) return normT;
+      if (isManualUnlock(game, rootData)) return normT;
 
       const lockMins = LOCK_TIMES_IST[keyUpper];
+      const yesterday = getISTParts(-1);
 
-      const toIST = (iso) => {
-        if (!iso) return null;
-        const d = new Date(iso);
+      const u = (() => {
+        if (!game?.updatedAt) return null;
+        const d = new Date(game.updatedAt);
         if (isNaN(d.getTime())) return null;
         const parts = new Intl.DateTimeFormat('en-GB', {
           timeZone: 'Asia/Kolkata',
@@ -321,52 +320,21 @@
           ymd: `${map.year}-${map.month}-${map.day}`,
           mins: Number(map.hour) * 60 + Number(map.minute)
         };
-      };
-
-      const yesterday = getISTParts(-1);
-      const u = toIST(game?.updatedAt || '');
+      })();
 
       if (keyUpper === 'DESAWAR') {
-        // 01:00 AM (60m) onwards: stays XX until admin explicitly unlocks (xxOverride/xxLock)
-        if (istNow.minutesOfDay >= 60) {
-          return 'XX';
-        }
+        if (u && u.ymd === istNow.dateKey && u.mins >= 60) return normT;
+        if (istNow.minutesOfDay >= 60) return 'XX';
         if (rawDate === istNow.dateKey || rawDate === yesterday.dateKey) return normT;
         return 'XX';
       }
 
-      if (keyUpper === 'GALI') {
-        const isToday = rawDate === istNow.dateKey;
-        const isYesterday = rawDate === yesterday.dateKey;
-        if (!isToday && !isYesterday) return 'XX';
-
-        if (isYesterday) {
-          if (u && u.ymd === istNow.dateKey) return normT;
-          return 'XX';
-        }
-
-        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
-          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
-          return 'XX';
-        }
-        return normT;
-      }
-
-      if (rawDate === istNow.dateKey) {
-        if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
-          if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
-          return 'XX';
-        }
-        return normT;
-      }
-
-      if (rawDate === yesterday.dateKey) {
-        if (typeof lockMins === 'number' && istNow.minutesOfDay < lockMins) {
-          return normT;
-        }
+      if (typeof lockMins === 'number' && istNow.minutesOfDay >= lockMins) {
+        if (u && u.ymd === istNow.dateKey && u.mins >= lockMins) return normT;
         return 'XX';
       }
 
+      if (rawDate === istNow.dateKey || rawDate === yesterday.dateKey) return normT;
       return 'XX';
     }
 
@@ -388,13 +356,8 @@
 
     function buildLinkedTodayRow(rawGames, todayRow, today, dataDate, rootData) {
       const row = [today.dd, 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'];
-      const unlocked = isManualUnlock(null, rootData);
       const baseRow = Array.isArray(todayRow) ? todayRow : row;
       GAME_ORDER.forEach((keyUpper, idx) => {
-        if (keyUpper === 'DESAWAR' && !unlocked && today.minutesOfDay >= 60) {
-          row[idx + 1] = 'XX';
-          return;
-        }
         const cell = String(baseRow[idx + 1] ?? '').trim().toUpperCase();
         row[idx + 1] = isValidResultToken(cell) ? normalizeCell(cell) : 'XX';
       });
