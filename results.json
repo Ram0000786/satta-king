@@ -15,9 +15,9 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "XX",
-      "today": "XX",
+      "today": "95",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-01T11:47:17.405Z"
+      "updatedAt": "2027-01-01T13:26:21.748Z"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -71,9 +71,9 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "XX",
-      "today": "XX",
+      "today": "95",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-01T11:47:17.405Z"
+      "updatedAt": "2027-01-01T13:26:21.748Z"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -127,9 +127,9 @@
       "name": "FARIDABAD",
       "time": "06:00 PM",
       "prev": "XX",
-      "today": "XX",
+      "today": "95",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-01T11:47:17.405Z"
+      "updatedAt": "2027-01-01T13:26:21.748Z"
     },
     {
       "key": "SUPER GHAZIABAD",
@@ -172,7 +172,7 @@
     [
       "01",
       "75",
-      "XX",
+      "95",
       "XX",
       "XX",
       "XX",
@@ -445,7 +445,7 @@
       [
         "01",
         "75",
-        "XX",
+        "95",
         "XX",
         "XX",
         "XX",
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-01T11:48:50.314Z",
+    "lastSyncedAt": "2027-01-01T13:26:21.752Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
