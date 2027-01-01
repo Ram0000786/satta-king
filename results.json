@@ -35,7 +35,7 @@
       "prev": "XX",
       "today": "XX",
       "date": "2027-01-01",
-      "updatedAt": "2026-12-31T18:30:00.000Z"
+      "updatedAt": "2027-01-01T11:48:08.612Z"
     },
     {
       "key": "GALI",
@@ -91,7 +91,7 @@
       "prev": "XX",
       "today": "XX",
       "date": "2027-01-01",
-      "updatedAt": "2026-12-31T18:30:00.000Z"
+      "updatedAt": "2027-01-01T11:48:08.612Z"
     },
     {
       "key": "GALI",
@@ -147,7 +147,7 @@
       "prev": "XX",
       "today": "XX",
       "date": "2027-01-01",
-      "updatedAt": "2026-12-31T18:30:00.000Z"
+      "updatedAt": "2027-01-01T11:48:08.612Z"
     },
     {
       "key": "GALI",
@@ -174,7 +174,7 @@
       "75",
       "XX",
       "XX",
-      "66",
+      "XX",
       "06",
       "72"
     ],
@@ -447,7 +447,7 @@
         "75",
         "XX",
         "XX",
-        "66",
+        "XX",
         "06",
         "72"
       ],
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-01T11:47:56.745Z",
+    "lastSyncedAt": "2027-01-01T11:48:08.612Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
