@@ -445,7 +445,7 @@
       [
         "01",
         "75",
-        "18",
+        "XX",
         "19",
         "66",
         "06",
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-01T11:45:54.143Z",
+    "lastSyncedAt": "2027-01-01T11:47:13.037Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
