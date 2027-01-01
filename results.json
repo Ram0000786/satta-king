@@ -44,7 +44,7 @@
       "prev": "XX",
       "today": "XX",
       "date": "2027-01-01",
-      "updatedAt": "2026-12-31T18:30:00.000Z"
+      "updatedAt": "2027-01-01T11:48:31.381Z"
     },
     {
       "key": "DESAWAR",
@@ -100,7 +100,7 @@
       "prev": "XX",
       "today": "XX",
       "date": "2027-01-01",
-      "updatedAt": "2026-12-31T18:30:00.000Z"
+      "updatedAt": "2027-01-01T11:48:31.381Z"
     },
     {
       "key": "DESAWAR",
@@ -156,7 +156,7 @@
       "prev": "XX",
       "today": "XX",
       "date": "2027-01-01",
-      "updatedAt": "2026-12-31T18:30:00.000Z"
+      "updatedAt": "2027-01-01T11:48:31.381Z"
     },
     {
       "key": "DESAWAR",
@@ -175,7 +175,7 @@
       "XX",
       "XX",
       "XX",
-      "06",
+      "XX",
       "72"
     ],
     [
@@ -448,7 +448,7 @@
         "XX",
         "XX",
         "XX",
-        "06",
+        "XX",
         "72"
       ],
       [
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-01T11:48:12.594Z",
+    "lastSyncedAt": "2027-01-01T11:48:31.382Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
