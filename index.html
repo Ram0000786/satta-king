@@ -362,14 +362,14 @@
         const data = await res.json();
         const recs = data.records || data.rows || [];
         renderChartRows(year, mNum, recs, isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
-        statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
+        statusEl.textContent = `Showing ${mName} ${year}`;
         return;
       } catch {}
 
       const localStore = readLocalArchives();
       if (Array.isArray(localStore[ym]) && localStore[ym].length) {
         renderChartRows(year, mNum, localStore[ym], isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
-        statusEl.textContent = `Showing ${mName} ${year} (browser saved archive)`;
+        statusEl.textContent = `Showing ${mName} ${year}`;
         return;
       }
 
