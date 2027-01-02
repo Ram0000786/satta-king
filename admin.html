@@ -94,6 +94,20 @@
       return getIstDateStr(0).slice(0, 7);
     }
 
+    function daysInYm(ym) {
+      const [y, m] = String(ym || "").split("-").map(Number);
+      if (!y || !m) return 31;
+      return new Date(y, m, 0).getDate();
+    }
+
+    function buildBlankMonthRecords(ym) {
+      const total = daysInYm(ym);
+      return Array.from({ length: total }, (_, idx) => [
+        String(idx + 1).padStart(2, "0"),
+        "XX", "XX", "XX", "XX", "XX", "XX"
+      ]);
+    }
+
     const TODAY_IST = getIstDateStr(0);
     const YM_IST = getIstYmStr();
     document.getElementById("dateInput").value = TODAY_IST;
@@ -107,7 +121,7 @@
     let existingTodayMap = Object.fromEntries(GAMES.map(g => [g.key, g.today]));
     let existingDateMap = Object.fromEntries(GAMES.map(g => [g.key, TODAY_IST]));
     let existingPrevDate = getIstDateStr(-1);
-    let existingRecords = [["01", "XX", "XX", "XX", "XX", "XX", "XX"]];
+    let existingRecords = buildBlankMonthRecords(YM_IST);
     let existingArchives = {};
 
     const grid = document.getElementById("gamesGrid");
@@ -142,6 +156,22 @@
       const saved = localStorage.getItem("sk_" + id);
       if (saved) el.value = saved;
       el.addEventListener("change", () => localStorage.setItem("sk_" + id, el.value.trim()));
+    });
+
+    document.getElementById("dateInput").addEventListener("change", () => {
+      const picked = document.getElementById("dateInput").value || TODAY_IST;
+      const pickedYm = picked.slice(0, 7);
+      GAMES.forEach((g, i) => {
+        const lastDate = existingDateMap[g.key] || "";
+        if (lastDate && lastDate !== picked) {
+          document.getElementById(`today_${i}`).value = "XX";
+        }
+        const ymEl = document.getElementById(`c_ym_${i}`);
+        if (ymEl && pickedYm) {
+          ymEl.value = pickedYm;
+          loadSingleChartCell(i);
+        }
+      });
     });
 
     function updateIstClock() {
@@ -211,23 +241,25 @@
     function applyDataToState(data) {
       if (data?._meta?.prevDate) existingPrevDate = data._meta.prevDate;
       const topDate = /^\d{4}-\d{2}-\d{2}$/.test(data?.date || "") ? data.date : TODAY_IST;
+      const pickedDate = document.getElementById("dateInput").value || TODAY_IST;
       const sourceGames = Array.isArray(data?.games) ? data.games : (Array.isArray(data?.live) ? data.live : []);
       GAMES.forEach((g, i) => {
         const found = sourceGames.find(x => String(x.key || x.name || "").toUpperCase() === g.key);
         if (found) {
           existingPrevMap[g.key] = norm(found.prev || g.prev);
-          const tVal = norm(found.today || "XX");
+          const fDate = /^\d{4}-\d{2}-\d{2}$/.test(found.date || "") ? found.date : topDate;
+          const tVal = (fDate === pickedDate) ? norm(found.today || "XX") : "XX";
           existingTodayMap[g.key] = tVal;
-          existingDateMap[g.key] = /^\d{4}-\d{2}-\d{2}$/.test(found.date || "") ? found.date : topDate;
+          existingDateMap[g.key] = fDate;
           document.getElementById(`today_${i}`).value = tVal;
         }
       });
       if (data?.archives && typeof data.archives === "object") existingArchives = { ...data.archives };
-      const currentYm = topDate.slice(0, 7);
+      const currentYm = pickedDate.slice(0, 7);
       if (Array.isArray(existingArchives[currentYm]) && existingArchives[currentYm].length) {
         existingRecords = existingArchives[currentYm].map(r => [...r]);
-      } else if (Array.isArray(data?.records) && data.records.length) {
-        existingRecords = data.records.map(r => [...r]);
+      } else {
+        existingRecords = buildBlankMonthRecords(currentYm);
       }
       loadAllChartCells();
     }
@@ -278,8 +310,9 @@
           todayVal = norm(document.getElementById(`today_${i}`).value);
           gameDate = dateStr;
         } else {
-          todayVal = norm(found?.today ?? existingTodayMap[g.key] ?? "XX");
-          gameDate = /^\d{4}-\d{2}-\d{2}$/.test(found?.date || "") ? found.date : (existingDateMap[g.key] || dateStr);
+          const fDate = /^\d{4}-\d{2}-\d{2}$/.test(found?.date || "") ? found.date : "";
+          todayVal = (fDate === dateStr) ? norm(found?.today ?? "XX") : "XX";
+          gameDate = dateStr;
         }
         const updatedAt = (targetIdx === null || i === targetIdx) ? new Date().toISOString() : (found?.updatedAt || "");
         return { key: g.key, name: g.key, time: g.time, prev: prevVal, today: todayVal, date: gameDate, updatedAt };
@@ -295,11 +328,10 @@
         ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives)
       };
 
-      const monthRecords = Array.isArray(archives[ym])
+      // New month always starts fresh with XX placeholders instead of copying old month records
+      const monthRecords = (Array.isArray(archives[ym]) && archives[ym].length)
         ? archives[ym].map(r => [...r])
-        : (String(remoteData?.date || "").slice(0, 7) === ym && Array.isArray(remoteData?.records))
-          ? remoteData.records.map(r => [...r])
-          : [[day, "XX", "XX", "XX", "XX", "XX", "XX"]];
+        : buildBlankMonthRecords(ym);
 
       const ensureRow = (rows, dd) => {
         let idx = rows.findIndex(r => String(r[0]).padStart(2, "0") === dd);
@@ -327,9 +359,7 @@
       monthRecords.sort((a, b) => Number(a[0]) - Number(b[0]));
       archives[ym] = monthRecords;
 
-      const rootRecords = (String(remoteData?.date || "").slice(0, 7) === ym)
-        ? monthRecords
-        : (Array.isArray(remoteData?.records) ? remoteData.records : monthRecords);
+      const rootRecords = monthRecords;
 
       const nextObj = {
         date: dateStr,
@@ -411,7 +441,7 @@
           const archives = { ...(remoteData?.archives && typeof remoteData.archives === "object" ? remoteData.archives : existingArchives) };
           const baseRecords = (Array.isArray(archives[ym]) && archives[ym].length)
             ? archives[ym].map(r => Array.isArray(r) ? [...r] : [String(r?.[0] || dd), "XX","XX","XX","XX","XX","XX"])
-            : [];
+            : buildBlankMonthRecords(ym);
 
           let rowIdx = baseRecords.findIndex(r => String(r[0]).padStart(2, "0") === dd);
           if (rowIdx < 0) {
@@ -426,10 +456,10 @@
           baseRecords.sort((a, b) => Number(a[0]) - Number(b[0]));
 
           archives[ym] = baseRecords.map(r => [...r]);
-          const rootDateYm = String(remoteData?.date || "").slice(0, 7);
+          const activeYm = (document.getElementById("dateInput").value || TODAY_IST).slice(0, 7);
           const nextObj = {
             ...remoteData,
-            records: (rootDateYm === ym) ? baseRecords : (Array.isArray(remoteData?.records) ? remoteData.records : baseRecords),
+            records: (activeYm === ym) ? baseRecords : (Array.isArray(archives[activeYm]) ? archives[activeYm] : remoteData?.records),
             archives,
             _meta: { ...(remoteData?._meta || {}), lastSyncedAt: new Date().toISOString() }
           };
