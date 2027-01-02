@@ -182,7 +182,7 @@
       "02",
       "XX",
       "XX",
-      "88",
+      "XX",
       "79",
       "98",
       "33"
@@ -455,7 +455,7 @@
         "02",
         "XX",
         "XX",
-        "88",
+        "XX",
         "79",
         "98",
         "33"
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-02T03:10:36.391Z",
+    "lastSyncedAt": "2027-01-02T03:10:48.045Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
