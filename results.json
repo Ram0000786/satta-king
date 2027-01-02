@@ -185,7 +185,7 @@
       "XX",
       "XX",
       "XX",
-      "33"
+      "XX"
     ],
     [
       "03",
@@ -458,7 +458,7 @@
         "XX",
         "XX",
         "XX",
-        "33"
+        "XX"
       ],
       [
         "03",
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-02T03:11:07.811Z",
+    "lastSyncedAt": "2027-01-02T03:11:17.212Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
