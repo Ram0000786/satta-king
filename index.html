@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="favicon-star-crown.png?v=37" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     html, body { margin:0; max-width:100%; overflow-x:hidden; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; background:radial-gradient(circle at 20% 0%,#fef08a 0%,transparent 40%),linear-gradient(180deg,#fffbeb 0%,#f8fafc 100%); color:var(--ink); }
     .mast { background:linear-gradient(180deg,#fef08a 0%,#ffcc00 65%,#eab308 100%); border-bottom:5px solid #0f172a; padding:16px 12px 14px; text-align:center; box-shadow:0 6px 0 #d97706; }
     .brand-row { display:inline-flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:8px; max-width:100%; }
@@ -352,7 +352,7 @@
       const liveRecs = getMonthRecordsFromData(LIVE_DATA, ym);
       if (liveRecs.length) {
         renderChartRows(year, mNum, liveRecs, isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
-        statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
+        statusEl.textContent = `Showing ${mName} ${year}`;
         return;
       }
 
