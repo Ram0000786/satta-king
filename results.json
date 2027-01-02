@@ -51,9 +51,9 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "48",
-      "today": "XX",
+      "today": "14",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-01T11:48:46.212Z"
+      "updatedAt": "2027-01-02T03:08:17.200Z"
     }
   ],
   "games": [
@@ -107,9 +107,9 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "48",
-      "today": "XX",
+      "today": "14",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-01T11:48:46.212Z"
+      "updatedAt": "2027-01-02T03:08:17.200Z"
     }
   ],
   "results": [
@@ -163,9 +163,9 @@
       "name": "DESAWAR",
       "time": "05:00 AM",
       "prev": "48",
-      "today": "XX",
+      "today": "14",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-01T11:48:46.212Z"
+      "updatedAt": "2027-01-02T03:08:17.200Z"
     }
   ],
   "records": [
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-02T03:08:09.782Z",
+    "lastSyncedAt": "2027-01-02T03:08:17.201Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
