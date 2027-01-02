@@ -53,7 +53,7 @@
       "prev": "48",
       "today": "14",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-02T03:08:17.200Z"
+      "updatedAt": "2027-01-02T03:08:25.798Z"
     }
   ],
   "games": [
@@ -109,7 +109,7 @@
       "prev": "48",
       "today": "14",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-02T03:08:17.200Z"
+      "updatedAt": "2027-01-02T03:08:25.798Z"
     }
   ],
   "results": [
@@ -165,7 +165,7 @@
       "prev": "48",
       "today": "14",
       "date": "2027-01-01",
-      "updatedAt": "2027-01-02T03:08:17.200Z"
+      "updatedAt": "2027-01-02T03:08:25.798Z"
     }
   ],
   "records": [
@@ -987,7 +987,7 @@
     ]
   },
   "_meta": {
-    "lastSyncedAt": "2027-01-02T03:08:17.201Z",
+    "lastSyncedAt": "2027-01-02T03:08:25.798Z",
     "prevDate": "2026-12-30",
     "resetBeforeMinutes": 60,
     "recordsLinkedToLive": true
