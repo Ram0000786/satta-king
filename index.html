@@ -180,8 +180,11 @@
     const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
     const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
-    const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v1';
+    const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v2';
     const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
+
+    // Remove old buggy cache key once
+    try { localStorage.removeItem('rk_chart_archives_v1'); } catch {}
 
     function normalizeCell(val) {
       const s = String(val ?? '').trim().toUpperCase();
@@ -233,10 +236,14 @@
     }
 
     function getMonthRecordsFromData(data, ym) {
-      if (data?.archives && Array.isArray(data.archives[ym]) && data.archives[ym].length) return data.archives[ym];
+      if (data?.archives && Array.isArray(data.archives[ym]) && data.archives[ym].length) {
+        return data.archives[ym];
+      }
       const dataYm = String(data?.date || '').slice(0, 7);
-      if (dataYm === ym && Array.isArray(data?.records) && data.records.length) return data.records;
-      return null;
+      if (dataYm === ym && Array.isArray(data?.records) && data.records.length) {
+        return data.records;
+      }
+      return [];
     }
 
     function renderChartRows(year, monthNum, records, highlightDay = null, maxDay = null) {
@@ -269,7 +276,7 @@
     }
 
     const FALLBACK = {
-      date: '2027-01-01',
+      date: '',
       games: [
         { key:'SHALIMAR KING', time:'05:00 PM', today:'XX' },
         { key:'FARIDABAD', time:'06:00 PM', today:'XX' },
@@ -278,21 +285,7 @@
         { key:'GALI', time:'11:25 PM', today:'XX' },
         { key:'DESAWAR', time:'05:00 AM', today:'XX' }
       ],
-      archives: {
-        '2027-01': [['01','XX','XX','XX','XX','XX','XX']],
-        '2026-12': [
-          ['01','47','18','19','66','06','72'],['02','15','59','88','79','98','33'],['03','73','12','51','16','49','23'],
-          ['04','39','46','26','16','93','52'],['05','85','77','62','26','57','24'],['06','22','93','79','22','68','20'],
-          ['07','61','98','14','98','20','64'],['08','94','66','45','44','19','64'],['09','41','48','73','23','98','32'],
-          ['10','19','26','64','18','19','59'],['11','83','15','27','84','32','83'],['12','58','18','90','81','84','90'],
-          ['13','12','16','35','56','29','18'],['14','77','76','61','50','36','76'],['15','39','89','84','74','21','99'],
-          ['16','24','39','55','31','35','52'],['17','92','92','18','61','99','52'],['18','67','29','43','29','33','41'],
-          ['19','14','96','78','60','89','93'],['20','86','45','21','96','18','63'],['21','53','79','66','34','29','20'],
-          ['22','09','19','38','96','13','10'],['23','74','22','82','57','56','53'],['24','33','42','17','53','57','81'],
-          ['25','60','71','49','16','70','76'],['26','52','65','69','30','42','91'],['27','05','14','55','36','74','21'],
-          ['28','55','99','78','12','80','82'],['29','37','21','56','77','10','64'],['30','XX','XX','99','84','61','48']
-        ]
-      }
+      archives: {}
     };
 
     let LIVE_DATA = null;
@@ -303,10 +296,6 @@
       const today = getISTParts(0);
       const rawGames = (Array.isArray(data?.games) && data.games.length) ? data.games : (Array.isArray(data?.live) ? data.live : FALLBACK.games);
 
-      if (data?.archives && typeof data.archives === 'object') {
-        Object.entries(data.archives).forEach(([k, v]) => { if (Array.isArray(v) && v.length) saveLocalArchive(k, v); });
-      }
-
       const GAMES = GAME_ORDER.map(keyUpper => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
         const t = String(g?.today ?? '').trim().toUpperCase();
@@ -316,14 +305,16 @@
       document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
       document.getElementById('tickerInner').textContent = GAMES.map(g => `${g.key} (${g.time}): [ ${g.displayToday} ]`).join('  |  ') + '  |';
 
-      const currentRecords = getMonthRecordsFromData(data, today.ym) || readLocalArchives()[today.ym] || FALLBACK.archives[today.ym] || [];
+      const currentRecords = getMonthRecordsFromData(data, today.ym);
       if (currentRecords.length) saveLocalArchive(today.ym, currentRecords);
 
       if (updateChart && !ACTIVE_ARCHIVE_YM) {
         document.getElementById('monthlyRibbon').textContent = `MONTHLY CHART (${today.monthLong} ${today.year}) — SHALIMAR KING, FARIDABAD, SUPER GHAZIABAD, GHAZIABAD, GALI, DESAWAR`;
         renderChartRows(today.year, today.monthIdx + 1, currentRecords, today.day, today.day);
         updateMonthNavButtons(today.year, today.monthIdx + 1);
-        document.getElementById('rk-archive-status').textContent = `Showing live ${today.monthLong} ${today.year} chart (${today.ym})`;
+        document.getElementById('rk-archive-status').textContent = currentRecords.length
+          ? `Showing live ${today.monthLong} ${today.year} chart (${today.ym})`
+          : `No entries yet for ${today.monthLong} ${today.year} — update from Admin Panel`;
       }
     }
 
@@ -359,7 +350,7 @@
       }
 
       const liveRecs = getMonthRecordsFromData(LIVE_DATA, ym);
-      if (liveRecs) {
+      if (liveRecs.length) {
         renderChartRows(year, mNum, liveRecs, isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
         statusEl.textContent = `Showing ${mName} ${year} (results.json archive)`;
         return;
@@ -369,23 +360,20 @@
         const res = await fetch(`data/charts/${ym}.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Missing');
         const data = await res.json();
-        renderChartRows(year, mNum, data.records || data.rows || [], isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
+        const recs = data.records || data.rows || [];
+        renderChartRows(year, mNum, recs, isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
         statusEl.textContent = `Showing ${mName} ${year} (data/charts/${ym}.json)`;
         return;
       } catch {}
 
       const localStore = readLocalArchives();
       if (Array.isArray(localStore[ym]) && localStore[ym].length) {
-        renderChartRows(year, mNum, localStore[ym]);
+        renderChartRows(year, mNum, localStore[ym], isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
         statusEl.textContent = `Showing ${mName} ${year} (browser saved archive)`;
         return;
       }
-      if (Array.isArray(FALLBACK.archives?.[ym])) {
-        renderChartRows(year, mNum, FALLBACK.archives[ym]);
-        statusEl.textContent = `Showing ${mName} ${year} (fallback archive)`;
-        return;
-      }
-      renderChartRows(year, mNum, []);
+
+      renderChartRows(year, mNum, [], isCurrentMonth ? nowIST.day : null, isCurrentMonth ? nowIST.day : null);
       statusEl.textContent = `No archive records yet for ${mName} ${year}`;
     }
 
