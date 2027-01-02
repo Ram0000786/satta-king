@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="favicon-star-crown.png?v=37" />
   <style>
     :root { --white:#ffffff; --gold:#ffcc00; --gold2:#f59e0b; --cream:#fef08a; --ink:#0f172a; --red:#dc2626; }
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     html, body { margin:0; max-width:100%; overflow-x:hidden; font-family:"Arial Black",Impact,"Trebuchet MS",sans-serif; background:radial-gradient(circle at 20% 0%,#fef08a 0%,transparent 40%),linear-gradient(180deg,#fffbeb 0%,#f8fafc 100%); color:var(--ink); }
     .mast { background:linear-gradient(180deg,#fef08a 0%,#ffcc00 65%,#eab308 100%); border-bottom:5px solid #0f172a; padding:16px 12px 14px; text-align:center; box-shadow:0 6px 0 #d97706; }
     .brand-row { display:inline-flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:8px; max-width:100%; }
@@ -180,10 +180,17 @@
     const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
     const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const GAME_ORDER = ['SHALIMAR KING', 'FARIDABAD', 'SUPER GHAZIABAD', 'GHAZIABAD', 'GALI', 'DESAWAR'];
+    const RESET_MINUTES_IST = {
+      'SHALIMAR KING': 16 * 60,
+      'FARIDABAD': 17 * 60,
+      'SUPER GHAZIABAD': 19 * 60 + 10,
+      'GHAZIABAD': 21 * 60,
+      'GALI': 22 * 60 + 25,
+      'DESAWAR': 1 * 60
+    };
     const ARCHIVE_CACHE_KEY = 'rk_chart_archives_v2';
     const isValidResultToken = v => /^(100|\d{2})$/.test(String(v ?? '').trim().toUpperCase());
 
-    // Remove old buggy cache key once
     try { localStorage.removeItem('rk_chart_archives_v1'); } catch {}
 
     function normalizeCell(val) {
@@ -218,8 +225,40 @@
       return {
         year: y, monthIdx: m - 1, day, dd: String(day).padStart(2, '0'),
         ym: `${y}-${String(m).padStart(2, '0')}`,
+        dateStr: `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
         monthLong: MONTHS[m - 1]
       };
+    }
+
+    function getISTClockMinutes() {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      return Number(map.hour) * 60 + Number(map.minute);
+    }
+
+    function shouldResetToXX(gameKey, gameObj, today) {
+      const resetMin = RESET_MINUTES_IST[gameKey];
+      if (resetMin === undefined) return false;
+      const nowMin = getISTClockMinutes();
+      if (nowMin < resetMin) return false;
+
+      const updatedMs = gameObj?.updatedAt ? Date.parse(gameObj.updatedAt) : NaN;
+      if (!Number.isFinite(updatedMs)) return true;
+
+      const updParts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(new Date(updatedMs));
+      const updTimeParts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date(updatedMs));
+      const tMap = Object.fromEntries(updTimeParts.map(p => [p.type, p.value]));
+      const updMin = Number(tMap.hour) * 60 + Number(tMap.minute);
+
+      if (updParts < today.dateStr) return true;
+      if (updParts === today.dateStr && updMin < resetMin) return true;
+      return false;
     }
 
     function daysInMonth(year, monthNum) {
@@ -299,7 +338,9 @@
       const GAMES = GAME_ORDER.map(keyUpper => {
         const g = rawGames.find(item => String(item.key || '').toUpperCase() === keyUpper) || { key: keyUpper, time: '' };
         const t = String(g?.today ?? '').trim().toUpperCase();
-        return { ...g, key: keyUpper, displayToday: isValidResultToken(t) ? normalizeCell(t) : 'XX' };
+        const isExpired = shouldResetToXX(keyUpper, g, today);
+        const displayToday = (!isExpired && isValidResultToken(t)) ? normalizeCell(t) : 'XX';
+        return { ...g, key: keyUpper, displayToday };
       });
 
       document.getElementById('cards').innerHTML = GAMES.map(g => `<div class="card"><div class="cname">${g.key}</div><div class="ctime">${g.time}</div><div class="live"></div><div class="led">${g.displayToday}</div></div>`).join('');
